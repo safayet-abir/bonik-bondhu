@@ -314,3 +314,8 @@ Design polish still optional:
   (F6/F7 no longer listed as "next"; footer DEMO line was clipped — fixed), video script + voice guide,
   new `docs/07_Submission/{DECK_NOTES,FEDERATED_LEARNING_DESIGN}.md`. Clips not re-recorded (demo screens
   unchanged). Open: human voice-over, person check of the F7 gold labels, PR `feature/p7` → `main` (ask first).
+- 6 Dec live check (`c4f4f13`): p4, f4-graph, p5, f6, ultra-fit green; read-only smoke over all 14 DEMO accounts
+  (9 owners shop/farm, 5 lenders) 209 GETs, 0 problems, D1–D4 statuses = golden. **Found: Gemini fails on live
+  for every call since ≥ 4 Dec** (`ai_interactions`: gemini=error, groq=ok). Advisor/purpose survive via Groq;
+  **receipt photo → 503 AI_UNAVAILABLE** (Groq has no vision). Same code + local key works. Fix = owner checks
+  `GEMINI_API_KEY` in the Render dashboard (and the Render log). The HTTP reason is not logged (provider discards it).
