@@ -303,3 +303,9 @@ Design polish still optional:
   questions kept in the `consent.request` audit metadata. 321 backend tests; 12 browser suites green incl. new
   `e2e/f6-benchmark.mjs` (axe 0). Gotcha: a test that downgrades must re-upgrade to head afterwards (later
   migrations step down first). Next: F7 News NLP.
+- F6 committed + pushed (`114c42f`, `28acf37`) and live-tested (p5 + f6 on Render/Neon).
+- 6 Dec (owner: "ha, F7 shuru koro"): **F7 News NLP built (SUG-65)** — `ai/news_classify.py` + `news_v1.txt`, one
+  batch ≤ 40 per daily run, `news_feed.decide` agreement table, Bangla edition searched when AI is on,
+  `ai_classified` flag + label "AI-classified — not confirmed". AI off/failed = exactly SUG-45. 327 backend tests.
+  Measured on 40 real headlines (gold by Claude, needs a person's check): shipped 36–37/40 vs rules 24/40
+  (`tests/ai/reports/F7_report.md`). No migration. Next: F9.

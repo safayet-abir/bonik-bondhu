@@ -1,5 +1,6 @@
 {
-  "section.benchmark_proofs": "Yes/no answers",
+  "news.ai_classified": "AI-classified — not confirmed",
+  "section.benchmark_proofs":"Yes/no answers",
   "benchmark.ask_title": "Ask yes/no questions (optional)",
   "benchmark.ask_hint": "The owner's app answers each question from their own entries. You get only yes or no, not the entries.",
   "benchmark.q_sales": "Average weekly cash sales at least (Tk)",

@@ -156,6 +156,7 @@ function NewsCard({ n, a, lang, profileId, onChanged }: {
           {t(n.corroboration === "corroborated" ? "news.corroborated" : "news.single")}
         </span>
         {n.auto_collected ? <span className="rounded-full bg-bb-bg px-2 text-caption text-bb-muted">{t("news.auto")}</span> : null}
+        {n.ai_classified ? <span className="rounded-full bg-bb-bg px-2 text-caption font-semibold text-bb-warning">{t("news.ai_classified")}</span> : null}
       </div>
       <p lang={n.headline_lang} className="flex items-start gap-2 font-semibold">
         <Newspaper aria-hidden className="mt-1 size-5 shrink-0 text-bb-primary" />{n.headline}

@@ -152,9 +152,9 @@ def fetch_news_cmd(args: argparse.Namespace) -> int:
     with get_sessionmaker()() as db, db.begin():
         if args.dry_run:
             with httpx.Client(timeout=20, follow_redirects=True) as client:
-                rows = news_feed.collect(db, today(), client)
+                rows = news_feed.collect(db, today(), client, news_feed.classifier())
             for r in rows:
-                print(f"{r['published_date']} {r['event_type']:<28} {r['dedup_key']:<50} {r['source_name']}: "
+                print(f"{r['published_date']} {r['event_type']:<28} {r['curated_by']:<17} {r['dedup_key']:<50} {r['source_name']}: "
                       f"{r['headline']}")
             print(f"{len(rows)} rows (dry run, nothing saved)")
             db.rollback()

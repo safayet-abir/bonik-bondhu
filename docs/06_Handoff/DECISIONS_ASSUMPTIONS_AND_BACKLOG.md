@@ -289,3 +289,25 @@ run destructive pytest/reset-demo against Neon for this task.
   canonical entry), node = SHA-256(0x01‖l‖r), odd node duplicated) over the confirmed operating entries in the
   8-week window, `leaf_count`, 16-byte salt (hex, in the snapshot), label "commitment, not zero-knowledge".
   No amounts or entries. Approve/reshare audit metadata records answers + root.
+
+## SUG-65 — F7 News NLP: AI classifies headlines (6 Dec 2026, owner said "ha, F7 shuru koro")
+
+- `ai/news_classify.py` + `ai/prompts/news_v1.txt`: one batch per daily run (≤ 40 headlines; rule matches sent
+  first), strict Pydantic JSON (extra fields, unknown types, out-of-range/duplicate index, place names with
+  sentences or symbols → whole batch rejected). Sends headline, outlet, date, language only. Runs only in the
+  daily job / `fetch-news`, never in a user request. No schema change.
+- Agreement table (`news_feed.decide`): no AI answer or rules = AI → as before (`auto-news-search`); they
+  disagree → keep the rules' type, mark `auto-news-ai`; AI only → used when confidence ≥ 0.6, a Bangla headline
+  names the searched place, national searches give price news only, and a price rise names a listed commodity
+  (sectors derived from the commodity list) → `auto-news-ai`. AI off or failed → exactly SUG-45 rows.
+- With AI on the Bangla Google News edition is searched too (place filter = the AI must name the place).
+- UI/API/snapshot/advisor tool: `ai_classified` flag; label "AI-classified — not confirmed" / "AI দিয়ে শ্রেণিকৃত —
+  যাচাই হয়নি". A person's curated row is never overwritten (as SUG-45).
+- shortcut: AI calls are logged as metadata in the app log, not in `ai_interactions` (that table needs a user
+  and its feature CHECK lists the three owner features) — add a migration if per-call rows are needed.
+- `policy_change` got an English label for the auto summary.
+- Measured (`tests/ai/run_f7.py`, report `tests/ai/reports/F7_report.md`): 40 real headlines (20 en, 20 bn) of
+  6 Dec; **gold labels by Claude, pending a person's check**. Two runs: rules alone 24/40 (find 4 of 17 real
+  events, 3 false alarms of 23); AI alone 33/40 then 32/40; shipped combination 36/40 then 37/40 (16–17 of 17
+  found, 3 false alarms — the same ones the rules already raised: "price hike held back" and two waterlogging
+  stories that are not new floods). Small N; behaviour, not general accuracy.

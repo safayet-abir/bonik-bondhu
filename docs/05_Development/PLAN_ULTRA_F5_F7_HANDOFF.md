@@ -128,7 +128,14 @@ loan (answer yes), D4 has 2 weeks recorded. API — lender request with params, 
 answers, no transaction list in the snapshot unless `transaction_list` was approved, other org 404.
 Browser — new `frontend/e2e/f6-benchmark.mjs`.
 
-## 4. F7 — News NLP (AI classifies headlines)
+## 4. F7 — News NLP (AI classifies headlines)  ✔ BUILT 6 Dec (SUG-65; not yet committed/deployed)
+
+Built: `ai/news_classify.py`, prompt `news_v1.txt`, `ai_service.classify_headlines`, `news_feed.decide`/`collect`
+(Bangla edition when AI on), `ai_classified` flag in API/snapshot/advisor tool, label in AssessmentRisks,
+SupplyGraph and the lender case file; tests `tests/api/test_news_ai_f7.py` (327 backend tests green);
+measurement `tests/ai/{f7_headlines.json,run_f7.py,reports/F7_report.md}`. Differences from the plan below:
+gold labels were written by Claude, not a person (marked; needs a person's check); AI calls are logged as
+metadata in the app log, not in `ai_interactions` (see SUG-65). Next free decision number: **SUG-66**.
 
 **Why (challenge prompt 2):** the daily collector (`backend/app/news_feed.py`, SUG-45) classifies headlines with
 keyword rules (`classify(title)`, around line 62). An LLM reads Bangla and English headlines better.

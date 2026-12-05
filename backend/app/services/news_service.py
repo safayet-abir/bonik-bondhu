@@ -145,6 +145,8 @@ def is_farm_input_shock(event: NewsEvent) -> bool:
 
 # --------------------------------------------------------------------------- import (CLI only)
 AUTO_CURATOR = "auto-news-search"  # curated_by of rows from the daily collector (SUG-45)
+AI_CURATOR = "auto-news-ai"  # F7/SUG-65: AI-only or AI-vs-rules disagreement -> "AI-classified — not confirmed"
+AUTO_CURATORS = (AUTO_CURATOR, AI_CURATOR)
 
 
 @dataclass
@@ -245,7 +247,7 @@ def import_rows(db: Session, clean_rows: list[dict], report: ImportReport | None
         if existing is None:
             db.add(NewsEvent(**primary, source_count=len(sources)))
             report.inserted += 1
-        elif primary["curated_by"] == AUTO_CURATOR and existing.curated_by != AUTO_CURATOR:
+        elif primary["curated_by"] in AUTO_CURATORS and existing.curated_by not in AUTO_CURATORS:
             report.skipped += 1
         else:
             for k, v in primary.items():

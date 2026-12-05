@@ -28,7 +28,8 @@ from sqlalchemy.orm import Session
 
 from .models import BusinessProfile, Supplier
 from .services import news_service
-from .services.news_service import ALIASES, AUTO_CURATOR, ImportReport, canon
+from .ai import news_classify
+from .services.news_service import AI_CURATOR, ALIASES, AUTO_CURATOR, ImportReport, canon
 
 log = logging.getLogger("bonik.news_feed")
 FEED = "https://news.google.com/rss/search"
@@ -109,9 +110,10 @@ def _bd_outlet(host: str) -> bool:
     return h.endswith(".bd") or label.endswith("bd") or label in BD_OUTLETS  # "…bd": newagebd, observerbd
 
 
-def _search(client: httpx.Client, query: str) -> list[tuple[str, str, str, date, str]]:
+def _search(client: httpx.Client, query: str, lang: str = "en") -> list[tuple[str, str, str, date, str]]:
     """(headline, link, outlet, published Dhaka date, publisher host) from one RSS search."""
-    r = client.get(FEED, params={"q": f"{query} when:{WINDOW_DAYS}d", "hl": "en-BD", "gl": "BD", "ceid": "BD:en"})
+    r = client.get(FEED, params={"q": f"{query} when:{WINDOW_DAYS}d", "hl": "en-BD" if lang == "en" else "bn",
+                                 "gl": "BD", "ceid": f"BD:{lang}"})
     r.raise_for_status()
     out = []
     for item in ET.fromstring(r.content).iter("item"):
@@ -133,62 +135,116 @@ def _search(client: httpx.Client, query: str) -> list[tuple[str, str, str, date,
 LABELS = {"market_fire": "a market fire", "flood_waterlogging": "flooding or waterlogging",
           "hartal_road_blockade": "a road blockade or hartal", "market_eviction_relocation": "a market eviction",
           "factory_closure_layoffs": "factory closures or layoffs", "disease_outbreak": "a disease outbreak",
-          "price_shock": "a price rise"}
+          "price_shock": "a price rise", "policy_change": "a policy change"}
 
 
 def _row(title: str, link: str, outlet: str, published: date, kind: tuple[str, list[str], list[str]],
-         district: str | None, upazila: str | None) -> dict[str, str]:
+         district: str | None, upazila: str | None, curator: str = AUTO_CURATOR, lang: str = "en") -> dict[str, str]:
     event_type, sectors, commodities = kind
     where = f" in {', '.join(p for p in (upazila, district) if p)}" if district else ""
     what = f"a rise in {', '.join(commodities)} prices" if event_type == "price_shock" else LABELS[event_type]
+    how = "classified by AI, not confirmed" if curator == AI_CURATOR else "classified by keyword rules"
     return {
-        "headline": title[:300], "headline_lang": "en",
-        "summary": f"Collected automatically from a news search: {what} reported{where} by {outlet} on "
+        "headline": title[:300], "headline_lang": lang,
+        "summary": f"Collected automatically from a news search ({how}): {what} reported{where} by {outlet} on "
                    f"{published.isoformat()}. Headline only; open the link for details. Not checked by a person.",
         "source_name": outlet, "source_url": link, "published_date": published.isoformat(), "event_date": "",
         "event_type": event_type, "districts": district or "", "upazilas": upazila or "",
         "sectors": "|".join(sectors), "commodities": "|".join(commodities), "is_demo": "false",
-        "curated_by": AUTO_CURATOR,
+        "curated_by": curator,
         # national price news: one event per commodity and day (rice and oil must not merge)
         "dedup_key": f"price_shock-{commodities[0].replace(' ', '_')}-{published.isoformat()}"
         if event_type == "price_shock" and not district else "",
     }
 
 
-def collect(db: Session, today: date, client: httpx.Client) -> list[dict]:
+Kind = tuple[str, list[str], list[str]]
+
+
+def decide(c: dict, label) -> tuple[Kind, str] | None:
+    """Rules vs AI (F7, SUG-65). Both agree, or no AI answer -> the rules' result as before (auto-news-search).
+    They disagree -> keep the rules' event type but mark it AI-checked and not confirmed. Only the AI found it ->
+    use it when confident, the place is named and (for price news) a known commodity is named."""
+    rule = c["rule"]
+    if rule:
+        return (rule, AUTO_CURATOR) if label is None or label.event_type == rule[0] else (rule, AI_CURATOR)
+    if label is None or label.event_type == "none" or label.confidence < news_classify.MIN_CONFIDENCE:
+        return None
+    if c["district"] is None:
+        if label.event_type != "price_shock":
+            return None  # national search: price news only, as for the rules
+    elif c["lang"] != "en" and canon(c["upazila"] or c["district"]) not in {canon(p) for p in
+                                                                           label.upazilas + label.districts}:
+        return None  # a Bangla headline: the AI must name the place we searched for
+    commodities = [x for x in dict.fromkeys(cm.casefold() for cm in label.commodities) if x in COMMODITIES]
+    if label.event_type == "price_shock" and not commodities:
+        return None
+    if label.event_type != "price_shock":
+        commodities = []
+    return (label.event_type, sorted({s for x in commodities for s in COMMODITIES[x]}), commodities), AI_CURATOR
+
+
+def collect(db: Session, today: date, client: httpx.Client, classifier=None) -> list[dict]:
     """Validated rows ready for news_service.import_rows. A failed search is
-    logged and skipped; the rest still count."""
-    rows: list[dict] = []
+    logged and skipped; the rest still count. classifier = ai_service.classify_headlines (AI on) or None
+    (keyword rules only, exactly the SUG-45 behaviour). With AI on, the Bangla edition is searched too."""
     searches: list[tuple[str, str | None, str | None]] = [
         (u or d, d, u) for d, u in watch_places(db)] + [(f'"{c}" price Bangladesh', None, None) for c in COMMODITIES]
+    cands: list[dict] = []
     for query, district, upazila in searches:
-        try:
-            items = _search(client, query)
-        except (httpx.HTTPError, ET.ParseError) as exc:
-            log.warning("news search failed", extra={"error": type(exc).__name__})
-            continue
-        place = _names(upazila or district) if district else None
-        for title, link, outlet, published, host in items:
-            if published < today - timedelta(days=WINDOW_DAYS) or published > today:
-                continue
-            if district is None and not (_bd_outlet(host) or BD_WORDS.search(title)):
-                continue  # national search: Bangladesh stories only
-            if place is not None and not place.search(title):  # the place must be in the headline itself
-                continue
-            kind = classify(title)
-            if kind is None or (district is None and kind[0] != "price_shock"):
-                continue
+        for lang in ("en", "bn") if classifier else ("en",):
             try:
-                rows.append(news_service.validate_row(_row(title, link, outlet, published, kind, district, upazila),
-                                                      today))
-            except ValueError:
+                items = _search(client, query, lang)
+            except (httpx.HTTPError, ET.ParseError) as exc:
+                log.warning("news search failed", extra={"error": type(exc).__name__})
                 continue
+            place = _names(upazila or district) if district else None
+            for title, link, outlet, published, host in items:
+                if published < today - timedelta(days=WINDOW_DAYS) or published > today:
+                    continue
+                if district is None and not (_bd_outlet(host) or BD_WORDS.search(title)):
+                    continue  # national search: Bangladesh stories only
+                if lang == "en" and place is not None and not place.search(title):
+                    continue  # the place must be in the headline itself (Bangla: the AI must name it)
+                rule = classify(title) if lang == "en" else None
+                if rule and district is None and rule[0] != "price_shock":
+                    rule = None
+                if rule is None and not classifier:
+                    continue
+                cands.append({"title": title, "link": link, "outlet": outlet, "published": published,
+                              "district": district, "upazila": upazila, "lang": lang, "rule": rule})
+    labels: dict[str, object] = {}
+    if classifier and cands:
+        # rule matches first (they need the cross-check), then the rest; one batch, capped
+        titles = list(dict.fromkeys(c["title"] for c in sorted(cands, key=lambda c: c["rule"] is None)))
+        titles = titles[:news_classify.MAX_HEADLINES]
+        first = {c["title"]: c for c in reversed(cands)}
+        got = classifier([{"title": t, "outlet": first[t]["outlet"], "date": first[t]["published"].isoformat(),
+                           "lang": first[t]["lang"]} for t in titles])
+        labels = {t: lb for t, lb in zip(titles, got or []) if lb is not None}
+    rows: list[dict] = []
+    for c in cands:
+        picked = decide(c, labels.get(c["title"]))
+        if picked is None:
+            continue
+        kind, curator = picked
+        try:
+            rows.append(news_service.validate_row(_row(c["title"], c["link"], c["outlet"], c["published"], kind,
+                                                       c["district"], c["upazila"], curator, c["lang"]), today))
+        except ValueError:
+            continue
     return rows
+
+
+def classifier():
+    """The AI headline classifier when AI is on, else None (keyword rules only)."""
+    from .services import ai_service
+    return ai_service.classify_headlines if ai_service.news_ai_on() else None
 
 
 def fetch(db: Session, today: date) -> ImportReport:
     with httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": "BonikBondhu-news/1.0"}) as client:
-        return news_service.import_rows(db, collect(db, today, client))
+        return news_service.import_rows(db, collect(db, today, client, classifier()))
 
 
 def start_daily(hours: int) -> None:

@@ -154,7 +154,7 @@ def _supplier_risk(conc: supplier_service.SupplierConcentration, labels: dict) -
 def _news(db: Session, p: BusinessProfile, as_of: date, names: dict) -> list[dict]:
     keep = ("headline", "headline_lang", "summary", "source_name", "source_url", "published_date", "event_date",
             "event_type", "districts", "upazilas", "is_demo", "corroboration", "source_count", "match_reasons",
-            "auto_collected")
+            "auto_collected", "ai_classified")
     out = []
     for n in assessment_service.news_signal_rows(db, p, as_of):
         row = {k: n[k] for k in keep}

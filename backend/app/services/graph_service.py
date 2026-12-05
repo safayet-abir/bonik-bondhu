@@ -61,8 +61,8 @@ def supply_graph(db: Session, profile: BusinessProfile, as_of: date, *, outside:
             m = matches[nid.removeprefix("news:")]
             e = m.event
             row.update(event_type=e.event_type, source_name=e.source_name, published_date=e.published_date.isoformat(),
-                       is_demo=e.is_demo, corroboration=m.corroboration, auto_collected=e.curated_by == "auto-news-search",
-                       match_reasons=m.reasons)
+                       is_demo=e.is_demo, corroboration=m.corroboration, auto_collected=e.curated_by in news_service.AUTO_CURATORS,
+                       ai_classified=e.curated_by == news_service.AI_CURATOR, match_reasons=m.reasons)
         nodes.append(row)
     return {"as_of": as_of.isoformat(), "basis": conc.basis, "window_days": supplier_service.WINDOW_DAYS,
             "nodes": nodes, "edges": [{"from": a, "to": b, "relation": r} for a, b, r in g.edges],

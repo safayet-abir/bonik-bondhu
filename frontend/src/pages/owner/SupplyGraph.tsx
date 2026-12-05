@@ -72,6 +72,7 @@ export function SupplyGraph() {
               {t("news.reported_by", { source: node.source_name, date: formatDate(node.published_date, lang) })} ·{" "}
               {t(node.corroboration === "corroborated" ? "news.corroborated" : "news.single")}
               {node.auto_collected ? ` · ${t("news.auto")}` : ""}
+              {node.ai_classified ? ` · ${t("news.ai_classified")}` : ""}
             </p>
           ) : null}
           <p className="font-semibold">

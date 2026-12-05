@@ -7,6 +7,7 @@ not count. No prompt, image or reply text is ever stored or logged (SUG-22)."""
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import re
 import uuid
@@ -15,7 +16,7 @@ from datetime import datetime, time
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..ai import advisor, extraction, purpose, templates
+from ..ai import advisor, extraction, news_classify, purpose, templates
 from ..ai.grounding import grounded, has_forbidden
 from ..ai.provider import AIUnavailable, Provider, image_part, json_object, providers
 from ..ai.tools import HELP, Toolbox
@@ -235,3 +236,37 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
         reply = ("এই প্রশ্নের যাচাই করা উত্তর দিতে পারিনি। নিচের বোতামগুলো দেখুন।" if lang == "bn"
                  else "I could not give a checked answer to this. Please use the buttons below.")
     return {"reply": reply, "language": lang, "tools_used": ans.tools_used, "grounded": False, "mode": "template"}
+
+
+# --------------------------------------------------------------------------- news headlines (F7)
+def news_ai_on() -> bool:
+    return bool(providers("news_classify"))
+
+
+def classify_headlines(items: list[dict]) -> list[news_classify.Label | None] | None:
+    """Daily job only. items = [{title, outlet, date, lang}] (≤ MAX_HEADLINES). None = AI off or failed:
+    the keyword rules then decide alone. shortcut: metadata goes to the app log, not ai_interactions —
+    that table needs a user and a fixed feature list (no schema change for F7)."""
+    plist = providers("news_classify")
+    if not plist or not items:
+        return None
+    items = items[:news_classify.MAX_HEADLINES]
+    payload = json.dumps([{"i": n, **it} for n, it in enumerate(items)], ensure_ascii=False)
+    messages = [{"role": "system", "content": news_classify.PROMPT}, {"role": "user", "content": payload}]
+    for p in plist:
+        try:
+            reply = p.chat(messages, max_tokens=6000)
+            break
+        except AIUnavailable:
+            log.info("ai call", extra={"feature": "news_classify", "status": "error", "provider": p.name})
+    else:
+        return None
+    try:
+        labels = news_classify.parse(json_object(reply.text), len(items))
+    except ValueError:
+        log.info("ai call", extra={"feature": "news_classify", "status": "error", "provider": p.name,
+                                   "latency_ms": reply.latency_ms})
+        return None
+    log.info("ai call", extra={"feature": "news_classify", "status": "ok", "provider": p.name,
+                               "latency_ms": reply.latency_ms, "headlines": len(items)})
+    return labels

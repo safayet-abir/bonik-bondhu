@@ -11,7 +11,7 @@ import { IconTile, type Tone } from "./Brand";
 export type GKind = "business" | "supplier" | "area" | "good" | "news";
 export type GNode = {
   id: string; kind: GKind; label: string; exposure_pct: string | null;
-  is_demo?: boolean; source_name?: string; published_date?: string; corroboration?: string; auto_collected?: boolean;
+  is_demo?: boolean; source_name?: string; published_date?: string; corroboration?: string; auto_collected?: boolean; ai_classified?: boolean;
 };
 export type SupplyGraphData = {
   as_of: string; basis: string; window_days: number; whatif_available: boolean;

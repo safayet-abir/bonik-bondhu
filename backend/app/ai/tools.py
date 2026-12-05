@@ -233,7 +233,7 @@ class Toolbox:
         return {"signals": [{"headline": n["headline"], "source": n["source_name"], "published": n["published_date"],
                              "event_type": n["event_type"], "corroboration": n["corroboration"],
                              "is_demo": n["is_demo"], "collected_automatically": n["auto_collected"],
-                             "why_matched": n["match_reasons"],
+                             "ai_classified_not_confirmed": n["ai_classified"], "why_matched": n["match_reasons"],
                              "supplier": self.label_by_name.get(n["matched_supplier"] or "")} for n in rows[:8]],
                 "label": "reported news, not confirmed facts"}
 
