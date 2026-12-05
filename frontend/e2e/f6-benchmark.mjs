@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { chromium } from "playwright";
 
 const base = process.argv[2] ?? "http://127.0.0.1:8000";
-if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base)) throw new Error("Use an isolated local demo only");
+// Local demo, or the project's own live demo (run `reset-demo` on Neon before and after).
+if (!/^(http:\/\/(127\.0\.0\.1|localhost):\d+|https:\/\/bonik-bondhu\.onrender\.com)$/.test(base)) throw new Error("Use a local or the project's live demo only");
 const out = process.argv[3];
 if (out) mkdirSync(out, { recursive: true });
 for (const key of ["DEMO_PASSWORD", "DEMO_OWNER_PHONE", "DEMO_LENDER_PHONE", "DEMO_SHARE_CODE"])
