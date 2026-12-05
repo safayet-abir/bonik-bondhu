@@ -379,7 +379,10 @@ export type Summary = {
 };
 
 export type SectionKey = "profile_summary" | "money_summary" | "forecast" | "financing_request" | "obligations" |
-  "supplier_risk" | "news_signals" | "season_summary" | "transaction_list" | "applicant_details";
+  "supplier_risk" | "news_signals" | "season_summary" | "transaction_list" | "applicant_details" | "benchmark_proofs";
+export type BenchmarkKind = "avg_weekly_sales_at_least" | "weeks_recorded_at_least" | "no_overdue_debt";
+/** A lender's yes/no question (F6); value = Tk threshold, week count, or null. */
+export type Benchmark = { kind: BenchmarkKind; value: string | null };
 export type ConsentStatus = "requested" | "approved" | "declined" | "revoked";
 export type ReviewStatus = "under_review" | "info_requested" | "decision_recorded";
 // ---------------------------------------------------------------- P6 AI
@@ -419,6 +422,7 @@ export type ConsentRow = {
   requested_by: string | null;
   requested_sections: SectionKey[];
   request_message: string | null;
+  benchmarks: Benchmark[];
   approved_sections: SectionKey[] | null;
   financing_request_id: string | null;
   valid_until: string | null;

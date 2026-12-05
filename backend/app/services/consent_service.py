@@ -20,7 +20,7 @@ from ..models import (
     AuditLog, BusinessProfile, Consent, FinancialAssessment, LenderOrganization, LenderReview, LenderReviewEvent,
     SharedReport, User,
 )
-from . import financing_service, snapshot_service
+from . import benchmark_service, financing_service, snapshot_service
 
 VALID_DAYS = (7, 14, 30)  # SUG-21
 
@@ -60,11 +60,19 @@ def _usable_assessment(db: Session, profile: BusinessProfile, rid: uuid.UUID) ->
 
 
 def _snapshot(db: Session, profile: BusinessProfile, c: Consent, r, a, version: int) -> SharedReport:
-    snap = snapshot_service.build(db, profile, list(c.approved_sections or []), r, a)
+    snap = snapshot_service.build(db, profile, list(c.approved_sections or []), r, a,
+                                  benchmark_service.questions(db, c))
     rep = SharedReport(consent_id=c.id, version=version, snapshot=snap, snapshot_sha256=snapshot_service.sha256(snap))
     db.add(rep)
     db.flush()
     return rep
+
+
+def _bench_meta(rep: SharedReport) -> dict:
+    """Audit each benchmark computation: answers + root, never amounts or entries."""
+    b = rep.snapshot["sections"].get(benchmark_service.SECTION)
+    return {"benchmarks": [[x["kind"], x["answer"]] for x in b["answers"]],
+            "merkle_root": b["commitment"]["merkle_root"]} if b else {}
 
 
 @dataclass
@@ -89,6 +97,9 @@ def approve(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID, d
                        fields={"approved_sections": "consent.err.sections_required"})
     if data.valid_days not in VALID_DAYS:
         raise AppError("VALIDATION_ERROR", 422, "err.validation", fields={"valid_days": "consent.err.valid_days"})
+    if benchmark_service.SECTION in sections and not benchmark_service.questions(db, c):
+        raise AppError("VALIDATION_ERROR", 422, "err.validation",
+                       fields={"approved_sections": "benchmark.err.not_asked"})
     r, a = _usable_assessment(db, profile, data.financing_request_id)
     now = utcnow()
     c.status, c.approved_sections, c.financing_request_id, c.assessment_id = "approved", sections, r.id, a.id
@@ -98,7 +109,7 @@ def approve(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID, d
     db.add(LenderReview(consent_id=c.id, organization_id=c.lender_organization_id, status="under_review"))
     audit(db, "consent.approve", request=request, actor_user_id=user.id, actor_role="owner", entity_type="consent",
           entity_id=c.id, profile_id=profile.id, lender_organization_id=c.lender_organization_id,
-          metadata={"sections": sections, "valid_days": data.valid_days, "version": 1})
+          metadata={"sections": sections, "valid_days": data.valid_days, "version": 1, **_bench_meta(rep)})
     db.flush()
     return rep
 
@@ -139,7 +150,7 @@ def reshare(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID,
     rep = _snapshot(db, profile, c, r, a, version)
     audit(db, "consent.reshare", request=request, actor_user_id=user.id, actor_role="owner", entity_type="consent",
           entity_id=c.id, profile_id=profile.id, lender_organization_id=c.lender_organization_id,
-          metadata={"version": version})
+          metadata={"version": version, **_bench_meta(rep)})
     db.flush()
     return rep
 
@@ -173,6 +184,7 @@ def consent_row(db: Session, c: Consent) -> dict:
         "lender_organization": {"name": org.name, "is_demo": org.is_demo},
         "requested_by": officer.full_name if officer else None,
         "requested_sections": list(c.requested_sections), "request_message": c.request_message,
+        "benchmarks": benchmark_service.questions(db, c),
         "approved_sections": list(c.approved_sections) if c.approved_sections else None,
         "financing_request_id": str(c.financing_request_id) if c.financing_request_id else None,
         "valid_until": c.valid_until.isoformat() if c.valid_until else None,

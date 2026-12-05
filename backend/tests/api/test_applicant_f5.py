@@ -132,9 +132,12 @@ def test_populated_downgrade_refused(client, profile, clean_db, identity):
     assert client.put(endpoint(profile["id"]), json=identity).status_code == 200
     cfg = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
     cfg.attributes["database_url"] = clean_db
-    with pytest.raises(RuntimeError, match="destructive downgrade refused"):
-        command.downgrade(cfg, "0001_initial")
-    assert client.get(endpoint(profile["id"])).json()["completeness"]["percent"] == 100
+    try:
+        with pytest.raises(RuntimeError, match="destructive downgrade refused"):
+            command.downgrade(cfg, "0001_initial")
+        assert client.get(endpoint(profile["id"])).json()["completeness"]["percent"] == 100
+    finally:
+        command.upgrade(cfg, "head")  # later migrations (0003) step down first and are not destructive
 
 
 def test_incomplete_identity_cannot_be_shared_and_request_stays_pending(shared):

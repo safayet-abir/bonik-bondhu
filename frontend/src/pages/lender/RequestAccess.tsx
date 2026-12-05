@@ -3,12 +3,13 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { api, ApiError, type FieldErrors } from "../../api/client";
-import type { SectionKey } from "../../api/types";
+import type { Benchmark, SectionKey } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Field } from "../../components/Field";
 import { ErrorBanner } from "../../components/PageShell";
 import { StatusBanner } from "../../components/StatusBanner";
+import { normalizeDigits } from "../../lib/format";
 import { SECTION_ORDER } from "../../lib/sharing";
 import { LenderShell } from "./LenderShell";
 
@@ -26,8 +27,19 @@ export function RequestAccess() {
   const [fields, setFields] = useState<FieldErrors>({});
   const [error, setError] = useState<unknown>(null);
 
+  const [sales, setSales] = useState("");
+  const [weeks, setWeeks] = useState("");
+  const [overdue, setOverdue] = useState(false);
+
   const toggle = (s: SectionKey) =>
     setSections((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : SECTION_ORDER.filter((k) => [...cur, s].includes(k))));
+  // F6: the questions travel with the request; the benchmark section is added only when there are questions.
+  const benchmarks: Benchmark[] = [
+    ...(sales.trim() ? [{ kind: "avg_weekly_sales_at_least" as const, value: normalizeDigits(sales) }] : []),
+    ...(weeks.trim() ? [{ kind: "weeks_recorded_at_least" as const, value: normalizeDigits(weeks) }] : []),
+    ...(overdue ? [{ kind: "no_overdue_debt" as const, value: null }] : []),
+  ];
+  const benchError = Object.entries(fields).find(([k]) => k.startsWith("benchmarks"))?.[1];
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -36,7 +48,10 @@ export function RequestAccess() {
     setFields({});
     try {
       await api("/lender/access-requests", {
-        method: "POST", body: { share_code: code, requested_sections: sections, message: message || null },
+        method: "POST", body: {
+          share_code: code, message: message || null, benchmarks,
+          requested_sections: benchmarks.length ? [...sections, "benchmark_proofs"] : sections,
+        },
       });
       setSent(true);
       setCode("");
@@ -62,13 +77,26 @@ export function RequestAccess() {
                  onChange={(e) => { setCode(e.target.value); setSent(false); }} errorKey={fields.share_code} />
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-1 font-semibold">{t("lender.sections")}</legend>
-            {SECTION_ORDER.map((s) => (
+            {SECTION_ORDER.filter((s) => s !== "benchmark_proofs").map((s) => (
               <label key={s} className="flex min-h-12 items-center gap-3">
                 <input type="checkbox" className="size-5 accent-bb-primary" checked={sections.includes(s)} onChange={() => toggle(s)} />
                 <span>{t(`section.${s}`)}</span>
               </label>
             ))}
             {fields.requested_sections ? <p className="text-small text-bb-danger">{t(fields.requested_sections)}</p> : null}
+          </fieldset>
+          <fieldset className="flex flex-col gap-3 rounded-lg border border-bb-border p-3">
+            <legend className="px-1 font-semibold">{t("benchmark.ask_title")}</legend>
+            <p className="text-small text-bb-muted">{t("benchmark.ask_hint")}</p>
+            <Field label={t("benchmark.q_sales")} value={sales} inputMode="decimal" maxLength={18}
+                   hint={t("benchmark.sales_basis")} onChange={(e) => setSales(e.target.value)} />
+            <Field label={t("benchmark.q_weeks")} value={weeks} inputMode="numeric" maxLength={2}
+                   onChange={(e) => setWeeks(e.target.value)} />
+            <label className="flex min-h-12 items-center gap-3">
+              <input type="checkbox" className="size-5 accent-bb-primary" checked={overdue} onChange={(e) => setOverdue(e.target.checked)} />
+              <span>{t("benchmark.q_overdue")}</span>
+            </label>
+            {benchError ? <p role="alert" className="text-small text-bb-danger">{t(benchError)}</p> : null}
           </fieldset>
           <div className="flex flex-col gap-1">
             <label htmlFor="msg" className="font-semibold">{t("lender.message")}</label>

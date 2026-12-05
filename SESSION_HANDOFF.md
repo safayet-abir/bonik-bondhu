@@ -297,3 +297,9 @@ Design polish still optional:
 - Verified 6 Dec: pytest all green (299), tsc, build, i18n 1030, dist secret scan; all 11 E2E suites green on the
   built app (f5-applicant with fresh axe: owner Sharing + lender CaseFile at 360 and 1440 px, 0 violations).
 - Next: F6 Benchmark Proof → F7 News NLP (see the F5–F7 handoff), then F9 and the PR to `main` (ask first).
+- 6 Dec (later, owner approved all suggestions + commit/push): **F6 Benchmark proofs built (SUG-64)** —
+  `engine/{merkle,benchmarks}.py`, `services/benchmark_service.py`, migration `0003_benchmark_section` (only widens
+  the consent section CHECKs; Dockerfile runs `alembic upgrade head` on deploy, so Neon gets it automatically),
+  questions kept in the `consent.request` audit metadata. 321 backend tests; 12 browser suites green incl. new
+  `e2e/f6-benchmark.mjs` (axe 0). Gotcha: a test that downgrades must re-upgrade to head afterwards (later
+  migrations step down first). Next: F7 News NLP.

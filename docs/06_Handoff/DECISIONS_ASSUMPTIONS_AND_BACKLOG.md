@@ -270,3 +270,22 @@ Schema recovery: freeze schema_0001.sql, add 0002 and keep a schema-compatible
 recovery commit (92d2faf) with the old UI/API. Child declarations follow a profile
 delete (demo reset compatibility). Populated schema downgrade is refused. Never
 run destructive pytest/reset-demo against Neon for this task.
+
+## SUG-64 — F6 benchmark proofs (6 Dec 2026, owner approved all suggestions)
+
+- Migration `0003_benchmark_section` only widens the two consent CHECK lists with `benchmark_proofs`;
+  no new table or column. Downgrade refused once such consents exist.
+- Questions (max 3, one per kind): `avg_weekly_sales_at_least` (Tk ≥ 1, ≤ 2 decimals),
+  `weeks_recorded_at_least` (1..8), `no_overdue_debt` (no value). Sent with the lender access request;
+  the section is added only with questions. Stored in that request's `consent.request` audit metadata
+  (append-only, so they cannot change) — shortcut instead of a column.
+- "Weekly sales" = cash collections (sale_cash + receivable_collection), the forecast's collections line;
+  D1 = 1,44,312.50.
+- Answers: yes / no / insufficient_information / not_applicable. Sales and weeks are shop-only
+  (farm → not_applicable); no_overdue_debt for both (debts not declared → insufficient_information).
+- Owner checkbox is off by default and shown only when the lender asked; approving it without
+  questions → 422 `benchmark.err.not_asked`.
+- Snapshot section: answers, sales basis, period, Merkle commitment (`bb-merkle-v1`: leaf = SHA-256(0x00‖salt‖
+  canonical entry), node = SHA-256(0x01‖l‖r), odd node duplicated) over the confirmed operating entries in the
+  8-week window, `leaf_count`, 16-byte salt (hex, in the snapshot), label "commitment, not zero-knowledge".
+  No amounts or entries. Approve/reshare audit metadata records answers + root.

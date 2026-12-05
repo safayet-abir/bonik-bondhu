@@ -86,7 +86,11 @@ SECTION_ORDER), lender `pages/lender/CaseFile.tsx` section. i18n keys `applicant
 - Browser: new `frontend/e2e/f5-applicant.mjs` — owner fills details, approves a request with the section, lender
   sees it with the "not verified" label; axe on the Sharing page and the case file.
 
-## 3. F6 — Benchmark proof (answers without the ledger)
+## 3. F6 — Benchmark proof (answers without the ledger)  ✔ BUILT 6 Dec (SUG-64; not yet committed/deployed)
+
+Built: `engine/{merkle,benchmarks}.py`, `services/benchmark_service.py`, migration `0003_benchmark_section`,
+tests `tests/unit/test_engine_f6.py` + `tests/api/test_benchmark_f6.py` (321 backend tests green),
+browser `frontend/e2e/f6-benchmark.mjs` (axe 0). Next free decision number: **SUG-65**.
 
 **Why (challenge prompt 5):** a lender asks yes/no questions — "average weekly sales ≥ Tk X?", "at least N weeks
 recorded?", "no overdue loan?" — and gets answers without seeing the transaction list.

@@ -23,7 +23,7 @@ def test_0001_upgrade_preserves_existing_records(clean_db):
         command.upgrade(cfg, "head")
         with engine.connect() as conn:
             assert conn.execute(text("SELECT count(*) FROM lender_organizations WHERE name='F5 migration fixture'")).scalar() == 1
-            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0002_applicant_details"
+            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0003_benchmark_section"
             assert conn.execute(text("SELECT count(*) FROM applicant_details")).scalar() == 0
             assert conn.execute(text("SELECT count(*), sum(amount) FROM transactions")).one() == before
         command.upgrade(cfg, "head")  # Recovery build startup: already current, no destructive work.

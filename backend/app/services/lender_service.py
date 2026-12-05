@@ -27,7 +27,7 @@ from ..core.rate_limit import SlidingWindowLimiter
 from ..models import (
     AuditLog, BusinessProfile, Consent, FinancialAssessment, FinancingRequest, LenderReview, LenderReviewEvent, User,
 )
-from . import consent_service, economy_service, snapshot_service
+from . import benchmark_service, consent_service, economy_service, snapshot_service
 
 CaseFilter = Literal["pending", "active", "closed"]
 access_request_limiter = SlidingWindowLimiter(limit=20, window_seconds=3600)  # 20/hour/officer (SUG-05 family)
@@ -39,6 +39,12 @@ class AccessRequestIn(BaseModel):
     share_code: str = Field(max_length=40)
     requested_sections: list[str] = Field(min_length=1)
     message: str | None = Field(default=None, max_length=500)
+    benchmarks: list[benchmark_service.BenchmarkQ] = Field(default_factory=list, validate_default=True)
+
+    @field_validator("benchmarks")
+    @classmethod
+    def _benchmarks(cls, v, info):
+        return benchmark_service.check_list(v, info.data.get("requested_sections") or [])
 
     @field_validator("requested_sections")
     @classmethod
@@ -115,7 +121,9 @@ def access_request(db: Session, lender: LenderContext, data: AccessRequestIn, re
     db.add(c)
     db.flush()
     audit(db, "consent.request", entity_type="consent", entity_id=c.id, profile_id=profile.id,
-          metadata={"sections": data.requested_sections}, **common)
+          metadata={"sections": data.requested_sections,
+                    **({"benchmarks": benchmark_service.as_json(data.benchmarks)} if data.benchmarks else {})},
+          **common)
     return GENERIC
 
 

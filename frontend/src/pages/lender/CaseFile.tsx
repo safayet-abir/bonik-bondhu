@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- the snapshot is a stored JSON document (bb-report-v1) */
-import { AlertTriangle, ExternalLink, FileCheck2, Lock, MessageSquare, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle, CheckCircle2, Copy, ExternalLink, FileCheck2, HelpCircle, Lock, MessageSquare, MinusCircle, ShieldCheck, XCircle,
+} from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
 import { api, ApiError, type FieldErrors } from "../../api/client";
-import type { CaseFile as CaseFileT, Decision } from "../../api/types";
+import type { Benchmark, CaseFile as CaseFileT, Decision } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Chips } from "../../components/Chips";
@@ -18,6 +20,7 @@ import type { Lang } from "../../i18n";
 import { formatDate } from "../../lib/dates";
 import { STATUS_KEY, STATUS_TONE } from "../../lib/financing";
 import { formatNumber, formatTaka } from "../../lib/format";
+import { benchmarkText } from "../../lib/sharing";
 import { LenderShell } from "./LenderShell";
 
 type S = Record<string, any>;
@@ -59,6 +62,43 @@ function scenarioKey(s: S): string {
   if (s.scenario_type === "input_price_rise") return s.parameters?.share ? "scn.price_rise" : "scn.input_cost";
   return { supplier_delay: "scn.delay", harvest_price_fall: "scn.harvest_price", yield_shortfall: "scn.yield" }[
     s.scenario_type as string] ?? "scn.whatif";
+}
+
+const ANSWER_ICON = { yes: CheckCircle2, no: XCircle, insufficient_information: HelpCircle, not_applicable: MinusCircle } as const;
+const ANSWER_TONE = { yes: "text-bb-success", no: "text-bb-danger", insufficient_information: "text-bb-warning", not_applicable: "text-bb-muted" } as const;
+
+/** F6: yes/no answers + Merkle root. Only answers leave; the entries stay with the owner. */
+function BenchmarkSection({ b }: { b: S }) {
+  const { t, lang, num, day } = useFmt();
+  const [copied, setCopied] = useState(false);
+  const root: string = b.commitment.merkle_root;
+  return (
+    <Section title={t("section.benchmark_proofs")}>
+      <ul className="flex flex-col gap-2 text-small">
+        {b.answers.map((a: S) => {
+          const key = a.answer as keyof typeof ANSWER_ICON;
+          const Icon = ANSWER_ICON[key];
+          return (
+            <li key={a.kind} className="flex gap-2">
+              <Icon aria-hidden className={`mt-0.5 size-5 shrink-0 ${ANSWER_TONE[key]}`} />
+              <span>{benchmarkText(t, a as Benchmark, lang)}: <span className={`font-semibold ${ANSWER_TONE[key]}`}>{t(`benchmark.answer.${key}`)}</span></span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-small text-bb-muted">{t("benchmark.sales_basis")}</p>
+      <div className="flex flex-wrap items-center gap-2 text-small">
+        <span className="text-bb-muted">{t("benchmark.root")}:</span>
+        <code className="break-all">{root.slice(0, 16)}…</code>
+        <Button variant="secondary" icon={<Copy aria-hidden className="size-4" />}
+                onClick={() => void navigator.clipboard?.writeText(root).then(() => setCopied(true))}>
+          {copied ? t("share.copied") : t("benchmark.copy_root")}
+        </Button>
+      </div>
+      <p className="text-small text-bb-muted">{t("benchmark.entries", { n: num(b.commitment.leaf_count), from: day(b.period.from), to: day(b.period.to) })}</p>
+      <p className="flex gap-2 rounded-lg bg-bb-bg p-2 text-small font-semibold"><Lock aria-hidden className="mt-0.5 size-4 shrink-0" />{t("benchmark.label")}</p>
+    </Section>
+  );
 }
 
 function FinancingSection({ fr }: { fr: S }) {
@@ -233,6 +273,7 @@ function Sections({ s }: { s: S }) {
           </dl>
         </Section>
       ) : null}
+      {s.benchmark_proofs ? <BenchmarkSection b={s.benchmark_proofs} /> : null}
       {s.transaction_list ? (
         <Section title={t("section.transaction_list")}>
           <div className="max-h-80 overflow-y-auto">

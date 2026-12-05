@@ -18,7 +18,7 @@ import { StatusBanner } from "../../components/StatusBanner";
 import type { Lang } from "../../i18n";
 import { formatDate } from "../../lib/dates";
 import { formatNumber, formatTaka } from "../../lib/format";
-import { formatShareCode, shortHash, sortSections } from "../../lib/sharing";
+import { benchmarkText, formatShareCode, shortHash, sortSections } from "../../lib/sharing";
 import { useActiveProfile, useReloadProfile } from "../../state/ActiveProfile";
 
 const day = (iso: string | null, lang: Lang) => (iso ? formatDate(iso.slice(0, 10), lang) : "—");
@@ -89,7 +89,7 @@ function ApproveSheet({ c, list, requests, onDone, onCancel }: {
   const p = useActiveProfile();
   const required = list.required_sections;
   const [sections, setSections] = useState<SectionKey[]>(
-    sortSections([...new Set([...required, ...c.requested_sections.filter((s) => list.allowed_sections.includes(s) && s !== "applicant_details")])]));
+    sortSections([...new Set([...required, ...c.requested_sections.filter((s) => list.allowed_sections.includes(s) && s !== "applicant_details" && s !== "benchmark_proofs")])]));
   const [rid, setRid] = useState(requests[0]?.id ?? "");
   const [days, setDays] = useState("14");
   const [busy, setBusy] = useState(false);
@@ -131,7 +131,7 @@ function ApproveSheet({ c, list, requests, onDone, onCancel }: {
       )}
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 font-semibold">{t("share.what_to_show")}</legend>
-        {list.allowed_sections.map((s) => {
+        {list.allowed_sections.filter((s) => s !== "benchmark_proofs" || c.benchmarks.length > 0).map((s) => {
           const locked = required.includes(s);
           return (
             <label key={s} className="flex min-h-12 items-center gap-3">
@@ -257,6 +257,13 @@ export function Sharing() {
           {head(c)}
           <p className="text-small">{t("share.wants")}: {c.requested_sections.map((s) => t(`section.${s}`)).join(", ")}</p>
           {c.request_message ? <p className="rounded-lg bg-bb-bg p-2 text-small">“{c.request_message}”</p> : null}
+          {c.benchmarks.length ? (
+            <div className="flex flex-col gap-1 rounded-lg bg-bb-primary-soft p-2 text-small">
+              <p className="font-semibold">{t("benchmark.owner_questions")}</p>
+              <ul className="list-disc ps-5">{c.benchmarks.map((q) => <li key={q.kind}>{benchmarkText(t, q, lang)}</li>)}</ul>
+              <p className="text-bb-muted">{t("benchmark.owner_note")}</p>
+            </div>
+          ) : null}
           <p className="text-small text-bb-muted">{day(c.created_at, lang)}</p>
           {open === c.id && list ? (
             <ApproveSheet c={c} list={list} requests={requests} onCancel={() => setOpen(null)}

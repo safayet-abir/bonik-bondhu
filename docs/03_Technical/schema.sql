@@ -455,13 +455,15 @@ CREATE TABLE consents (
     requested_by_user_id     UUID        NOT NULL REFERENCES lender_officers(user_id),
     requested_sections       TEXT[]      NOT NULL CHECK (cardinality(requested_sections) >= 1 AND requested_sections <@ ARRAY[
                                'profile_summary','money_summary','forecast','financing_request','obligations',
-                               'supplier_risk','news_signals','season_summary','transaction_list','applicant_details']::TEXT[]),
+                               'supplier_risk','news_signals','season_summary','transaction_list','applicant_details',
+                               'benchmark_proofs']::TEXT[]),
     request_message          TEXT        CHECK (char_length(request_message) <= 500),
     status                   TEXT        NOT NULL DEFAULT 'requested'
                                          CHECK (status IN ('requested','approved','declined','revoked')),
     approved_sections        TEXT[]      CHECK (approved_sections <@ ARRAY[
                                'profile_summary','money_summary','forecast','financing_request','obligations',
-                               'supplier_risk','news_signals','season_summary','transaction_list','applicant_details']::TEXT[]),
+                               'supplier_risk','news_signals','season_summary','transaction_list','applicant_details',
+                               'benchmark_proofs']::TEXT[]),
     financing_request_id     UUID,
     assessment_id            UUID,
     valid_until              TIMESTAMPTZ,

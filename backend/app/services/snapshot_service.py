@@ -23,12 +23,12 @@ from ..core.clock import utcnow
 from ..models import (
     BusinessProfile, FarmingSeason, FinancialAssessment, FinancingRequest, ForecastRun, RiskScenario, Transaction,
 )
-from . import (applicant_service, assessment_service, debt_service, financing_service, graph_service, season_service, summary_service,
+from . import (applicant_service, assessment_service, benchmark_service, debt_service, financing_service, graph_service, season_service, summary_service,
                supplier_service)
 
 SCHEMA = "bb-report-v1"
 SECTIONS = ("profile_summary", "money_summary", "forecast", "financing_request", "obligations", "supplier_risk",
-            "news_signals", "season_summary", "transaction_list", "applicant_details")
+            "news_signals", "season_summary", "transaction_list", "applicant_details", "benchmark_proofs")
 REQUIRED = ("profile_summary", "financing_request")
 SHOP_ONLY = ("forecast",)
 FARM_ONLY = ("season_summary",)
@@ -216,10 +216,11 @@ def name_patterns(names: dict[str, str]) -> list[tuple[re.Pattern, str]]:
 
 
 def build(db: Session, profile: BusinessProfile, sections: list[str], r: FinancingRequest,
-          a: FinancialAssessment) -> dict:
+          a: FinancialAssessment, benchmarks: list[dict] | None = None) -> dict:
     as_of = a.as_of_date
     conc, labels, names = supplier_labels(db, profile, as_of)
     builders = {
+        "benchmark_proofs": lambda: benchmark_service.build(db, profile, benchmarks or [], as_of),
         "applicant_details": lambda: applicant_service.snapshot(db, profile),
         "profile_summary": lambda: _profile(profile),
         "money_summary": lambda: _money(db, profile, as_of),
