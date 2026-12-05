@@ -309,3 +309,8 @@ Design polish still optional:
   `ai_classified` flag + label "AI-classified — not confirmed". AI off/failed = exactly SUG-45. 327 backend tests.
   Measured on 40 real headlines (gold by Claude, needs a person's check): shipped 36–37/40 vs rules 24/40
   (`tests/ai/reports/F7_report.md`). No migration. Next: F9.
+- F7 committed + pushed `a2e586b`, live tests green (p4, f4-graph, p5, f6; Neon reset-demo before/after).
+- 6 Dec F9 (docs): "what is real" table up to date (F1, F2, F5, F6 rows, deployed ✔), one-page PDF re-rendered
+  (F6/F7 no longer listed as "next"; footer DEMO line was clipped — fixed), video script + voice guide,
+  new `docs/07_Submission/{DECK_NOTES,FEDERATED_LEARNING_DESIGN}.md`. Clips not re-recorded (demo screens
+  unchanged). Open: human voice-over, person check of the F7 gold labels, PR `feature/p7` → `main` (ask first).

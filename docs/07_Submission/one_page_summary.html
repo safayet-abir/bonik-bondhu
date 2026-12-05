@@ -15,7 +15,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { width: 210mm; height: 297mm; overflow: hidden; font-family: Noto, sans-serif; font-size: 7.5pt; line-height: 1.32; color: var(--iron); background: #fff; }
-  .page { padding: 7mm 9mm 6mm; display: flex; flex-direction: column; gap: 2.4mm; height: 100%; }
+  .page { padding: 7mm 9mm 6mm; display: flex; flex-direction: column; gap: 1.8mm; height: 100%; }
   h1, h2 { font-family: Anek, Noto, sans-serif; margin: 0; }
   header { display: flex; align-items: center; gap: 4mm; background: var(--wall); color: #fff; border: 2px solid var(--iron); box-shadow: 3px 3px 0 var(--iron); border-radius: 10px; padding: 3mm 4.5mm; }
   header img { height: 15mm; }
@@ -177,23 +177,24 @@
       <tr><td><span class="ai">Receipt → draft entry</span></td><td>Gemini flash-lite (vision), JSON validated</td><td>Owner confirms; photo deleted after saving</td></tr>
       <tr><td><span class="ai">Loan purpose → item list</span></td><td>Gemini, Groq (gpt-oss-120b) fallback</td><td>AI never sets a price; the owner does</td></tr>
       <tr><td><span class="ai">Advisor (Bangla/English)</span></td><td>LLM + 11 read-only tools, ≤ 3 tool rounds</td><td>Unchecked number → fixed answer</td></tr>
-      <tr><td><span class="ai">News radar</span></td><td>Daily news search + location/commodity rules</td><td>"One source", "collected automatically" labels</td></tr>
+      <tr><td><span class="ai">News radar</span></td><td>Daily search; LLM sorts bn/en headlines, rules cross-check</td><td>"AI-classified — not confirmed"</td></tr>
       <tr><td><span class="code">Forecast · check · Fit Finder</span></td><td>Deterministic Python, Decimal money</td><td>Golden cases D1–D4 match to the paisa</td></tr>
       <tr><td><span class="code">Supply graph · what-ifs</span></td><td>Supplier shares → scenario engine</td><td>What-ifs never change the result</td></tr>
+      <tr><td><span class="code">Benchmark proof</span></td><td>Yes/no answers + Merkle commitment</td><td>No ledger shared; not zero-knowledge</td></tr>
     </table>
     <p class="muted" style="margin-top:1mm">Everything still works with AI switched off (manual form, help answers). No RAG or vector store: answers come from structured tools over the owner's own records.</p>
   </div>
   <div class="card">
     <h2><span class="chip" style="background:var(--tur)"></span>Bangla &amp; localization</h2>
     <ul>
-      <li>Bangla first, English one tap away; 1,030 interface texts in both, parity checked in CI; native-speaker review applied.</li>
+      <li>Bangla first, English one tap away; 1,058 interface texts in both, parity checked in CI; native-speaker review applied.</li>
       <li>Bangla digits and Tk 1,50,000 grouping; baki, samity, mohajon and dealer credit as real entry types.</li>
       <li>Bigha with the local decimals-per-bigha factor; Aman / Boro / winter seasons; repayment after harvest.</li>
       <li>Phone-first (360 px); WCAG 2.1 AA: axe 0 violations on 23 screens.</li>
     </ul>
     <h2 style="margin-top:1.3mm"><span class="chip" style="background:var(--leaf)"></span>Built and measured</h2>
     <ul>
-      <li>Live prototype; 299 automated backend tests; 11 browser walkthroughs (shop, farm, lender, AI on/off).</li>
+      <li>Live prototype; 327 automated backend tests; 12 browser walkthroughs (shop, farm, lender, AI on/off).</li>
       <li>Applicant details (NID, nominee) shared only by the owner's consent; NID masked everywhere else.</li>
       <li>Receipt AI, 20 synthetic receipts: amount 20/20, date 19/20, type 20/20.</li>
       <li>Advisor, 20 gold questions (10 bn / 10 en): 16 passed, 0 data leaks.</li>
@@ -214,14 +215,14 @@
     <h2><span class="chip" style="background:var(--chili)"></span>Next steps</h2>
     <ul>
       <li>Pilot with 2–3 lenders (one samity/MFI, one bank) and 30–50 owners; measure the KPIs.</li>
-      <li>Proof of benchmarks without sharing the ledger · AI news classification (Bangla + English).</li>
+      <li>Federated learning design: lenders improve a shared cash-flow model without pooling borrowers' records (design only).</li>
       <li>bKash / bank statement import; poultry and fish farms; legal review before real users.</li>
     </ul>
   </div>
 </div>
 
 <footer>
-  <span><b>AI tools &amp; data:</b> Google Gemini, Groq · World Bank Open Data (Bangladesh indicators) · Google News RSS (Bangladesh stories) · 16 Wikimedia Commons photos (CC BY / BY-SA, credited in the app) · built with an AI coding assistant (Claude Code). All people and lenders in the demo are fictional (DEMO).</span>
+  <span><b>AI tools &amp; data:</b> Google Gemini, Groq · World Bank Open Data (Bangladesh indicators) · Google News RSS · 16 Wikimedia Commons photos (CC BY / BY-SA, credited in the app) · built with an AI coding assistant (Claude Code). <b>All people and lenders in the demo are fictional (DEMO).</b></span>
   <span style="white-space:nowrap"><b>Team / NRB / mentors:</b> [team to fill]</span>
 </footer>
 

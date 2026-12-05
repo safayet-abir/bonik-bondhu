@@ -64,9 +64,9 @@ see "Live verification" at the end.
 | F3 Look and motion | ✔ 17 Nov | World "Daripalla — the shop's brass balance" chosen on the impeccable decision page (code-led; PRODUCT.md, surface brief `.impeccable/surfaces/`). Landing: interactive SVG balance (damped spring, reduced-motion aware, cast weights whose stamped totals rank like the tilt), laptop two-column; app chrome, result balance, lender desk. Finish review: 8 material fixes + 1 regression → all resolved, disposition ship (scored fixes only). axe 0 violations, 320 px reflow clean; E2E green local and live. DESIGN.md by the documenter |
 | F4 Supply Graph | ✔ 17 Nov, live `cf19352` | SUG-62: `engine/graph.py`, `graph_service`, `/supply-graph` + `/whatif`; unit 5 + API 5 (golden D1 delay reproduced); `e2e/f4-graph.mjs` local + live; axe 0 |
 | F5 Applicant details | ✔ 18 Nov, live `41b61fe`; polish 6 Dec | SUG-63: see the F5 notes below and `F5_VALIDATION_2026-11-18.md`. 6 Dec: owner sees "Declared by you" (lender keeps "Declared by the owner"), approve form names the missing details, card in the Daripalla design, fresh axe on Sharing + CaseFile |
-| F6 Benchmark Proof · F7 News NLP | ☐ | next; F6 without a schema change unless the owner approves one (Plan Ultra §5) |
+| F6 Benchmark Proof · F7 News NLP | ✔ | 6 Dec, live: F6 `114c42f` (SUG-64, migration 0003 approved by the owner), F7 `a2e586b` (SUG-65) |
 | F8 Statement import | dropped | cut order in the plan §8 |
-| F9 Story, docs, recording, merge | ☐ | |
+| F9 Story, docs, recording, merge | ◐ | 6 Dec: "what is real" table, one-page PDF, video script + voice guide, `07_Submission/DECK_NOTES.md`, `FEDERATED_LEARNING_DESIGN.md` (design only). Clips kept (screens unchanged). Open: human voice recording, PR to `main` (owner's OK) |
 
 ## Live verification (16 Nov 2026, https://bonik-bondhu.onrender.com)
 
@@ -92,7 +92,7 @@ see "Live verification" at the end.
 F4 is implemented (the phase table above is updated).
 F5 implementation and isolated demo are complete; see F5_VALIDATION_2026-11-18.md
 and F5_RECOVERY.md. (Deployment: see the next note — F5 is live.)
-F6/F7 remain unimplemented, F8 remains dropped. No main merge performed.
+(Update 6 Dec: F6 and F7 are built and live.) F8 remains dropped. No main merge performed.
 
 
 ### F5 live release verified — 18 Nov 2026
