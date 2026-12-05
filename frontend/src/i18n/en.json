@@ -1036,6 +1036,7 @@
   "section.applicant_details": "Applicant details",
   "applicant.title": "Your details for the lender",
   "applicant.declared": "Declared by the owner — not verified by Bonik Bondhu.",
+  "applicant.declared_you": "Declared by you — not verified by Bonik Bondhu.",
   "applicant.privacy": "Optional. Stored in the database; NID has no separate field encryption. Not sent to AI. Shared only when you select Applicant details.",
   "applicant.completeness": "{{completed}} of {{total}} details added",
   "applicant.full_legal_name": "Full legal name",

@@ -65,6 +65,7 @@ try {
   const pid = profile.id;
   await A.goto(`${base}/p/${pid}/sharing`);
   await english(A);
+  await A.getByText("Declared by you — not verified by Bonik Bondhu.", { exact: true }).waitFor(); // owner wording
   await A.getByRole("button", { name: "Add or update your details", exact: true }).click();
   await A.getByLabel("Full legal name", { exact: true }).fill("Applicant (DEMO)");
   await A.getByLabel("Date of birth", { exact: true }).fill("1990-01-01");

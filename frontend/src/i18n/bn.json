@@ -1036,6 +1036,7 @@
   "section.applicant_details": "আবেদনকারীর পরিচয়",
   "applicant.title": "ঋণদাতার জন্য আপনার পরিচয়",
   "applicant.declared": "মালিকের দেওয়া তথ্য—বণিক বন্ধু যাচাই করেনি।",
+  "applicant.declared_you": "আপনার দেওয়া তথ্য—বণিক বন্ধু যাচাই করেনি।",
   "applicant.privacy": "ঐচ্ছিক। তথ্য ডেটাবেসে থাকে; NID আলাদাভাবে এনক্রিপ্ট করা নয়। AI-কে পাঠানো হয় না। পরিচয় শেয়ার করার অনুমতি দিলেই ঋণদাতা দেখবেন।",
   "applicant.completeness": "{{total}}টি তথ্যের মধ্যে {{completed}}টি যোগ হয়েছে",
   "applicant.full_legal_name": "পুরো নাম",

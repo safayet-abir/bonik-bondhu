@@ -113,6 +113,8 @@ function ApproveSheet({ c, list, requests, onDone, onCancel }: {
     }
   }
   const stale = error instanceof ApiError && error.code === "ASSESSMENT_STALE";
+  // e.g. applicant details still incomplete: say what to fix, not only "check your input"
+  const sectionsError = error instanceof ApiError ? error.fields?.approved_sections : undefined;
   const chosen = requests.find((r) => r.id === rid);
   return (
     <div className="flex flex-col gap-3 border-t border-bb-border pt-3">
@@ -120,7 +122,7 @@ function ApproveSheet({ c, list, requests, onDone, onCancel }: {
         <StatusBanner tone="warning" title={t("consent.err.assessment_stale")}>
           {chosen ? <Link className="font-semibold underline" to={`/p/${p.id}/financing/${chosen.id}/step/5`}>{t("share.run_check")}</Link> : null}
         </StatusBanner>
-      ) : <ErrorBanner error={error} />}
+      ) : sectionsError ? <StatusBanner tone="warning" title={t(sectionsError)} /> : <ErrorBanner error={error} />}
       {requests.length === 0 ? (
         <p className="text-small">{t("share.no_request")} <Link className="font-semibold underline" to={`/p/${p.id}/financing/new`}>{t("fin.new")}</Link></p>
       ) : (
