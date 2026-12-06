@@ -1,6 +1,6 @@
 """F7 measurement (SUG-65): 40 real headlines (20 en, 20 bn, tests/ai/f7_headlines.json) through
 (1) the keyword rules alone (SUG-45), (2) the production AI classifier alone (ai_service.classify_headlines:
-Gemini first, Groq fallback, strict JSON) and (3) the production combination news_feed.decide.
+LLM_PROVIDER first, then groq → nvidia → gemini, strict JSON) and (3) the production combination news_feed.decide.
 Writes tests/ai/reports/F7_report.md. Not a pytest test (needs network + key); no pass threshold.
 
     python tests/ai/run_f7.py      (from backend/, PYTHONPATH=.)
@@ -79,7 +79,8 @@ def write_report(rows: list[dict], secs: float) -> None:
         f"Run {time.strftime('%Y-%m-%d %H:%M')} · prompt `news_v1.txt` · production path "
         f"`ai_service.classify_headlines` (one batch of {n}, {secs:.1f} s) and `news_feed.decide`.", "",
         f"N = {n} real headlines (20 English, 20 Bangla) from Google News searches on {FETCHED}. "
-        "**Gold labels were written by Claude (AI) and are not yet checked by a person**; rows marked "
+        "Gold labels were written by Claude (AI) and **checked by a person on 2026-12-07** "
+        "(`docs/06_Handoff/review/f7_gold_review.csv`: 36 agreed, 4 changed — e11, b17, b18, b20). Rows marked "
         "'debatable' could fairly be labelled otherwise. A small N measures behaviour, not accuracy in general.", "",
         "| Method | correct (all) | English | Bangla | real events found | false alarms | wrong type |",
         "|---|---|---|---|---|---|---|",
