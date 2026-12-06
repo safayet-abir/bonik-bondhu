@@ -248,7 +248,7 @@ These fill gaps the sources do not settle. Each is cautious (can only make a res
 | BL-17 | Phone/email verification, secure password recovery, optional NID with legal basis | MP §8 | Before any real deployment |
 | BL-18 | Synthetic 1,000-shop simulator calibrated to World Bank surveys | S1 §9.2 | Research track |
 | BL-19 | Admin web UI (accounts, audit search) | S1 §2 | Later |
-| BL-20 | Secondary LLM provider (e.g. Groq) adapter | MP §11 | If reliability requires |
+| BL-20 | Secondary LLM provider (e.g. Groq) adapter | MP §11 | **Done** — Groq (SUG-47), NVIDIA NIM (SUG-66) |
 
 
 ## SUG-63 ? F5 applicant details (18 Nov 2026)
@@ -311,3 +311,20 @@ run destructive pytest/reset-demo against Neon for this task.
   events, 3 false alarms of 23); AI alone 33/40 then 32/40; shipped combination 36/40 then 37/40 (16–17 of 17
   found, 3 false alarms — the same ones the rules already raised: "price hike held back" and two waterlogging
   stories that are not new floods). Small N; behaviour, not general accuracy.
+
+## SUG-66 — three AI vendors in turn: Groq → NVIDIA NIM → Gemini (6 Dec 2026, owner said "ha")
+
+- Why: on the live Render service (Singapore) every Gemini call answers 400 `FAILED_PRECONDITION`, while the
+  same key works from the developer machine — so receipt photos (Gemini-only vision) returned 503. Supersedes
+  the single-provider part of DEC-22 and closes BL-20.
+- `ai/provider.py`: `LLM_PROVIDER` first, then every other vendor with a key in the order groq → nvidia → gemini,
+  for all four AI features (receipt photos use each vendor's vision model). A vendor that is down **or** returns
+  unreadable JSON is skipped once, no retries; all down → the existing non-LLM paths. Live: `LLM_PROVIDER=groq`.
+- Models: Groq `openai/gpt-oss-120b` (text) + `qwen/qwen3.8-27b` (vision, E2 19/20 amounts); NVIDIA
+  `nemotron-3.5-lightning-30b-a3b` (text) + `nemotron-3.5-super-vl-120b-a12b` (vision, E2 16/20 amounts, resisted
+  the prompt-injection receipt), sent `enable_thinking=false` (with thinking on it returned no answer), timeout
+  ≥ 45 s. Groq's Qwen is a Preview model; any model can be swapped through env vars without code changes.
+- Daily caps count one owner action (rows of one request share `created_at`), so a fallback does not use two
+  calls. Provider failures log status + vendor error category only (never body or key).
+- Owner-facing wording: the receipt AI consent and the privacy help topic name all three vendors.
+- Verified live 6 Dec: receipt, advisor and purpose answered by Groq and (with `LLM_PROVIDER=nvidia`) by NVIDIA.

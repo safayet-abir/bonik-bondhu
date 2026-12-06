@@ -26,6 +26,7 @@ No model is trained. No default probability, credit score or eligibility percent
 ## 2. Provider strategy and abstraction
 
 ### 2.1 Choice
+- **Update 6 Dec 2026 (SUG-47, SUG-66):** as built, one OpenAI-compatible adapter (`ai/provider.py`) tries vendors in turn for every feature — `LLM_PROVIDER` first, then Groq → NVIDIA NIM → Gemini — and falls back to the non-LLM paths below when all fail. Live runs `LLM_PROVIDER=groq` because Gemini answers 400 `FAILED_PRECONDITION` from the Render region. The original single-provider plan follows for the record.
 - **Primary:** Gemini (named in S1 §8 and MP §11; DEC-22). One provider handles multimodal receipt reading, purpose parsing and chat with function calling.
 - **Fallback:** `none` provider = non-LLM deterministic paths. A second LLM (e.g. Groq, named in MP §11) is **not** added in MVP (BL-20) because the fallback already keeps the core working and a second vendor adds keys, privacy review and testing.
 - **Model name / SDK:** set by configuration `LLM_MODEL` at setup (SUG-15). **Current Gemini free-tier availability, rate limits, multimodal/tool-calling support on the free tier, and data-use terms have NOT been verified** — no web research was authorised (MP §23 rule 4; GAP-05). The team must verify these on the provider's official pages before Phase 6, or the owner may authorise research.
@@ -278,4 +279,4 @@ All values are fictional; they do not represent validated Bangladesh lending out
 | Purpose parse | purpose text | amounts beyond the text, identity, ledger |
 | Advisor | system instruction, ≤ 6 recent turns typed by the user, tool outputs (aggregates, labels, dates, statuses, news headlines) | passwords, session tokens, NID (not collected), phone/email, full name, supplier names, document images, other profiles' data |
 
-Logged locally: metadata only (SUG-22). Users are told in Settings and at first AI use: "AI features send the minimum needed text/photo to Google Gemini. Do not use AI features for information you do not want to share." Provider data-use terms must be checked (GAP-05) before real users.
+Logged locally: metadata only (SUG-22). Users are told in Settings and at first AI use: "AI features send the minimum needed text/photo to an AI service (Groq, NVIDIA or Google Gemini, whichever is available). Do not use AI features for information you do not want to share." Provider data-use terms must be checked (GAP-05) before real users.

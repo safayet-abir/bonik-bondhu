@@ -97,7 +97,7 @@ Rules:
 
 - Secrets (`GEMINI_API_KEY`, `DATABASE_URL`, `SECRET_SALT`, `DEMO_PASSWORD`) only in environment / host secret store.
 - `.env` in `.gitignore`; pre-commit hook or CI check for committed keys.
-- Rotate the Gemini key if it ever appears in a commit, screenshot or video.
+- Rotate any AI key (Gemini, Groq, NVIDIA) if it ever appears in a commit, screenshot or video.
 - Demo passwords are not reused for any real account and are changed after the event.
 
 ---

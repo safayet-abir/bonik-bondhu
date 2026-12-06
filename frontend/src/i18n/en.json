@@ -95,7 +95,7 @@
   "photo.change": "Choose another photo",
   "photo.preview": "Receipt photo",
   "photo.hint": "A receipt, memo or khata page. The photo is only used to fill the entry: after you save, only the data is kept and the photo is deleted.",
-  "photo.ai_consent_detail": "Google Gemini reads it. You check every field before anything is saved.",
+  "photo.ai_consent_detail": "An AI service reads it (Groq, NVIDIA or Google Gemini, whichever is available). You check every field before anything is saved.",
   "photo.read_ai": "Read with AI",
   "photo.manual": "Type it myself",
   "photo.unsure": "AI was not sure — please check",
