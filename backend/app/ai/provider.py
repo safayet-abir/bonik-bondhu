@@ -66,7 +66,7 @@ class Provider:
         if r.status_code != 200:
             # status code only (never the body, key or prompt): shows in the host log why a vendor is down
             log.warning("ai provider failed", extra={"provider": self.name, "model": self.model,
-                                                     "status": r.status_code})
+                                                     "status": r.status_code, "error_status": error_status(r)})
             raise AIUnavailable(f"http_{r.status_code}")
         try:
             data = r.json()
@@ -88,6 +88,21 @@ class Provider:
                      latency_ms=int((time.monotonic() - start) * 1000),
                      assistant_message={"role": "assistant", "content": msg.get("content"),
                                         "tool_calls": msg["tool_calls"]} if calls else None)
+
+
+_CATEGORY = re.compile(r"[A-Za-z_]{1,40}")
+
+
+def error_status(r: httpx.Response) -> str | None:
+    """The vendor's error category only (Gemini `INVALID_ARGUMENT`, Groq `model_not_found`) — never the
+    message or body, which may quote the request."""
+    try:
+        body = r.json()
+        err = (body[0] if isinstance(body, list) else body)["error"]
+        value = err.get("status") or err.get("code") or err.get("type")
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return None
+    return value if isinstance(value, str) and _CATEGORY.fullmatch(value) else None
 
 
 def providers(feature: str) -> list[Provider]:

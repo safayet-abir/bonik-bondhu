@@ -40,7 +40,9 @@ _LATIN = re.compile(r"[A-Za-z]")
 # --------------------------------------------------------------------------- caps + logging
 def used_today(db: Session, user: User, feature: str) -> int:
     start = datetime.combine(today(), time.min, DHAKA)
-    return db.scalar(select(func.count()).select_from(AiInteraction).where(
+    # one owner action = one request: its rows (failed provider + fallback) share created_at = now() of the
+    # transaction, so a fallback does not use up two of the owner's daily calls
+    return db.scalar(select(func.count(func.distinct(AiInteraction.created_at))).where(
         AiInteraction.user_id == user.id, AiInteraction.feature == feature, AiInteraction.created_at >= start,
         AiInteraction.status.in_(("ok", "error")))) or 0
 

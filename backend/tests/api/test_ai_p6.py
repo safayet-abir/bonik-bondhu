@@ -143,6 +143,28 @@ def test_receipt_falls_back_to_second_provider(client, monkeypatch) -> None:
     doc = upload(client, pid, jpeg("black")).json()
     r = client.post(url, json={"document_id": doc["id"], "ai_consent": True})
     assert r.status_code == 503 and r.json()["error"]["code"] == "AI_UNAVAILABLE"
+    # 3 owner actions (6 provider rows) use 3 of the daily receipt calls, not 6
+    uid = client.get("/api/v1/auth/me").json()["id"]
+    from app.db import get_sessionmaker
+    from app.models import User
+    with get_sessionmaker()() as db:
+        assert ai_service.used_today(db, db.get(User, uid), "receipt_extraction") == 3
+
+
+def test_provider_failure_logs_category_only(monkeypatch) -> None:
+    import httpx
+    from app.ai import provider
+    seen = []
+    monkeypatch.setattr(provider.log, "warning", lambda msg, extra: seen.append(extra))
+    body = [{"error": {"code": 400, "message": "API key not valid: SECRET-ECHO", "status": "INVALID_ARGUMENT"}}]
+    monkeypatch.setattr(provider.httpx, "post", lambda *a, **k: httpx.Response(400, json=body))
+    with pytest.raises(AIUnavailable):
+        provider.Provider("gemini", provider.GEMINI_URL, "k-SECRET", "m").chat([{"role": "user", "content": "x"}])
+    assert seen == [{"provider": "gemini", "model": "m", "status": 400, "error_status": "INVALID_ARGUMENT"}]
+    groq = {"error": {"message": "nope", "type": "invalid_request_error", "code": "model_not_found"}}
+    assert provider.error_status(httpx.Response(404, json=groq)) == "model_not_found"
+    assert provider.error_status(httpx.Response(400, json={"error": {"status": "has spaces: SECRET"}})) is None
+    assert provider.error_status(httpx.Response(502, text="<html>bad gateway</html>")) is None
 
 
 def test_providers_vision_has_groq_fallback(monkeypatch) -> None:
