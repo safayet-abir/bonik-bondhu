@@ -31,8 +31,8 @@ instead of paperwork."* Never say "reduces defaults", "approved", "eligible", "c
 - **Proof:** receipts 19/20 amounts on 20 **synthetic** receipts (Groq, the live first choice; NVIDIA backup
   16/20); advisor 16/20 gold questions, 0 leaks (measured with Gemini, 15 Nov). Three AI vendors in turn —
   Groq → NVIDIA → Gemini — and the app still works with all of them off.
-  The news-AI score exists (`backend/tests/ai/reports/F7_report.md`) but **do not quote it** until a person
-  checks its gold labels.
+  News headlines: 32/40 with rules + AI vs 26/40 with keyword rules alone (40 real headlines, gold labels
+  checked by a person, Groq; `backend/tests/ai/reports/F7_report.md`).
 
 ## 4. Scalability and originality (15)
 

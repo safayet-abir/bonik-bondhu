@@ -311,6 +311,12 @@ run destructive pytest/reset-demo against Neon for this task.
   events, 3 false alarms of 23); AI alone 33/40 then 32/40; shipped combination 36/40 then 37/40 (16–17 of 17
   found, 3 false alarms — the same ones the rules already raised: "price hike held back" and two waterlogging
   stories that are not new floods). Small N; behaviour, not general accuracy.
+- **7 Dec: gold checked by a person** (`docs/06_Handoff/review/f7_gold_review.csv`): 36 agreed, 4 changed —
+  e11, b17, b18 → none (world price trend / size of rise not stated), b20 gold price jump → price_shock. Re-run
+  with Groq (the live first choice): rules alone 26/40 (4 of 15 found, 3 false alarms of 25); AI alone 31/40;
+  **shipped combination 32/40** (14 of 15 found, 7 false alarms of 25, 0 wrong type). The extra false alarms are
+  world/announced price stories the AI calls price_shock; b20 is missed because gold is not a listed commodity.
+  These are the numbers to quote (report `tests/ai/reports/F7_report.md`).
 
 ## SUG-66 — three AI vendors in turn: Groq → NVIDIA NIM → Gemini (6 Dec 2026, owner said "ha")
 

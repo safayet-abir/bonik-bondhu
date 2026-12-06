@@ -319,3 +319,5 @@ Design polish still optional:
   for every call since ≥ 4 Dec** (`ai_interactions`: gemini=error, groq=ok). Advisor/purpose survive via Groq;
   **receipt photo → 503 AI_UNAVAILABLE** (Groq has no vision). Same code + local key works. Fix = owner checks
   `GEMINI_API_KEY` in the Render dashboard (and the Render log). The HTTP reason is not logged (provider discards it).
+- 7 Dec: PR #2 `feature/p7` → `main` merged by the owner (`ae19b3d`). F7 gold checked by a person (4 of 40
+  changed); re-run with Groq: shipped 32/40, rules 26/40 (`tests/ai/reports/F7_report.md`) — quotable now.
