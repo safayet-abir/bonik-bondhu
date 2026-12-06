@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bonik Bondhu — One-page project summary</title>
+<!-- Source of the one-page PDF (render: node docs/07_Submission/render_pdf.mjs). Edit text here, re-render. -->
+<style>
+  @font-face { font-family: Anek; src: url("../../frontend/node_modules/@fontsource-variable/anek-bangla/files/anek-bangla-bengali-wdth-normal.woff2") format("woff2-variations"); unicode-range: U+0980-09FE, U+200C-200D; }
+  @font-face { font-family: Anek; src: url("../../frontend/node_modules/@fontsource-variable/anek-bangla/files/anek-bangla-latin-wdth-normal.woff2") format("woff2-variations"); }
+  @font-face { font-family: Noto; src: url("../../frontend/node_modules/@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff2"); font-weight: 400; }
+  @font-face { font-family: Noto; src: url("../../frontend/node_modules/@fontsource/noto-sans/files/noto-sans-latin-600-normal.woff2"); font-weight: 600; }
+  @page { size: A4; margin: 0; }
+  :root { --wall:#1e6f66; --wall2:#14504a; --iron:#14201d; --muted:#4f5e59;
+          --chili:#fde3df; --tur:#fcefc2; --turi:#7a4f00; --leaf:#e0f1d6; --leafi:#2c6420; --sky:#dbeaf8; --plum:#ebe2f6; --plumi:#5e4392; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 210mm; height: 297mm; overflow: hidden; font-family: Noto, sans-serif; font-size: 7.5pt; line-height: 1.32; color: var(--iron); background: #fff; }
+  .page { padding: 7mm 9mm 6mm; display: flex; flex-direction: column; gap: 1.8mm; height: 100%; }
+  h1, h2 { font-family: Anek, Noto, sans-serif; margin: 0; }
+  header { display: flex; align-items: center; gap: 4mm; background: var(--wall); color: #fff; border: 2px solid var(--iron); box-shadow: 3px 3px 0 var(--iron); border-radius: 10px; padding: 3mm 4.5mm; }
+  header img { height: 15mm; }
+  header h1 { font-size: 21pt; line-height: 1; font-weight: 650; }
+  header .sub { font-size: 7pt; letter-spacing: .12em; white-space: nowrap; color: #d6ece8; font-weight: 600; margin-top: 1mm; }
+  header .tag { margin-left: auto; text-align: right; }
+  header .tag b { font-family: Anek, Noto; font-size: 12.5pt; display: block; }
+  header .tag span { color: #d6ece8; font-size: 7.6pt; }
+  .row { display: grid; gap: 3mm; }
+  .card { border: 2px solid var(--iron); border-radius: 9px; padding: 2.4mm 3.2mm; background: #fff; box-shadow: 2px 2px 0 var(--iron); }
+  .card h2 { font-size: 9.4pt; margin-bottom: 1mm; display: flex; align-items: center; gap: 1.6mm; }
+  .chip { display: inline-block; width: 4.2mm; height: 4.2mm; border-radius: 1.2mm; border: 1.5px solid var(--iron); flex: none; }
+  p { margin: 0 0 1mm; }
+  ul { margin: 0; padding-left: 4mm; }
+  li { margin: 0 0 .4mm; }
+  .lead { font-size: 8.2pt; line-height: 1.36; }
+  .lead b { color: var(--wall2); }
+  table { width: 100%; border-collapse: collapse; font-size: 7.1pt; }
+  th, td { text-align: left; vertical-align: top; padding: .55mm 1.1mm; border-bottom: 1px solid #d3deda; }
+  th { font-family: Anek, Noto; font-size: 8pt; color: var(--muted); font-weight: 600; }
+  .ai { color: var(--plumi); font-weight: 600; } .code { color: var(--leafi); font-weight: 600; }
+  .muted { color: var(--muted); }
+  footer { margin-top: auto; font-size: 6.9pt; color: var(--muted); display: flex; justify-content: space-between; gap: 4mm; border-top: 1px solid #d3deda; padding-top: 1.4mm; }
+  .never { background: var(--tur); color: var(--turi); font-weight: 600; border-radius: 6px; padding: .8mm 2mm; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <img src="../../frontend/public/brand/logo-mark.svg" alt="">
+  <div>
+    <h1>বণিক বন্ধু</h1>
+    <div class="sub">BONIK BONDHU · SME CAPITAL ENGINE</div>
+  </div>
+  <div class="tag">
+    <b>Loans that move with your money</b>
+    <span>Working prototype: https://bonik-bondhu.onrender.com · DEMO data only</span>
+  </div>
+</header>
+
+<div class="row" style="grid-template-columns: 1fr 1.05fr;">
+  <div class="card">
+    <h2><span class="chip" style="background:var(--chili)"></span>Problem and users</h2>
+    <p>Small shop owners and crop farmers in Bangladesh keep money in their heads, in paper khatas and in baki
+    (credit). They cannot show a lender proof of cash flow, and they accept installments that do not match when
+    their money actually comes in — weekly sales, or one harvest. Lenders then judge a thin, unverifiable file.
+    Credit to the private sector is only <b>34.5 % of GDP</b>, the lending rate <b>8.6 %</b> and inflation <b>8.8 %</b>
+    (World Bank Open Data, Bangladesh, 2025).</p>
+    <p><b>Users:</b> grocery, clothing and fruit shop owners; rice and vegetable farmers (incl. leased land);
+    loan officers at banks, MFIs and samitis.</p>
+  </div>
+  <div class="card">
+    <h2><span class="chip" style="background:var(--leaf)"></span>Solution in one paragraph</h2>
+    <p class="lead">Bonik Bondhu is a Bangla-first web app. The owner records money in and out — typed, or from a
+    <b>receipt photo that AI turns into a draft</b> — and sees a cautious cash-flow forecast. They describe a loan; the
+    app <b>checks every repayment date against their own cash</b>, finds schedules that fit, and shows supplier, price,
+    harvest, news and inflation what-ifs. With one consent the owner
+    shares a fixed, SHA-256-fingerprinted case; the lender reads it, asks for more and records their own decision.</p>
+    <p><span class="never">Bonik Bondhu never lends, approves or scores — the lender decides.</span></p>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="chip" style="background:var(--sky)"></span>System flow — first to last
+    <span class="muted" style="font-family:Noto;font-size:7.3pt;font-weight:400">&nbsp;·&nbsp;<span class="ai">■ AI step: drafts or explains, the owner confirms</span> &nbsp; <span class="code">■ Code step: every money figure, tested</span></span></h2>
+  <svg viewBox="0 0 760 232" width="100%" style="height:55mm" role="img" aria-label="System flow from owner to lender">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14201d"/></marker>
+    </defs>
+    <style>
+      .box{stroke:#14201d;stroke-width:1.8} .t{font-family:Anek,Noto,sans-serif;font-size:11.5px;font-weight:600;fill:#14201d}
+      .s{font-family:Noto,sans-serif;font-size:8.6px;fill:#14201d} .lane{font-family:Anek,Noto;font-size:10px;font-weight:600;fill:#4f5e59}
+      .ln{stroke:#14201d;stroke-width:1.5;fill:none;marker-end:url(#ar)}
+      .tagai{fill:#ebe2f6;stroke:#5e4392;stroke-width:1} .tagcd{fill:#e0f1d6;stroke:#2c6420;stroke-width:1}
+      .tagt{font-family:Noto;font-size:7.6px;font-weight:600}
+    </style>
+    <rect x="0" y="0" width="760" height="148" rx="10" fill="#eef3f1"/>
+    <rect x="0" y="170" width="760" height="62" rx="10" fill="#fcefc2" opacity=".6"/>
+    <text class="lane" x="10" y="14">OWNER — shop or crop farm (phone, Bangla or English)</text>
+    <text class="lane" x="10" y="184">LENDER — bank / MFI / samity officer (desktop)</text>
+
+    <g transform="translate(10,22)">
+      <rect class="box" width="112" height="80" rx="8" fill="#e0f1d6"/>
+      <text class="t" x="8" y="17">1 · Record money</text>
+      <text class="s" x="8" y="31">12 entry types: cash and</text><text class="s" x="8" y="42">baki sales, purchases,</text>
+      <text class="s" x="8" y="53">loans, farm season costs</text>
+      <rect class="tagai" x="6" y="60" width="100" height="14" rx="3"/><text class="tagt" x="10" y="70" fill="#5e4392">AI: receipt photo → draft</text>
+    </g>
+    <g transform="translate(134,22)">
+      <rect class="box" width="112" height="80" rx="8" fill="#dbeaf8"/>
+      <text class="t" x="8" y="17">2 · See the picture</text>
+      <text class="s" x="8" y="31">Summary, 8-week forecast</text><text class="s" x="8" y="42">(weakest week counts),</text>
+      <text class="s" x="8" y="53">farm break-even price</text>
+      <rect class="tagcd" x="6" y="60" width="100" height="14" rx="3"/><text class="tagt" x="10" y="70" fill="#2c6420">Code: forecast</text>
+    </g>
+    <g transform="translate(258,22)">
+      <rect class="box" width="112" height="80" rx="8" fill="#fde3df"/>
+      <text class="t" x="8" y="17">3 · Describe the loan</text>
+      <text class="s" x="8" y="31">What to buy, own cash,</text><text class="s" x="8" y="42">existing loans, terms;</text>
+      <text class="s" x="8" y="53">Fit Finder suggests</text>
+      <rect class="tagai" x="6" y="60" width="100" height="14" rx="3"/><text class="tagt" x="10" y="70" fill="#5e4392">AI: purpose → item list</text>
+    </g>
+    <g transform="translate(382,22)">
+      <rect class="box" width="112" height="80" rx="8" fill="#fcefc2"/>
+      <text class="t" x="8" y="17">4 · Check every date</text>
+      <text class="s" x="8" y="31">Cash on each installment</text><text class="s" x="8" y="42">day → ready / not</text>
+      <text class="s" x="8" y="53">affordable / info missing</text>
+      <rect class="tagcd" x="6" y="60" width="100" height="14" rx="3"/><text class="tagt" x="10" y="70" fill="#2c6420">Code: funding gap, check</text>
+    </g>
+    <g transform="translate(506,22)">
+      <rect class="box" width="112" height="80" rx="8" fill="#ebe2f6"/>
+      <text class="t" x="8" y="17">5 · See the risks</text>
+      <text class="s" x="8" y="31">Supply graph, delays,</text><text class="s" x="8" y="42">prices, yield, local news,</text>
+      <text class="s" x="8" y="53">World Bank inflation</text>
+      <rect class="tagcd" x="6" y="60" width="100" height="14" rx="3"/><text class="tagt" x="10" y="70" fill="#2c6420">Code: what-ifs only</text>
+    </g>
+    <g transform="translate(630,22)">
+      <rect class="box" width="120" height="80" rx="8" fill="#dcefeb"/>
+      <text class="t" x="8" y="17">6 · Share by consent</text>
+      <text class="s" x="8" y="31">Owner picks sections and</text><text class="s" x="8" y="42">7/14/30 days, can revoke;</text>
+      <text class="s" x="8" y="53">suppliers → Supplier 1/2</text>
+      <rect class="tagcd" x="6" y="60" width="108" height="14" rx="3"/><text class="tagt" x="10" y="70" fill="#2c6420">Code: snapshot + SHA-256</text>
+    </g>
+    <path class="ln" d="M122 62H132"/><path class="ln" d="M246 62H256"/><path class="ln" d="M370 62H380"/>
+    <path class="ln" d="M494 62H504"/><path class="ln" d="M618 62H628"/>
+
+    <rect x="10" y="112" width="600" height="28" rx="8" fill="#fff" stroke="#5e4392" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text class="t" x="20" y="130" fill="#5e4392">AI advisor at every step</text>
+    <text class="s" x="166" y="130">Bangla/English answers only from the owner's own records; every number checked</text>
+
+    <path class="ln" d="M690 102 V156 H400 V190"/>
+    <text class="s" x="420" y="152" fill="#7a4f00" font-weight="600">owner approves → the fixed case reaches the lender</text>
+
+    <g transform="translate(14,192)">
+      <rect class="box" width="230" height="34" rx="8" fill="#fff"/>
+      <text class="t" x="8" y="14">A · Request with the owner's share code</text>
+      <text class="s" x="8" y="27">The code alone shows nothing — owner approves in 6</text>
+    </g>
+    <g transform="translate(282,192)">
+      <rect class="box" width="220" height="34" rx="8" fill="#fff"/>
+      <text class="t" x="8" y="14">B · Read the fingerprinted case</text>
+      <text class="s" x="8" y="27">Approved sections only; every read audited</text>
+    </g>
+    <g transform="translate(540,192)">
+      <rect class="box" width="210" height="34" rx="8" fill="#fff"/>
+      <text class="t" x="8" y="14">C · Ask for more · decide</text>
+      <text class="s" x="8" y="27">Questions go to the owner; lender decides</text>
+    </g>
+    <path class="ln" d="M244 209H280"/><path class="ln" d="M502 209H538"/>
+  </svg>
+</div>
+
+<div class="row" style="grid-template-columns: 1.25fr 1fr;">
+  <div class="card">
+    <h2><span class="chip" style="background:var(--plum)"></span>AI-native approach — AI reads, predicts and explains; code calculates</h2>
+    <table>
+      <tr><th>Feature</th><th>Model / method</th><th>Guardrail</th></tr>
+      <tr><td><span class="ai">Receipt → draft entry</span></td><td>Vision LLM, JSON validated</td><td>Owner confirms; photo deleted after saving</td></tr>
+      <tr><td><span class="ai">Loan purpose → item list</span></td><td>LLM, strict JSON items</td><td>AI never sets a price; the owner does</td></tr>
+      <tr><td><span class="ai">Advisor (Bangla/English)</span></td><td>LLM + 11 read-only tools, ≤ 3 tool rounds</td><td>Unchecked number → fixed answer</td></tr>
+      <tr><td><span class="ai">News radar</span></td><td>Daily search; LLM sorts bn/en headlines, rules cross-check</td><td>"AI-classified — not confirmed"</td></tr>
+      <tr><td><span class="code">Forecast · check · Fit Finder</span></td><td>Deterministic Python, Decimal money</td><td>Golden cases D1–D4 match to the paisa</td></tr>
+      <tr><td><span class="code">Supply graph · what-ifs</span></td><td>Supplier shares → scenario engine</td><td>What-ifs never change the result</td></tr>
+      <tr><td><span class="code">Benchmark proof</span></td><td>Yes/no answers + Merkle commitment</td><td>No ledger shared; not zero-knowledge</td></tr>
+    </table>
+    <p class="muted" style="margin-top:1mm">LLMs tried in turn: Groq → NVIDIA NIM → Gemini; with all off, everything still works (manual form, help answers). No RAG: answers come from tools over the owner's records.</p>
+  </div>
+  <div class="card">
+    <h2><span class="chip" style="background:var(--tur)"></span>Bangla &amp; localization</h2>
+    <ul>
+      <li>Bangla first, English one tap away; 1,058 interface texts in both, parity checked in CI; native-speaker review applied.</li>
+      <li>Bangla digits and Tk 1,50,000 grouping; baki, samity, mohajon and dealer credit as real entry types.</li>
+      <li>Bigha with the local decimals-per-bigha factor; Aman / Boro / winter seasons; repayment after harvest.</li>
+      <li>Phone-first (360 px); WCAG 2.1 AA: axe 0 violations on 23 screens.</li>
+    </ul>
+    <h2 style="margin-top:1.3mm"><span class="chip" style="background:var(--leaf)"></span>Built and measured</h2>
+    <ul>
+      <li>Live prototype; 330 automated backend tests; 12 browser walkthroughs (shop, farm, lender, AI on/off).</li>
+      <li>Applicant details (NID, nominee) shared only by the owner's consent; NID masked everywhere else.</li>
+      <li>Receipt AI, 20 synthetic receipts (Groq, live first choice): amount 19/20, date 19/20, type 18/20.</li>
+      <li>Advisor, 20 gold questions (10 bn / 10 en): 16 passed, 0 data leaks.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="row" style="grid-template-columns: 1fr 1fr;">
+  <div class="card">
+    <h2><span class="chip" style="background:var(--sky)"></span>Impact — pilot KPIs we will measure (targets, not results)</h2>
+    <ul>
+      <li>Time for an owner to produce a lender-ready case: from days of paperwork to one sitting.</li>
+      <li>Share of requests whose every installment date is covered by the owner's own cash.</li>
+      <li>Weeks of records per owner; lender days to decision; later, on-time repayment for checked vs unchecked cases.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2><span class="chip" style="background:var(--chili)"></span>Next steps</h2>
+    <ul>
+      <li>Pilot with 2–3 lenders (one samity/MFI, one bank) and 30–50 owners; measure the KPIs.</li>
+      <li>Federated learning design: lenders improve a shared cash-flow model without pooling borrowers' records (design only).</li>
+      <li>bKash / bank statement import; poultry and fish farms; legal review before real users.</li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  <span><b>AI tools &amp; data:</b> Groq, NVIDIA NIM, Google Gemini · World Bank Open Data (Bangladesh indicators) · Google News RSS · 16 Wikimedia Commons photos (CC BY / BY-SA, credited in the app) · built with an AI coding assistant (Claude Code). <b>All people and lenders in the demo are fictional (DEMO).</b></span>
+  <span style="white-space:nowrap"><b>Team / NRB / mentors:</b> [team to fill]</span>
+</footer>
+
+</div>
+</body>
+</html>

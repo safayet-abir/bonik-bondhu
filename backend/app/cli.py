@@ -5,8 +5,13 @@
     python -m app.cli reset-password --phone 01712345678
 
 Passwords are typed at a hidden prompt (or read from BB_NEW_PASSWORD for
-scripted use) and never echoed or logged. Later phases add seed-demo,
-reset-demo (P3-T09) and import-news (P4-T04).
+scripted use) and never echoed or logged.
+
+    python -m app.cli seed-demo     # fictional DEMO data; password from DEMO_PASSWORD
+    python -m app.cli reset-demo    # delete DEMO rows (audit rows stay) and seed again
+
+    python -m app.cli import-news ../data/news/curated_news.csv
+        # validate rows, upsert by dedup_key; rejected rows are reported (exit 1)
 """
 from __future__ import annotations
 
@@ -14,14 +19,18 @@ import argparse
 import getpass
 import os
 import sys
+from pathlib import Path
 
 from sqlalchemy import func, select, update
 
+from . import demo, demo_extra
+from .config import get_settings
 from .core.audit import audit
-from .core.clock import utcnow
+from .core.clock import today, utcnow
 from .core.security import hash_password, normalize_phone, password_problem
 from .db import get_sessionmaker
 from .models import LenderOfficer, LenderOrganization, User, UserSession
+from .services import news_service
 
 
 def _read_password(phone: str) -> str:
@@ -84,6 +93,94 @@ def reset_password(args: argparse.Namespace) -> int:
     return 0
 
 
+def _demo_password() -> str:
+    pw = os.environ.get("DEMO_PASSWORD") or get_settings().DEMO_PASSWORD
+    if not pw:
+        sys.exit("Set DEMO_PASSWORD (environment or backend/.env) before seeding DEMO data.")
+    if password_problem(pw, "+8801900000001"):
+        sys.exit("DEMO_PASSWORD rejected: use 8–128 chars, not only digits.")
+    return pw
+
+
+def seed_demo_cmd(args: argparse.Namespace) -> int:
+    pw = _demo_password()
+    with get_sessionmaker()() as db, db.begin():
+        conn = db.connection()
+        if demo.demo_present(conn):
+            sys.exit("DEMO data (or a user with a DEMO phone) already exists. Run reset-demo instead.")
+        n = demo.seed(conn, pw)
+        extra = demo_extra.seed_extra(db, pw)
+    print(f"DEMO data seeded ({n} + {len(demo_extra.EXTRA_PHONES)} demo users; password = DEMO_PASSWORD). All data is fictional.")
+    _print_extra(extra)
+    return 0
+
+
+def _print_extra(extra: dict[str, str]) -> None:
+    for name, st in extra.items():
+        print(f"  {name}: {st}")
+
+
+def reset_demo_cmd(args: argparse.Namespace) -> int:
+    pw = _demo_password()
+    with get_sessionmaker()() as db, db.begin():
+        conn = db.connection()
+        demo.reset(conn)
+        n = demo.seed(conn, pw)
+        extra = demo_extra.seed_extra(db, pw)
+        audit(db, "admin.reset_demo", actor_role="admin", entity_type="demo")
+    print(f"DEMO data deleted and re-seeded ({n} + {len(demo_extra.EXTRA_PHONES)} demo users). Audit rows are kept.")
+    _print_extra(extra)
+    return 0
+
+
+def import_news_cmd(args: argparse.Namespace) -> int:
+    path = Path(args.csv)
+    if not path.is_file():
+        sys.exit(f"File not found: {path}")
+    with get_sessionmaker()() as db, db.begin():
+        report = news_service.import_csv(db, path, today())
+    print(f"News import: {report.inserted} inserted, {report.updated} updated, {len(report.rejected)} rejected.")
+    for line, reason in report.rejected:
+        print(f"  line {line}: {reason}")
+    return 1 if report.rejected else 0
+
+
+def fetch_news_cmd(args: argparse.Namespace) -> int:
+    import httpx
+
+    from . import news_feed
+    with get_sessionmaker()() as db, db.begin():
+        if args.dry_run:
+            with httpx.Client(timeout=20, follow_redirects=True) as client:
+                rows = news_feed.collect(db, today(), client, news_feed.classifier())
+            for r in rows:
+                print(f"{r['published_date']} {r['event_type']:<28} {r['curated_by']:<17} {r['dedup_key']:<50} {r['source_name']}: "
+                      f"{r['headline']}")
+            print(f"{len(rows)} rows (dry run, nothing saved)")
+            db.rollback()
+            return 0
+        report = news_feed.fetch(db, today())
+    print(f"News fetch: {report.inserted} inserted, {report.updated} updated, "
+          f"{report.skipped} skipped (curated by a person).")
+    return 0
+
+
+def fetch_economy_cmd(args: argparse.Namespace) -> int:
+    """Refresh the committed World Bank snapshot (SUG-58); the running app refreshes its own copy daily."""
+    import json
+
+    import httpx
+
+    from .services import economy_service
+    with httpx.Client(timeout=30, headers={"User-Agent": "BonikBondhu-economy/1.0"}) as client:
+        data = economy_service.collect(client)
+    economy_service.SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
+    economy_service.SNAPSHOT.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    for i in data["indicators"]:
+        print(f"{i['year']} {i['key']:<15} {i['value']:>6}  {i['label']}")
+    return 0 if len(data["indicators"]) == len(economy_service.INDICATORS) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="Bonik Bondhu admin commands")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -101,6 +198,23 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("reset-password", help="reset a user's password after offline identity check")
     p.add_argument("--phone", required=True)
     p.set_defaults(func=reset_password)
+
+    p = sub.add_parser("seed-demo", help="insert fictional DEMO data (db/seed_demo.sql)")
+    p.set_defaults(func=seed_demo_cmd)
+
+    p = sub.add_parser("reset-demo", help="delete all DEMO rows and seed them again")
+    p.set_defaults(func=reset_demo_cmd)
+
+    p = sub.add_parser("import-news", help="import curated news events from a CSV file")
+    p.add_argument("csv", help="path to curated_news.csv")
+    p.set_defaults(func=import_news_cmd)
+
+    p = sub.add_parser("fetch-news", help="collect recent news for owners' areas from a news search (SUG-45)")
+    p.add_argument("--dry-run", action="store_true", help="print what would be saved")
+    p.set_defaults(func=fetch_news_cmd)
+
+    p = sub.add_parser("fetch-economy", help="refresh the World Bank snapshot app/data/worldbank_bgd.json (SUG-58)")
+    p.set_defaults(func=fetch_economy_cmd)
 
     args = parser.parse_args(argv)
     return args.func(args)

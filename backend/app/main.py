@@ -8,7 +8,10 @@ from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from .api import auth, debts, health, lender, profiles, seasons, suppliers, transactions
+from .api import (
+    advisor, auth, consents, debts, documents, financing, forecasts, health, lender, news, profiles, scenarios,
+    seasons, suppliers, transactions,
+)
 from .config import get_settings
 from .core.errors import install_error_handlers
 from .core.logging import configure_logging
@@ -32,6 +35,9 @@ class SPAStaticFiles(StaticFiles):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    if settings.is_production and len(settings.SECRET_SALT) < 16:
+        # an empty salt makes the IP hashes in audit_logs trivially reversible (Security §5)
+        raise RuntimeError("Set SECRET_SALT (32+ random hex characters) before starting in production")
     configure_logging(settings.LOG_LEVEL)
 
     app = FastAPI(
@@ -47,13 +53,20 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", CSRF_HEADER],
     )
 
-    for router in (health.router, auth.router, profiles.router, transactions.router, suppliers.router,
-                   debts.router, seasons.router, lender.router):
+    from .api import applicant
+    for router in (applicant.router, health.router, auth.router, profiles.router, transactions.router, suppliers.router,
+                   suppliers.concentration_router, debts.router, seasons.router, forecasts.router,
+                   financing.router, scenarios.router, news.router, consents.router, lender.router,
+                   documents.router, advisor.router):
         app.include_router(router, prefix=API_V1)
+
+    if settings.NEWS_FETCH_HOURS > 0:
+        from .news_feed import start_daily
+        start_daily(settings.NEWS_FETCH_HOURS)
 
     dist = settings.frontend_dist_path
     if (dist / "index.html").is_file():

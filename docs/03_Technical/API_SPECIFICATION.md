@@ -291,6 +291,8 @@ Template: **Purpose · Auth/Role · Request · Example · Success · Validation 
 
 **GET `…/{rid}/assessments/latest`** → latest `AssessmentOut` with `is_stale`.
 
+- Implementation notes (P3): `as_of_date` in POST bodies is honoured only when `APP_ENV ≠ production`. Also `GET /profiles/{pid}/assessments/{aid}` (read one, used by SCR-O12). `explanation.formulas` items are `{key, expr, values}` (i18n label key + formula + the same formula with numbers); `explanation.proposal` carries `requested_amount`, the installment rows and `label:"owner_proposal_not_lender_offer"`. `base_result.checks[]` also has `existing_paid`. `ForecastOut` adds `weeks[]` (8 blocks, `net` null = missing week). `FinancingOut` adds `latest_assessment {id,status,is_stale}` and `preview.gap_inputs_complete` / `repayment_total`. A declared overdue amount is an outflow on as_of (rest of the schedule uses outstanding − overdue). An explicit `interest_fees_unknown:true` wins over an amount in the same PATCH. 409 `CONFLICT` / `fin.err.item_already_copied` when copying the same season cost item twice.
+
 **GET `/profiles/{pid}/assessments/{aid}/scenarios`** → `{"items":[ScenarioOut]}`.
 
 **POST `/profiles/{pid}/scenarios/{scid}/confirm`** — only `origin=news, status=proposed` → computes → `200 ScenarioOut(status="computed")`. Others → 409. **POST `…/dismiss`** → `status="dismissed"`. Neither changes the assessment status (DEC-30). DB: UPDATE `risk_scenarios`.
@@ -298,6 +300,8 @@ Template: **Purpose · Auth/Role · Request · Example · Success · Validation 
 ### 4.12 News signals (owner)
 
 **GET `/profiles/{pid}/news-signals`** → `{"items":[{"id","headline","headline_lang","summary","source_name","source_url","published_date","event_date","event_type","districts","upazilas","is_demo":true,"corroboration":"single_source","match_reasons":["supplier_location"],"matched_supplier":"Supplier A (DEMO wholesaler)"}]}`; empty list allowed. DB: SELECT with matching rules (Architecture §5.6).
+
+- Implementation notes (P4): match reasons are `location | supplier_location | sector | commodity` with the relevance rule of SUG-37; window = published within 30 days before as_of (not after it) or event date ≥ as_of. Items also carry `source_count`, `news_event_id`, `proposed_scenario_id` and `scenario_status` (the same row shape is used in `AssessmentOut.news_signals`, matched at the assessment's `as_of_date`). `ScenarioOut` adds `supplier_name` (owner view only) and uses `assumption_key` `scn.input_cost` for a farm's input-price case. Shop scenario `result` = `{kind, any_shortfall, covered, checks_count, min_balance_after_payment, first_shortfall{date,balance_after,shortfall_vs_reserve}}`; crop = the crop-check fields. Parameters: delay `{days, share, start, basis}`, shop price `{pct, share, basis}`, crop `{pct}`. Confirm/dismiss on a non-proposed scenario → 409 `CONFLICT` (`scn.err.not_proposed`); confirm after inputs changed → 409 `ASSESSMENT_STALE` (SUG-39). `/supplier-concentration` adds `window_start`, `window_end`, `linked_purchase_count`; `amount`/`total_purchases` are null when owner-reported.
 
 ### 4.13 Advisor (owner)
 
@@ -307,6 +311,8 @@ Template: **Purpose · Auth/Role · Request · Example · Success · Validation 
 - DB: read-only via tools; INSERT `ai_interactions`.
 
 **GET `/profiles/{pid}/advisor/help-topics`** → `{"items":[{"key":"what_is_funding_gap","title_bn","title_en","body_bn","body_en"}]}` plus deterministic answers (e.g. `next_week_installments`) computed by services.
+
+- Implementation notes (P6): help-topics returns `{"items":[…8 topics], "quick":[{"key","title","answer"}]}` (6 quick answers from the profile's records; optional `?lang=bn|en`); the same object is the `help_topics` of 503/429 advisor errors. Advisor `history` = up to 12 messages `{role:user|assistant, text}`. `POST /transactions` also accepts `document_id` (owned photo → `evidence_state=document_attached`, `entry_method=manual`; another profile's → 404). Documents: 201 body as above; 413 also when `Content-Length` is far above the limit; 415 for a bad signature, an undecodable image or > 40 megapixels. Extraction 422 `EXTRACTION_FAILED` carries `draft_id`; 503 also when no LLM is configured. parse-purpose: invalid model output → 503 `AI_UNAVAILABLE` (`ai.err.parse_failed`); quantity missing → 1, unit → "pcs". Message keys: `ai.err.unavailable|daily_limit|extraction_failed|parse_failed|consent_required|draft_resolved`, `doc.err.type|too_large`. Provider order/models: DECISIONS SUG-47.
 
 ### 4.14 Consent (owner)
 
@@ -337,6 +343,7 @@ Template: **Purpose · Auth/Role · Request · Example · Success · Validation 
 **POST `/lender/cases/{cid}/events`**
 - `{"event_type":"status_change","status":"under_review"}` | `{"event_type":"note","body":"Check quotation date"}` | `{"event_type":"info_request","body":"অনুগ্রহ করে সরবরাহকারীর দরপত্র দিন"}` | `{"event_type":"decision","decision":"refer","body":"Needs supplier quotation verification at branch"}`.
 - Rules: consent must be readable (same as GET); decision requires `body` ≥ 5 chars; after decision, further decisions allowed (latest wins, all logged).
+- Implementation notes (P5): `GET /profiles/{pid}/consents` also returns `allowed_sections`, `required_sections`, `valid_days`; each row adds `is_expired`, `financing_request_id`, `review_status`, `decision`. Approve/decline/revoke on the wrong state → 409 `CONSENT_STATE_INVALID`; approve without a current assessment → 409 `ASSESSMENT_STALE`. Case list rows add `requested_sections`, `created_at`, `decision`; the applicant (and amount/status) appear for approved or revoked consents only. `CaseFileOut` adds `consent.hash_verified` (stored snapshot re-hashed on every read), `consent.shared_at`, `organization`, `banner_key`; `review.events[]` = `{event_type, body, visible_to_owner, officer, at}`. Access requests: 20/hour/officer → 429 `RATE_LIMITED`; unknown section key → 422 (never reveals code validity). Event errors: 422 fields `status` / `decision` / `body` (`lender.err.reason` when the reason is < 5 chars); `status_change` after a decision → 409 `CONFLICT`. Snapshot details: SUG-41/42.
 - Success `201 {"review":{"status","decision"},"event":{…}}` + `"banner_key":"lender.decision_banner"` for decisions.
 - DB: INSERT `lender_review_events`; UPDATE `lender_reviews`; audit `lender.event` / `lender.decision`.
 

@@ -14,6 +14,12 @@ __pycache__/
 # Node / frontend
 node_modules/
 frontend/dist/
+# submission media: large, rebuilt by docs/07_Submission/{record_clips.mjs,make_voice.ps1,render_pdf.mjs}
+docs/07_Submission/video_clips/
+docs/07_Submission/voice_guide/
+docs/07_Submission/one_page_summary_preview.png
+*.tsbuildinfo
+e2e-shots*/
 
 # Runtime data
 uploads/
@@ -24,3 +30,7 @@ uploads/
 Thumbs.db
 .idea/
 .vscode/
+
+# Private environment variants
+.env.*
+!.env.example

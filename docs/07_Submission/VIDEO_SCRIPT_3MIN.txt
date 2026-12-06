@@ -1,0 +1,134 @@
+BONIK BONDHU (বণিক বন্ধু) — 3-MINUTE PRELIMINARY VIDEO: SCRIPT + SCREEN BREAKDOWN
+======================================================================================
+Written for: the team recording the video; the finished video is for the Builders Congress screeners.
+Follows the official 5 x 30-second structure. Everything shown is the real working prototype with DEMO data.
+Times are targets — keep each segment inside its window.
+
+LIVE APP: https://bonik-bondhu.onrender.com      (open it 2-3 minutes before recording: the free host sleeps)
+PASSWORD for every demo account: the team's DEMO_PASSWORD (never show it on screen; type it off-camera or blur it)
+
+READY-MADE CLIPS (silent screen recordings of every segment, 1280x720) and a robot voice guide are in
+  docs/07_Submission/video_clips/   (seg1 ... seg5 .webm)  and  docs/07_Submission/voice_guide/ (.wav)
+Re-make them any time:  node docs/07_Submission/record_clips.mjs <baseUrl>   (after: python -m app.cli reset-demo)
+Use the clips as they are, or record your own screen following the steps below, then add a human voice.
+
+BEFORE RECORDING (5 minutes)
+  1. In backend/:  python -m app.cli reset-demo     (fresh DEMO data; for the live site load DATABASE_URL first)
+  2. Browser window 1280x720 (or record a phone frame for the owner parts — both are fine).
+  3. Accounts used:
+       Nasima Begum — clothing shop, Eid loan ............ 01900000202
+       Rokeya Khatun — vegetable farmer, leased land ..... 01900000204
+       Shirin — DEMO Krishi o Babsa Bank (lender) ........ 01900000112
+       Rahim Uddin — grocery (supply graph) .............. 01900000001
+  4. Keep the DEMO badges visible. Never say "approved", "eligible", "credit score" or "guaranteed".
+
+
+──────────────────────────────────────────────────────────────────────────────────────
+SEGMENT 1 · 0:00–0:30 · PROBLEM, USERS, URGENCY        (scored: clarity, relevance)
+──────────────────────────────────────────────────────────────────────────────────────
+SCREEN
+  0:00  Landing page (/). Logo + "টাকার ছন্দে চলে যে ঋণ" + the brass balance settling.
+  0:08  Drag the loan slider right until the verdict turns red ("Short by Tk … each week").
+  0:18  Scroll to "Who it is for": the shop, the paddy harvest, the lender photos.
+CAPTION (on screen)
+  "Shop owners and farmers borrow without seeing if the installments fit their cash."
+VOICE-OVER (English)
+  "Small shop owners and farmers in Bangladesh keep their money in their heads, in paper khatas and in baki.
+  So when they borrow, nobody checks whether the weekly installment fits the week's cash — or whether a farmer
+  can pay before the harvest is sold. Lenders see a thin file, and borrowers carry loans that do not fit their
+  money. Private credit is only a third of Bangladesh's GDP — the gap starts here."
+BANGLA LINE (optional, for a Bangla voice)
+  "দোকানদার আর কৃষকের হিসাব থাকে মাথায় আর খাতায় — ঋণ নেওয়ার আগে কেউ দেখে না কিস্তি টাকার সাথে মেলে কি না।"
+
+
+──────────────────────────────────────────────────────────────────────────────────────
+SEGMENT 2 · 0:30–1:00 · SOLUTION AND DIFFERENTIATION     (scored: simplicity, uniqueness)
+──────────────────────────────────────────────────────────────────────────────────────
+SCREEN
+  0:30  Landing "How it works": 1 Keep your accounts · 2 Weigh the loan · 3 Share the proof.
+  0:40  Closing band "Bonik Bondhu does not lend — the lender decides."
+  0:45  /login — shop + field photos. Log in as Nasima (01900000202), Bangla interface.
+  0:55  Her Home: today / this month, quick-add buttons.
+CAPTION
+  "Record → weigh the loan against your own cash → share proof. The lender decides."
+VOICE-OVER
+  "Bonik Bondhu — Business Friend — is a Bangla-first app with three steps. Keep your accounts, by typing or
+  from a receipt photo. Weigh the loan: the app checks every installment date against your own cash. Share the
+  proof: with one consent, a lender sees a fingerprinted case. What makes it different: we never lend and never
+  score. We help the owner walk in with a plan that fits — and the lender still decides."
+BANGLA LINE
+  "হিসাব রাখুন, নিজের টাকার সাথে ঋণ মেপে দেখুন, প্রমাণসহ ঋণদাতাকে দেখান — সিদ্ধান্ত নেয় ঋণদাতা।"
+
+
+──────────────────────────────────────────────────────────────────────────────────────
+SEGMENT 3 · 1:00–2:00 · DEMO / FLOW                       (scored: feasibility, logic)
+──────────────────────────────────────────────────────────────────────────────────────
+SCREEN (three short scenes)
+  A. 1:00–1:25  Nasima, clothing shop, Eid stock loan Tk 2,00,000
+       Financing → her request → result "Ready for lender review" → scroll: 12 weekly dates checked,
+       lowest balance after a payment → tab "Risks": one supplier gives 70 % of stock; a 7-day delay is shown
+       as "what-if only".
+  B. 1:25–1:40  Rokeya, winter vegetables on leased land, stuck mid-season
+       Seasons → her season (Tk 30,000 of Tk 57,000 already paid) → Financing result: one repayment after the
+       harvest, covered even at the low price; loan-cover price per kg.
+  C. 1:40–2:00  Shirin, bank officer (desktop)
+       Cases: Nasima (shop tile, info requested) and Monir (waiting for the owner) → open Nasima's case:
+       SHA-256 fingerprint, suppliers shown only as "Supplier 1 / 2", supply graph → "Ask for more / decide".
+CAPTION
+  "Every due date checked against the owner's own cash · what-ifs never change the result · lender decides."
+VOICE-OVER
+  "Nasima runs a clothing shop and wants stock before Eid. She enters her loan and terms. The app reads eight
+  weeks of her records and checks all twelve installment dates — the cash is there on every one, so the case is
+  ready for a lender. It also warns her: seventy percent of her stock comes from one supplier — what if he is a
+  week late?
+  Rokeya farms vegetables on leased land and ran out of cash mid-season. For a farmer we check one repayment
+  after the harvest, even at a low price.
+  On the other side, a bank officer sees only what the owner approved — fingerprinted, supplier names hidden —
+  asks for the saree quotation, and records the bank's own decision."
+
+
+──────────────────────────────────────────────────────────────────────────────────────
+SEGMENT 4 · 2:00–2:30 · AI APPROACH — MODELS, DATA, TOOLS (scored: depth, structure)
+──────────────────────────────────────────────────────────────────────────────────────
+SCREEN
+  2:00  Entries → "Entry from a receipt photo" → tick AI consent → "Read with AI" → draft form filled
+        (amount, date, type) → owner checks and saves.
+  2:12  Advisor → ask in Bangla "এই মাসে আমার বিক্রি কত?" → answer in Bangla with the label
+        "AI answer — numbers checked against your records".
+  2:22  (optional 3 s) Supply graph: Rahim Store → Kaliakair 65 % → "Stops 7 days" → shortfall date.
+CAPTION
+  "AI reads, drafts and explains. Code calculates every taka. The owner confirms."
+VOICE-OVER
+  "Our rule: AI reads and explains — code calculates every taka. The AI turns a receipt photo into a draft the
+  owner confirms, and a loan purpose into an item list — never a price. The advisor answers in Bangla or
+  English only from read-only tools over the owner's records; a number it cannot prove is replaced by a safe
+  answer. Data: the owner's ledger, World Bank indicators and daily local news, which the AI sorts in Bangla and
+  English and labels "not confirmed". If one AI service fails, the next one answers; without AI, everything
+  still works."
+
+
+──────────────────────────────────────────────────────────────────────────────────────
+SEGMENT 5 · 2:30–3:00 · IMPACT AND NEXT STEPS             (scored: vision, potential)
+──────────────────────────────────────────────────────────────────────────────────────
+SCREEN
+  2:30  Owner "Sharing" page (Nasima): the bank's request, what is shared, revoke button.
+  2:40  Landing closing band with the logo; then the live URL on screen.
+CAPTION
+  "Pilot: 2–3 lenders, 30–50 owners. We will measure: time to a lender-ready case, installments covered,
+  days to a lender decision."
+VOICE-OVER
+  "It is live today, bilingual, phone-first and accessible, with 330 automated tests. Next, we pilot with two or
+  three lenders — a samity or MFI and a bank — and thirty to fifty owners, and we will measure how fast an owner
+  gets a lender-ready case, how many installment dates their own cash covers, and how quickly lenders decide.
+  A lender can already ask yes/no questions and get proven answers without seeing the ledger. Then: statement
+  import, and poultry and fish farms. Bonik Bondhu — loans that
+  move with your money. The lender decides."
+
+
+HONESTY CHECKLIST (rules 7 and 8 of the submission rules)
+  - Say "DEMO data" once; all people and lenders shown are fictional.
+  - The KPIs are targets for the pilot, not results. Measured so far: receipt AI amount 19/20 on 20 synthetic
+    receipts (Groq); advisor 16/20 gold questions; 330 backend tests. Do not quote the news-AI score yet (its gold labels
+    still need a person's check).
+  - Credit the tools: Groq, NVIDIA NIM, Google Gemini, World Bank Open Data, Google News RSS, Wikimedia Commons photos,
+    built with an AI coding assistant (Claude Code). Name your mentors / NRB contributors if any.

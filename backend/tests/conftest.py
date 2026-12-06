@@ -32,7 +32,7 @@ os.environ.setdefault("SECRET_SALT", "test-salt")
 get_settings.cache_clear()
 
 TABLES = (
-    "ai_interactions, audit_logs, lender_review_events, lender_reviews, shared_reports, "
+    "applicant_details, ai_interactions, audit_logs, lender_review_events, lender_reviews, shared_reports, "
     "consents, risk_scenarios, news_events, financial_assessments, forecast_runs, "
     "financing_request_items, financing_requests, transactions, extraction_drafts, "
     "debt_facilities, documents, season_cost_items, farming_seasons, suppliers, "
@@ -84,6 +84,8 @@ def clean_db(migrated_db: str) -> Iterator[str]:
         conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
     engine.dispose()
     auth_ip_limiter.reset()
+    from app.services.lender_service import access_request_limiter
+    access_request_limiter.reset()
     clock.set_now(None)
     yield migrated_db
     clock.set_now(None)

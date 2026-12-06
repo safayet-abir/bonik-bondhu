@@ -15,17 +15,22 @@ Fill the "Status on demo day" column only with what the team has verified in P7.
 
 | Item | Planned status | Status on demo day |
 |---|---|---|
-| Register / login / logout / lockout | Working | ☐ |
-| Multi-profile (shop + farm under one user) | Working | ☐ |
-| Ledger with S1 accounting rules (12 types) | Working, golden-tested | ☐ |
-| Summary, forecast baseline | Working (estimate, not validated on BD data) | ☐ |
-| Funding gap, due-date check, crop check, statuses | Working, golden-tested | ☐ |
-| Supplier concentration + delay/price scenarios | Working; severities are **assumptions** | ☐ |
-| News signals | Working rule matching on a **curated** list; DEMO events **fictional** | ☐ |
-| Consent, snapshot hash, lender review, revoke/expiry | Working | ☐ |
-| Receipt photo → draft → confirm | Working if AI on; accuracy = measured E2 numbers only | ☐ |
-| Purpose text → item list | Working if AI on | ☐ |
-| Advisor (bn/en, grounded) | Working if AI on; template fallback otherwise | ☐ |
+| Register / login / logout / lockout | Working | ✔ local 15 Nov (AT/SEC tests, E2E-1, E2E-4) · deployed ✔ |
+| Multi-profile (shop + farm under one user) | Working | ✔ local (P2–P4 walkthroughs) · deployed ✔ |
+| Ledger with S1 accounting rules (12 types) | Working, golden-tested | ✔ local (E1 golden, E2E-1 summary) · deployed ✔ |
+| Summary, forecast baseline | Working (estimate, not validated on BD data) | ✔ local (D1 golden, E2E-1) · deployed ✔ |
+| Funding gap, due-date check, crop check, statuses | Working, golden-tested | ✔ local (D1–D4 golden via API) · deployed ✔ |
+| Supplier concentration + delay/price scenarios | Working; severities are **assumptions** | ✔ local (D1/D3 golden, E2E-1 Risks tab) · deployed ✔ |
+| Supply graph (Plan Ultra F4) | Working: one business's own suppliers → areas / goods → news, share of purchases per node; shop what-if reuses the supplier-delay scenario (what-if only). **Not** a network across businesses, no graph learning | ✔ local (unit + API tests, golden D1 delay reproduced, `e2e/f4-graph.mjs`) · deployed ✔ 17 Nov (f4-graph on live) |
+| Repayment Fit Finder (F1) | Working: a **search** over weekly / monthly / single schedules through the same tested check; up to 3 options, or "none fits". Still "your proposal — not a lender offer" | ✔ local · deployed ✔ |
+| Economy context (F2, SUG-58) | Working: World Bank Open Data, yearly Bangladesh figures with year and source; committed fallback copy. **Not live prices**; never changes the result | ✔ local · deployed ✔ |
+| Applicant details (F5, SUG-63) | Working: asked at sharing time, NID masked, shared only by consent; "declared by the owner — not verified" | ✔ local (f5-applicant) · deployed ✔ |
+| Benchmark proofs (F6, SUG-64) | Working: lender's yes/no questions answered by code + Merkle **commitment** over the entries; no ledger shared. **Not zero-knowledge** | ✔ local + live 6 Dec (f6-benchmark) |
+| News signals | Working rule matching on a **curated** list + a daily automatic news search (labelled "collected automatically — not checked by a person", SUG-45); when AI is on, an LLM cross-checks English and Bangla headlines and AI-found rows say "AI-classified — not confirmed" (F7, SUG-65; measured on 40 real headlines with AI-written gold labels, see `backend/tests/ai/reports/F7_report.md`); DEMO events **fictional** | ✔ local · deployed ✔ |
+| Consent, snapshot hash, lender review, revoke/expiry | Working | ✔ local (E2E-3 = p5 walkthrough, SEC-08..13) · deployed ✔ |
+| Receipt photo → draft → confirm | Working if AI on; accuracy = measured E2 numbers only | ✔ local + ✔ live (p6-ai-on). Live order Groq → NVIDIA → Gemini (Gemini answers 400 from the Render region). E2 on **20 synthetic receipts**: Gemini 19/20 fully correct after tuning on the same set; Groq Qwen 19/20 amounts; NVIDIA 16/20 amounts — no real receipts measured |
+| Purpose text → item list | Working if AI on | ✔ local + ✔ live (Groq; NVIDIA checked live as fallback) |
+| Advisor (bn/en, grounded) | Working if AI on; template fallback otherwise | ✔ local. E10: 16/20 passed (10 bn + 10 en), fact present 19/20, 0 forbidden phrases, 0 cross-profile leaks; varies run to run |
 | Demo users, lender organisations, news events | **Simulated (DEMO)** | — |
 | Voice, statements import, Monte Carlo, optimizer, Business Health card, GNN, ZK proof, poultry/fish/cattle, Buy/Sell | **Not built** (backlog) — mention only as roadmap | — |
 
@@ -152,3 +157,15 @@ Every screen carries DEMO labels; nothing here represents a real borrower or len
 - [ ] Backup recording available offline
 - [ ] Timer rehearsal ≤ 8 minutes total (shop + farm + lender)
 - [ ] One team member assigned to answer "what is not built yet" using backlog IDs
+
+
+## F5 applicant details ? implementation, 18 Nov 2026
+
+Owner Sharing has a three-step optional identity form with a completeness bar.
+NID and date of birth stay masked outside the explicitly approved snapshot.
+The lender case shows the owner-declared, unverified identity section only with
+consent. This is not NID verification, KYC certification or a lending decision.
+NID is stored as text without separate field encryption. Demo data is fictional.
+See F5_RECOVERY.md for release gates and the migration-compatible recovery path.
+Live release status is recorded separately; implementation alone is not proof
+of deployment. No extra farmer types, bank onboarding or F6/F7 were added.

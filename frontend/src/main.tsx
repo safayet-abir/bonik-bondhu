@@ -2,6 +2,7 @@ import "@fontsource/noto-sans-bengali/400.css";
 import "@fontsource/noto-sans-bengali/600.css";
 import "@fontsource/noto-sans/400.css";
 import "@fontsource/noto-sans/600.css";
+import "@fontsource-variable/anek-bangla/wdth.css";
 import "./styles/tokens.css";
 import "./i18n";
 
@@ -15,7 +16,8 @@ import { AuthProvider } from "./state/Auth";
 
 // Any 401 SESSION_EXPIRED/AUTH_REQUIRED -> login with a message (FR-AUTH-06).
 setSessionExpiredHandler(() => {
-  void router.navigate("/login", { state: { reason: "auth.session_expired" } });
+  const { pathname, search } = router.state.location; // FS-05: come back here after logging in
+  void router.navigate("/login", { state: { reason: "auth.session_expired", from: pathname + search } });
 });
 
 createRoot(document.getElementById("root")!).render(
