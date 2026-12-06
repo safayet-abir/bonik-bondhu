@@ -170,11 +170,21 @@ def test_provider_failure_logs_category_only(monkeypatch) -> None:
 def test_providers_vision_has_groq_fallback(monkeypatch) -> None:
     from app.ai.provider import providers
     s = get_settings()
-    for k, v in {"LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "g", "GROQ_API_KEY": "q"}.items():
+    for k, v in {"LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "g", "GROQ_API_KEY": "q", "NVIDIA_API_KEY": ""}.items():
         monkeypatch.setattr(s, k, v)
     assert [(p.name, p.model) for p in providers("receipt_extraction")] == \
         [("gemini", s.LLM_VISION_MODEL), ("groq", s.GROQ_VISION_MODEL)]
     assert [p.model for p in providers("advisor")] == [s.LLM_MODEL, s.GROQ_MODEL]
+    # live setting: groq first, then nvidia (reasoning off, longer timeout), gemini last
+    monkeypatch.setattr(s, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(s, "NVIDIA_API_KEY", "n")
+    plist = providers("receipt_extraction")
+    assert [(p.name, p.model) for p in plist] == \
+        [("groq", s.GROQ_VISION_MODEL), ("nvidia", s.NVIDIA_VISION_MODEL), ("gemini", s.LLM_VISION_MODEL)]
+    assert plist[1].extra == {"chat_template_kwargs": {"enable_thinking": False}} and plist[1].timeout >= 45
+    assert plist[0].extra == {} and [p.name for p in providers("news_classify")] == ["groq", "nvidia", "gemini"]
+    monkeypatch.setattr(s, "LLM_PROVIDER", "none")
+    assert providers("advisor") == []
 
 
 def test_ai02_ai03_invalid_json_and_timeout(client, monkeypatch, clean_db) -> None:

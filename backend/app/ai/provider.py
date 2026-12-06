@@ -3,8 +3,9 @@ vendor. Gemini and Groq both offer an OpenAI-compatible chat API, so one
 small httpx client serves both — no vendor SDK. Prompts, schemas and tool
 definitions stay vendor-neutral.
 
-Order: LLM_PROVIDER first, the other configured key as the fallback for
-every feature (receipt photos use each vendor's vision model).
+Order: LLM_PROVIDER first, then every other configured vendor as a fallback
+(groq -> nvidia -> gemini) for every feature; receipt photos use each vendor's
+vision model.
 LLM_PROVIDER=none, or no key -> no providers -> every caller uses its
 non-AI path. API keys are never logged or returned."""
 from __future__ import annotations
@@ -22,6 +23,7 @@ from ..config import get_settings
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 GROQ_URL = "https://api.groq.com/openai/v1"
+NVIDIA_URL = "https://integrate.api.nvidia.com/v1"
 log = logging.getLogger("bonik.ai.provider")
 
 
@@ -50,9 +52,11 @@ class Provider:
     key: str = field(repr=False)
     model: str = ""
     timeout: float = 20
+    extra: dict = field(default_factory=dict)  # vendor-specific body fields
 
     def chat(self, messages: list[dict], tools: list[dict] | None = None, max_tokens: int = 1500) -> Reply:
-        body: dict = {"model": self.model, "messages": messages, "max_tokens": max_tokens, "temperature": 0.2}
+        body: dict = {"model": self.model, "messages": messages, "max_tokens": max_tokens, "temperature": 0.2,
+                      **self.extra}
         if tools:
             body["tools"] = tools
         start = time.monotonic()
@@ -115,8 +119,14 @@ def providers(feature: str) -> list[Provider]:
                       s.LLM_TIMEOUT_SECONDS) if s.GEMINI_API_KEY else None
     groq = Provider("groq", GROQ_URL, s.GROQ_API_KEY, s.GROQ_VISION_MODEL if vision else s.GROQ_MODEL,
                     s.LLM_TIMEOUT_SECONDS) if s.GROQ_API_KEY else None
-    order = [gemini, groq] if s.LLM_PROVIDER == "gemini" else [groq, gemini]
-    return [p for p in order if p is not None]
+    # NIM models "think" first; with thinking on they spent the whole token budget and returned no answer
+    # (6 Dec 2026 test). Longer timeout: one 40-headline news batch took 17 s.
+    nvidia = Provider("nvidia", NVIDIA_URL, s.NVIDIA_API_KEY, s.NVIDIA_VISION_MODEL if vision else s.NVIDIA_MODEL,
+                      max(s.LLM_TIMEOUT_SECONDS, 45), {"chat_template_kwargs": {"enable_thinking": False}}) \
+        if s.NVIDIA_API_KEY else None
+    by_name = {"groq": groq, "nvidia": nvidia, "gemini": gemini}
+    order = [s.LLM_PROVIDER] + [n for n in ("groq", "nvidia", "gemini") if n != s.LLM_PROVIDER]
+    return [by_name[n] for n in order if by_name[n] is not None]
 
 
 def image_part(data: bytes, mime: str) -> dict:
