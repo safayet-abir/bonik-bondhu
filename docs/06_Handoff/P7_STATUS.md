@@ -13,7 +13,7 @@ see "Live verification" at the end.
 | P7-T03 tests | ✔ local | 248 backend tests incl. SEC-01..20, the 18-case DB constraint script (`tests/db/test_constraints.py`) and a route-guard audit; deployed DB ☐ |
 | P7-T04 security checklist | see below | team sign-off |
 | P7-T05 deploy | ✔ 16 Nov | Render Blueprint from `feature/p7`; Neon at `0001_initial (head)`, 24 tables; `seed-demo` + `import-news` (7 events, 0 rejected) + `fetch-news` |
-| P7-T06 E2E-1..4 | ✔ local + ✔ live | E2E-1 + E2E-4 `frontend/e2e/p7-e2e.mjs`; E2E-2 = p3 + p4; E2E-3 = p5; AI on = p6-ai-on (real Gemini on the live URL); AI off = p6-walkthrough (local) |
+| P7-T06 E2E-1..4 | ✔ local + ✔ live | E2E-1 + E2E-4 `frontend/e2e/p7-e2e.mjs`; E2E-2 = p3 + p4; E2E-3 = p5; AI on = p6-ai-on (live URL; since 6 Dec Groq first, NVIDIA second, Gemini last); AI off = p6-walkthrough (local) |
 | FS-01..06 | ✔ local | FS-01/03 `tests/api/test_failures_p7.py`; FS-02 = AI-03 (+ live check with an invalid key: Gemini 400 / Groq 401 → `AIUnavailable` → 503 `AI_UNAVAILABLE` + fallback); FS-04 import-news test; FS-05 in p7-e2e; FS-06 debt tests |
 | P7-T07 rehearsal + backup recording | ✔ automated · team ☐ | 3 timed rounds on the live URL, all 12 steps green (SLOW_MO 350 ms): step 1 shop register → entries → forecast → financing → risks + E2E-4 ≈ 56–58 s · step 2 supplier/news ≈ 17–19 s · step 3 AI receipt/purpose/advisor ≈ 19–20 s · step 4 lender consent/review ≈ 29–30 s. 15 `.webm` videos (~37 MB) kept **offline outside the repo** in `D:\Bonik_Bondhu(Main)\demo-recordings\` (+ `timings.csv`). `RECORD_DIR`/`SLOW_MO` hook in `frontend/e2e/rec.mjs`. The team still rehearses the spoken demo (≤ 8 min) themselves |
 | P7-T08 "what is real" | ✔ | HACKATHON_DEMO_AND_HANDOFF.md §2 filled with measured facts |

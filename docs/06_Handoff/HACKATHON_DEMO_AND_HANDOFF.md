@@ -28,8 +28,8 @@ Fill the "Status on demo day" column only with what the team has verified in P7.
 | Benchmark proofs (F6, SUG-64) | Working: lender's yes/no questions answered by code + Merkle **commitment** over the entries; no ledger shared. **Not zero-knowledge** | ✔ local + live 6 Dec (f6-benchmark) |
 | News signals | Working rule matching on a **curated** list + a daily automatic news search (labelled "collected automatically — not checked by a person", SUG-45); when AI is on, an LLM cross-checks English and Bangla headlines and AI-found rows say "AI-classified — not confirmed" (F7, SUG-65; measured on 40 real headlines with AI-written gold labels, see `backend/tests/ai/reports/F7_report.md`); DEMO events **fictional** | ✔ local · deployed ✔ |
 | Consent, snapshot hash, lender review, revoke/expiry | Working | ✔ local (E2E-3 = p5 walkthrough, SEC-08..13) · deployed ✔ |
-| Receipt photo → draft → confirm | Working if AI on; accuracy = measured E2 numbers only | ✔ local with Gemini (p6-ai-on). E2: 19/20 fully correct on **20 synthetic receipts** after tuning on the same set (17/20 before) — no real receipts measured |
-| Purpose text → item list | Working if AI on | ✔ local with Gemini (p6-ai-on) |
+| Receipt photo → draft → confirm | Working if AI on; accuracy = measured E2 numbers only | ✔ local + ✔ live (p6-ai-on). Live order Groq → NVIDIA → Gemini (Gemini answers 400 from the Render region). E2 on **20 synthetic receipts**: Gemini 19/20 fully correct after tuning on the same set; Groq Qwen 19/20 amounts; NVIDIA 16/20 amounts — no real receipts measured |
+| Purpose text → item list | Working if AI on | ✔ local + ✔ live (Groq; NVIDIA checked live as fallback) |
 | Advisor (bn/en, grounded) | Working if AI on; template fallback otherwise | ✔ local. E10: 16/20 passed (10 bn + 10 en), fact present 19/20, 0 forbidden phrases, 0 cross-profile leaks; varies run to run |
 | Demo users, lender organisations, news events | **Simulated (DEMO)** | — |
 | Voice, statements import, Monte Carlo, optimizer, Business Health card, GNN, ZK proof, poultry/fish/cattle, Buy/Sell | **Not built** (backlog) — mention only as roadmap | — |

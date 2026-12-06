@@ -99,11 +99,12 @@ SCREEN
 CAPTION
   "AI reads, drafts and explains. Code calculates every taka. The owner confirms."
 VOICE-OVER
-  "Our rule: AI reads and explains — code calculates every taka. Gemini turns a receipt photo into a draft the
+  "Our rule: AI reads and explains — code calculates every taka. The AI turns a receipt photo into a draft the
   owner confirms, and a loan purpose into an item list — never a price. The advisor answers in Bangla or
   English only from read-only tools over the owner's records; a number it cannot prove is replaced by a safe
   answer. Data: the owner's ledger, World Bank indicators and daily local news, which the AI sorts in Bangla and
-  English and labels "not confirmed". Without AI, everything still works."
+  English and labels "not confirmed". If one AI service fails, the next one answers; without AI, everything
+  still works."
 
 
 ──────────────────────────────────────────────────────────────────────────────────────
@@ -116,7 +117,7 @@ CAPTION
   "Pilot: 2–3 lenders, 30–50 owners. We will measure: time to a lender-ready case, installments covered,
   days to a lender decision."
 VOICE-OVER
-  "It is live today, bilingual, phone-first and accessible, with 327 automated tests. Next, we pilot with two or
+  "It is live today, bilingual, phone-first and accessible, with 330 automated tests. Next, we pilot with two or
   three lenders — a samity or MFI and a bank — and thirty to fifty owners, and we will measure how fast an owner
   gets a lender-ready case, how many installment dates their own cash covers, and how quickly lenders decide.
   A lender can already ask yes/no questions and get proven answers without seeing the ledger. Then: statement
@@ -126,8 +127,8 @@ VOICE-OVER
 
 HONESTY CHECKLIST (rules 7 and 8 of the submission rules)
   - Say "DEMO data" once; all people and lenders shown are fictional.
-  - The KPIs are targets for the pilot, not results. Measured so far: receipt AI amount 20/20 on 20 synthetic
-    receipts; advisor 16/20 gold questions; 327 backend tests. Do not quote the news-AI score yet (its gold labels
+  - The KPIs are targets for the pilot, not results. Measured so far: receipt AI amount 19/20 on 20 synthetic
+    receipts (Groq); advisor 16/20 gold questions; 330 backend tests. Do not quote the news-AI score yet (its gold labels
     still need a person's check).
-  - Credit the tools: Google Gemini, Groq, World Bank Open Data, Google News RSS, Wikimedia Commons photos,
+  - Credit the tools: Groq, NVIDIA NIM, Google Gemini, World Bank Open Data, Google News RSS, Wikimedia Commons photos,
     built with an AI coding assistant (Claude Code). Name your mentors / NRB contributors if any.

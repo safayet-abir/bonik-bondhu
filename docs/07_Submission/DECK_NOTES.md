@@ -20,7 +20,7 @@ instead of paperwork."* Never say "reduces defaults", "approved", "eligible", "c
 - **Say:** it is live, and every money figure comes from tested code.
 - **Show:** Fit Finder suggesting schedules that fit; farm repayment after harvest (Rokeya); lender case with
   SHA-256 fingerprint.
-- **Proof:** 327 backend tests, 12 browser walkthroughs, golden numbers D1–D4 matched to the paisa; live tests
+- **Proof:** 330 backend tests, 12 browser walkthroughs, golden numbers D1–D4 matched to the paisa; live tests
   re-run on 6 Dec (news, supply graph, lender flow, benchmark proofs).
 
 ## 3. Business potential and thoughtful AI (20–25)
@@ -28,7 +28,9 @@ instead of paperwork."* Never say "reduces defaults", "approved", "eligible", "c
 - **Say:** AI reads, drafts and explains; code calculates every taka; the owner confirms. Everything works with AI off.
 - **Show:** receipt photo → draft → owner saves; Bangla advisor answer with "numbers checked against your
   records"; news labelled "AI-classified — not confirmed".
-- **Proof:** receipts 20/20 amounts on 20 **synthetic** receipts; advisor 16/20 gold questions, 0 leaks.
+- **Proof:** receipts 19/20 amounts on 20 **synthetic** receipts (Groq, the live first choice; NVIDIA backup
+  16/20); advisor 16/20 gold questions, 0 leaks (measured with Gemini, 15 Nov). Three AI vendors in turn —
+  Groq → NVIDIA → Gemini — and the app still works with all of them off.
   The news-AI score exists (`backend/tests/ai/reports/F7_report.md`) but **do not quote it** until a person
   checks its gold labels.
 
