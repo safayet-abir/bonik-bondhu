@@ -47,7 +47,7 @@ Source-of-truth order: blueprint docs in `docs/` (Master Prompt §23 > S1 Team P
 |---|---|
 | 45 | Daily automatic news: Google News RSS, keyword rules, `curated_by=auto-news-search`, CLI `fetch-news [--dry-run]`, `NEWS_FETCH_HOURS` (0 = off; 24 for demo), never overwrites hand-curated rows, label "collected automatically — not checked by a person" |
 | 46 | Whole-word supplier scrub (fixed "QuSupplier 1ty" bug); national farm-input price shock matches crop farms |
-| 47 | One httpx OpenAI-compatible adapter: Gemini primary, Groq fallback for text; `LLM_MODEL`/`LLM_VISION_MODEL` = `gemini-flash-lite-latest`, `GROQ_MODEL=openai/gpt-oss-120b`; empty model in .env → default; Gemini assistant message echoed back unchanged (thought_signature) |
+| 47 | One httpx OpenAI-compatible adapter: Gemini primary, Groq fallback for **every** feature (6 Dec: receipt photos → `GROQ_VISION_MODEL=qwen/qwen3.8-27b`, E2 19/20 amounts, report `tests/ai/reports/E2_groq_report.md`; a provider whose answer is unreadable also falls through; provider HTTP status logged as `ai provider failed`, never body/key); `LLM_MODEL`/`LLM_VISION_MODEL` = `gemini-flash-lite-latest`, `GROQ_MODEL=openai/gpt-oss-120b`; empty model in .env → default; Gemini assistant message echoed back unchanged (thought_signature) |
 | 48 | Advisor: 10 read-only tools bound to session profile, ≤3 tool rounds, grounding check, template fallback, help topics |
 | 49 | Nav Home·Entries·Financing·Advisor·More; manual entry may attach owned `document_id`; AI items need price+source to count |
 | 50 | Prompts `receipt_v2`, `advisor_v2`; broken `\u` escape tolerated; date >1 year old → confidence ≤0.5; assessment tool plain words + live read-only check; forbidden-phrase reply → fixed "lender decides" text |

@@ -34,7 +34,9 @@ class Settings(BaseSettings):
     # answered 503 "high demand" / timed out on the free tier.
     LLM_VISION_MODEL: str = "gemini-flash-lite-latest"
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "openai/gpt-oss-120b"  # Groq text model (no receipt photos)
+    GROQ_MODEL: str = "openai/gpt-oss-120b"  # Groq text model
+    # Receipt-photo fallback when Gemini fails. Live test 6 Dec 2026: read a receipt in ~1 s.
+    GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
     LLM_TIMEOUT_SECONDS: int = 20
     AI_DAILY_LIMIT_ADVISOR: int = 30  # SUG-05
     AI_DAILY_LIMIT_EXTRACTION: int = 10
@@ -51,7 +53,7 @@ class Settings(BaseSettings):
     # Built React app served by FastAPI (TRD §3 "Build"); empty = default path
     FRONTEND_DIST: str = ""
 
-    @field_validator("LLM_MODEL", "LLM_VISION_MODEL", "GROQ_MODEL", mode="before")
+    @field_validator("LLM_MODEL", "LLM_VISION_MODEL", "GROQ_MODEL", "GROQ_VISION_MODEL", mode="before")
     @classmethod
     def _blank_model_means_default(cls, v, info):
         # older .env files have "LLM_MODEL=" (empty); an empty model name would make every call fail

@@ -128,6 +128,33 @@ def test_ai01_ai05_ai06_draft_then_confirm(client, monkeypatch) -> None:
     assert again.status_code == 409 and again.json()["error"]["code"] == "DRAFT_ALREADY_RESOLVED"  # AI-06
 
 
+def test_receipt_falls_back_to_second_provider(client, monkeypatch) -> None:
+    """Gemini down (or answering junk) -> Groq vision reads the photo; all down -> 503, never a fake draft."""
+    pid = shop(client)
+    url = f"/api/v1/profiles/{pid}/extraction-drafts"
+    for first in (AIUnavailable("http_403"), "sorry, no JSON here"):
+        groq = Fake(RECEIPT, name="groq")
+        use(monkeypatch, Fake(first), groq)
+        doc = upload(client, pid, jpeg("white" if isinstance(first, str) else "gray")).json()
+        r = client.post(url, json={"document_id": doc["id"], "ai_consent": True})
+        assert r.status_code == 201, r.text
+        assert r.json()["proposed"]["amount"]["value"] == "12450.00" and len(groq.calls) == 1
+    use(monkeypatch, Fake(AIUnavailable("http_403")), Fake(AIUnavailable("http_429"), name="groq"))
+    doc = upload(client, pid, jpeg("black")).json()
+    r = client.post(url, json={"document_id": doc["id"], "ai_consent": True})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "AI_UNAVAILABLE"
+
+
+def test_providers_vision_has_groq_fallback(monkeypatch) -> None:
+    from app.ai.provider import providers
+    s = get_settings()
+    for k, v in {"LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "g", "GROQ_API_KEY": "q"}.items():
+        monkeypatch.setattr(s, k, v)
+    assert [(p.name, p.model) for p in providers("receipt_extraction")] == \
+        [("gemini", s.LLM_VISION_MODEL), ("groq", s.GROQ_VISION_MODEL)]
+    assert [p.model for p in providers("advisor")] == [s.LLM_MODEL, s.GROQ_MODEL]
+
+
 def test_ai02_ai03_invalid_json_and_timeout(client, monkeypatch, clean_db) -> None:
     pid = shop(client)
     doc = upload(client, pid, jpeg()).json()

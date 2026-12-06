@@ -78,25 +78,34 @@ def extract(db: Session, user: User, profile: BusinessProfile, document_id: uuid
         record(db, user, profile, "receipt_extraction", "fallback")
         raise _unavailable()
     _limit_check(db, user, profile, "receipt_extraction")
-    p = plist[0]
     messages = [{"role": "user", "content": [{"type": "text", "text": extraction.PROMPT},
                                              image_part(document_service.path(doc).read_bytes(), doc.mime_type)]}]
-    try:
-        reply = p.chat(messages, max_tokens=800)
-    except AIUnavailable:
-        record(db, user, profile, "receipt_extraction", "error", p)
-        raise _unavailable() from None
-    draft = ExtractionDraft(profile_id=profile.id, document_id=doc.id, provider=p.name, model=p.model)
-    try:
-        draft.proposed = extraction.proposed(json_object(reply.text), today())
-    except ValueError:
-        draft.status, draft.proposed, draft.resolved_at = "failed", {}, utcnow()
+    unreadable = None  # last provider that answered but whose answer could not be read
+    for p in plist:  # one vendor down or answering badly -> try the next
+        try:
+            reply = p.chat(messages, max_tokens=800)
+        except AIUnavailable:
+            record(db, user, profile, "receipt_extraction", "error", p)
+            continue
+        try:
+            proposed = extraction.proposed(json_object(reply.text), today())
+        except ValueError:
+            record(db, user, profile, "receipt_extraction", "error", p, input_tokens=reply.input_tokens,
+                   output_tokens=reply.output_tokens, latency_ms=reply.latency_ms)
+            unreadable = p
+            continue
+        break
+    else:
+        if unreadable is None:
+            raise _unavailable()
+        draft = ExtractionDraft(profile_id=profile.id, document_id=doc.id, provider=unreadable.name,
+                                model=unreadable.model, status="failed", proposed={}, resolved_at=utcnow())
         db.add(draft)
-        record(db, user, profile, "receipt_extraction", "error", p, input_tokens=reply.input_tokens,
-               output_tokens=reply.output_tokens, latency_ms=reply.latency_ms)
         db.flush()
         raise AppError("EXTRACTION_FAILED", 422, "ai.err.extraction_failed", extra={"draft_id": str(draft.id)},
-                       commit=True) from None
+                       commit=True)
+    draft = ExtractionDraft(profile_id=profile.id, document_id=doc.id, provider=p.name, model=p.model,
+                            proposed=proposed)
     db.add(draft)
     record(db, user, profile, "receipt_extraction", "ok", p, input_tokens=reply.input_tokens,
            output_tokens=reply.output_tokens, latency_ms=reply.latency_ms)
@@ -153,20 +162,22 @@ def parse_purpose(db: Session, user: User, profile: BusinessProfile, rid: uuid.U
     _, _, names = supplier_labels(db, profile, today())
     text = _scrub(r.purpose_text, name_patterns(names))  # supplier names never go to the LLM
     messages = [{"role": "system", "content": purpose.PROMPT}, {"role": "user", "content": text}]
-    for p in plist:
+    unreadable = False
+    for p in plist:  # one vendor down or answering badly -> try the next
         try:
             reply = p.chat(messages, max_tokens=800)
-            break
         except AIUnavailable:
             record(db, user, profile, "purpose_parse", "error", p)
+            continue
+        try:
+            rows = purpose.items(json_object(reply.text))
+            break
+        except ValueError:
+            record(db, user, profile, "purpose_parse", "error", p, input_tokens=reply.input_tokens,
+                   output_tokens=reply.output_tokens, latency_ms=reply.latency_ms)
+            unreadable = True
     else:
-        raise _unavailable()
-    try:
-        rows = purpose.items(json_object(reply.text))
-    except ValueError:
-        record(db, user, profile, "purpose_parse", "error", p, input_tokens=reply.input_tokens,
-               output_tokens=reply.output_tokens, latency_ms=reply.latency_ms)
-        raise _unavailable("ai.err.parse_failed") from None
+        raise _unavailable("ai.err.parse_failed" if unreadable else "ai.err.unavailable")
     record(db, user, profile, "purpose_parse", "ok", p, input_tokens=reply.input_tokens,
            output_tokens=reply.output_tokens, latency_ms=reply.latency_ms)
     for old in pending:  # new suggestions replace the previous unconfirmed ones
@@ -253,19 +264,19 @@ def classify_headlines(items: list[dict]) -> list[news_classify.Label | None] | 
     items = items[:news_classify.MAX_HEADLINES]
     payload = json.dumps([{"i": n, **it} for n, it in enumerate(items)], ensure_ascii=False)
     messages = [{"role": "system", "content": news_classify.PROMPT}, {"role": "user", "content": payload}]
-    for p in plist:
+    for p in plist:  # one vendor down or answering badly -> try the next
         try:
             reply = p.chat(messages, max_tokens=6000)
-            break
         except AIUnavailable:
             log.info("ai call", extra={"feature": "news_classify", "status": "error", "provider": p.name})
+            continue
+        try:
+            labels = news_classify.parse(json_object(reply.text), len(items))
+            break
+        except ValueError:
+            log.info("ai call", extra={"feature": "news_classify", "status": "error", "provider": p.name,
+                                       "latency_ms": reply.latency_ms})
     else:
-        return None
-    try:
-        labels = news_classify.parse(json_object(reply.text), len(items))
-    except ValueError:
-        log.info("ai call", extra={"feature": "news_classify", "status": "error", "provider": p.name,
-                                   "latency_ms": reply.latency_ms})
         return None
     log.info("ai call", extra={"feature": "news_classify", "status": "ok", "provider": p.name,
                                "latency_ms": reply.latency_ms, "headlines": len(items)})

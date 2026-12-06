@@ -4,13 +4,14 @@ small httpx client serves both — no vendor SDK. Prompts, schemas and tool
 definitions stay vendor-neutral.
 
 Order: LLM_PROVIDER first, the other configured key as the fallback for
-text features (purpose, advisor). Receipt photos use Gemini only (vision).
+every feature (receipt photos use each vendor's vision model).
 LLM_PROVIDER=none, or no key -> no providers -> every caller uses its
 non-AI path. API keys are never logged or returned."""
 from __future__ import annotations
 
 import base64
 import json
+import logging
 import re
 import time
 from dataclasses import dataclass, field
@@ -21,6 +22,7 @@ from ..config import get_settings
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 GROQ_URL = "https://api.groq.com/openai/v1"
+log = logging.getLogger("bonik.ai.provider")
 
 
 class AIUnavailable(Exception):
@@ -58,8 +60,13 @@ class Provider:
             r = httpx.post(f"{self.url}/chat/completions", json=body, timeout=self.timeout,
                            headers={"Authorization": f"Bearer {self.key}"})
         except httpx.HTTPError as exc:
+            log.warning("ai provider failed", extra={"provider": self.name, "model": self.model,
+                                                     "status": type(exc).__name__})
             raise AIUnavailable(type(exc).__name__) from None
         if r.status_code != 200:
+            # status code only (never the body, key or prompt): shows in the host log why a vendor is down
+            log.warning("ai provider failed", extra={"provider": self.name, "model": self.model,
+                                                     "status": r.status_code})
             raise AIUnavailable(f"http_{r.status_code}")
         try:
             data = r.json()
@@ -91,8 +98,8 @@ def providers(feature: str) -> list[Provider]:
     vision = feature == "receipt_extraction"
     gemini = Provider("gemini", GEMINI_URL, s.GEMINI_API_KEY, s.LLM_VISION_MODEL if vision else s.LLM_MODEL,
                       s.LLM_TIMEOUT_SECONDS) if s.GEMINI_API_KEY else None
-    groq = Provider("groq", GROQ_URL, s.GROQ_API_KEY, s.GROQ_MODEL, s.LLM_TIMEOUT_SECONDS) \
-        if s.GROQ_API_KEY and not vision else None
+    groq = Provider("groq", GROQ_URL, s.GROQ_API_KEY, s.GROQ_VISION_MODEL if vision else s.GROQ_MODEL,
+                    s.LLM_TIMEOUT_SECONDS) if s.GROQ_API_KEY else None
     order = [gemini, groq] if s.LLM_PROVIDER == "gemini" else [groq, gemini]
     return [p for p in order if p is not None]
 
