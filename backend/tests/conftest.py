@@ -88,6 +88,8 @@ def clean_db(migrated_db: str) -> Iterator[str]:
     access_request_limiter.reset()
     from app.services import price_risk_service
     price_risk_service.set_table(None)  # default: assumed 15% (golden D1/D3); tests opt in to a table
+    from app.services import yield_risk_service
+    yield_risk_service.set_table(None)  # default: assumed 20% (golden D3)
     clock.set_now(None)
     yield migrated_db
     clock.set_now(None)

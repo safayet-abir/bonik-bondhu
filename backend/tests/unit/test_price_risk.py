@@ -8,6 +8,7 @@ from datetime import date
 
 import pytest
 
+from app.services import bd_geo
 from app.services import price_risk_service as prs
 
 COMMODITIES = ["rice_coarse", "wheat_flour", "lentils_masur", "oil_palm"]
@@ -41,7 +42,8 @@ def test_division_mapping() -> None:
     assert prs.division_of("Bogura District") == "Rajshahi"
     assert prs.division_of("ঢাকা") == "Dhaka" and prs.division_of("সিলেট জেলা") == "Sylhet"
     assert prs.division_of("Atlantis") is None and prs.division_of(None) is None
-    assert len(prs._DISTRICT) >= 64 and set(prs._DISTRICT.values()) == set(prs.DIVISIONS)
+    assert len(bd_geo.DISTRICTS) == 64 and len({d for d, _ in bd_geo.DISTRICTS.values()}) == 8
+    assert bd_geo.district("চাঁপাইনবাবগঞ্জ") == "Chapai Nawabganj" and bd_geo.district("Jashore") == "Jessore"
 
 
 def test_shop_rise_averages_four_commodities_at_three_months() -> None:
@@ -124,4 +126,4 @@ def test_committed_table_is_sane() -> None:
     for side in ("rise", "fall"):
         assert set(t[side]) == set(COMMODITIES)
         for by_div in t[side].values():
-            assert set(by_div) - {"national"} <= set(prs.DIVISIONS)
+            assert set(by_div) - {"national"} <= {d for d, _ in bd_geo.DISTRICTS.values()}

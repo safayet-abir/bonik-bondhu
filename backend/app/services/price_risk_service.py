@@ -10,10 +10,11 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+
+from . import bd_geo
 
 log = logging.getLogger("bonik.price_risk")
 TABLE_PATH = Path(__file__).resolve().parents[1] / "data" / "price_risk_v1.json"
@@ -25,32 +26,9 @@ RANGE = {"rise": (Decimal("0"), Decimal("1")), "fall": (Decimal("-0.8"), Decimal
 SHOP_WORDS = ("grocery", "grocer", "mudi", "rice", "dal", "oil", "food", "মুদি", "চাল", "ডাল", "তেল", "খাদ্য")
 RICE_WORDS = ("rice", "paddy", "dhan", "boro", "aman", "aus", "ধান", "চাল")
 
-DIVISIONS = {  # 64 districts -> 8 divisions (English and Bangla spellings)
-    "Barisal": "barguna barisal barishal bhola jhalokati jhalokathi patuakhali pirojpur "
-               "বরগুনা বরিশাল ভোলা ঝালকাঠি পটুয়াখালী পিরোজপুর",
-    "Chittagong": "bandarban brahmanbaria chandpur chittagong chattogram comilla cumilla coxsbazar feni khagrachari "
-                  "khagrachhari lakshmipur laxmipur noakhali rangamati বান্দরবান ব্রাহ্মণবাড়িয়া চাঁদপুর চট্টগ্রাম "
-                  "কুমিল্লা কক্সবাজার ফেনী খাগড়াছড়ি লক্ষ্মীপুর নোয়াখালী রাঙ্গামাটি রাঙামাটি",
-    "Dhaka": "dhaka faridpur gazipur gopalganj kishoreganj kishorganj madaripur manikganj munshiganj narayanganj "
-             "narsingdi rajbari shariatpur tangail ঢাকা ফরিদপুর গাজীপুর গোপালগঞ্জ কিশোরগঞ্জ মাদারীপুর মানিকগঞ্জ "
-             "মুন্সীগঞ্জ মুন্সিগঞ্জ নারায়ণগঞ্জ নরসিংদী রাজবাড়ী শরীয়তপুর টাঙ্গাইল",
-    "Khulna": "bagerhat chuadanga jessore jashore jhenaidah khulna kushtia magura meherpur narail satkhira "
-              "বাগেরহাট চুয়াডাঙ্গা যশোর ঝিনাইদহ খুলনা কুষ্টিয়া মাগুরা মেহেরপুর নড়াইল সাতক্ষীরা",
-    "Mymensingh": "jamalpur mymensingh netrokona netrakona sherpur জামালপুর ময়মনসিংহ নেত্রকোণা নেত্রকোনা শেরপুর",
-    "Rajshahi": "bogra bogura joypurhat naogaon natore chapainawabganj nawabganj pabna rajshahi sirajganj "
-                "বগুড়া জয়পুরহাট নওগাঁ নাটোর চাঁপাইনবাবগঞ্জ পাবনা রাজশাহী সিরাজগঞ্জ",
-    "Rangpur": "dinajpur gaibandha kurigram lalmonirhat nilphamari panchagarh rangpur thakurgaon "
-               "দিনাজপুর গাইবান্ধা কুড়িগ্রাম লালমনিরহাট নীলফামারী পঞ্চগড় রংপুর ঠাকুরগাঁও",
-    "Sylhet": "habiganj moulvibazar maulvibazar sunamganj sylhet হবিগঞ্জ মৌলভীবাজার সুনামগঞ্জ সিলেট",
-}
-_DISTRICT = {name: div for div, names in DIVISIONS.items() for name in names.split()}
 _UNSET = object()
 _table: object = _UNSET
-
-
-def division_of(district: str | None) -> str | None:
-    key = re.sub(r"[\s'’.-]|district|জেলা", "", (district or "").lower())
-    return _DISTRICT.get(key)
+division_of = bd_geo.division_of
 
 
 def _month_index(d: date) -> int:

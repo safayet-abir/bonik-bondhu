@@ -362,3 +362,21 @@ run destructive pytest/reset-demo against Neon for this task.
 - Limits to say: bounds, not price forecasts; monthly data, not live; division level; retail coarse rice stands in for
   farm-gate paddy; the test period was calmer than the past (bounds were beyond in fewer than 10% of cases);
   retrain when HDX adds months (`ml/price_risk/train.py`).
+
+## SUG-68 — our own trained yield-risk model sets the rice "harvest below your low output" what-if (7 Dec 2026, owner: "yield model start kro..... vlo kre shas kro")
+
+- Why: the farm yield what-if was an assumed −20% (SUG-12). Plan written before training:
+  `docs/05_Development/YIELD_RISK_MODEL_PLAN.md`; model card `ml/yield_risk/README.md`.
+- Data: Ifty, Ifaz & Shikder (2026) Bangladesh crop-climate dataset, Zenodo 10.5281/zenodo.24686153 (CC BY 4.0),
+  from BBS publications — rice (Aus/Aman/Boro) yield, 23 former districts, 1983–2025, pinned by sha256.
+- Target: yield / past-8-year trend − 1; bound = 10th percentile (the area's bad year, ~1 in 10). Choice by rolling
+  validation 2005–2015 with a rule fixed in advance; test 2016–2025 (N = 642): gradient boosting pinball 0.0114 vs
+  fixed −20% 0.0208, 4.4% of cases below the bound; on the 64 districts 9.4% below (N = 1,707).
+- App: `services/yield_risk_service.py` + table `app/data/yield_risk_v1.json`; shared district names in
+  `services/bd_geo.py` (64 districts, English/Bangla, used by the price model too). Rice in Aus/Aman/Boro only;
+  anything else or no/stale table → assumed 20% (`source: "assumed"`). News flood proposals stay at 20%.
+  Parameters gain `source, method_version, data_until, season, area, scope=area_average` (JSONB, no migration).
+- **It is an area average**; the screen says a single field can fall further. Engine unchanged; status never
+  changes (DEC-30); goldens run in "no table" mode.
+- DEMO effect: D3 Rahim Rice Farm (Boro, Dhaka) yield what-if −2.9% (Tk 62,407.60 available, loan-cover price
+  Tk 20.37) instead of −20% (Tk 49,480, Tk 24.72). Monir Dhan Khet (Dinajpur) gets the Dinajpur area's figure.

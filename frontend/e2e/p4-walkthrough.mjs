@@ -107,11 +107,13 @@ try {
   await tab("Risks");
   await text("If the harvest price is 13.4% below your low price");  // trained model (SUG-67); fallback 15% -> 53,260
   await text("Tk 54,469.6");
-  await text("Tk 49,480");
-  await text("Tk 24.72");
+  await text("If the harvest is 2.9% below your low output");  // yield model (SUG-68), area average; fallback 20%
+  await text("Tk 62,407.6");
+  await text("Tk 20.37");
+  await text("It is an area average", false);
   await text("Before harvest, cash may be short by Tk 1,275");
   await shot("05-d3-risks");
-  step("D3 risks: price −13.4% (model) → 54,469.60; yield −20% → 49,480 / loan-cover 24.72; inputs +15% pre-harvest short 1,275");
+  step("D3 risks: price −13.4% (model) → 54,469.60; yield −2.9% (model) → 62,407.60 / loan-cover 20.37; inputs +15% pre-harvest short 1,275");
   await tab(/^News/);
   await text("Same area as your business");
   const flood = page.getByRole("article", { name: /ধামরাইয়ে নিচু জমিতে/ });
