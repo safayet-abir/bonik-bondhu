@@ -20,6 +20,12 @@ function pctOf(fraction: string | undefined, lang: Lang): string {
   return formatNumber(String(Math.round(Number(fraction ?? 0) * 1000) / 10), lang);
 }
 
+/** "2026-09" -> "সেপ্টেম্বর ২০২৬" / "September 2026". */
+function monthYear(ym: string, lang: Lang): string {
+  return new Date(`${ym}-01T00:00:00`).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB",
+                                                          { month: "long", year: "numeric" });
+}
+
 export function scenarioTitle(s: Scenario, t: TFunction, lang: Lang): string {
   return t(s.assumption_key, {
     supplier: s.supplier_name ?? t("scn.main_supplier"),
@@ -41,6 +47,10 @@ function Assumption({ s, lang }: { s: Scenario; lang: Lang }) {
     <p className="text-small text-bb-muted">
       {t(key, { share, pct, days, date: s.parameters.start ? formatDate(s.parameters.start, lang) : "" })}
       {s.parameters.basis === "owner_reported" ? ` ${t("scn.basis_owner")}` : ""}
+      {s.parameters.source === "model" && s.parameters.data_until
+        ? ` ${t("scn.source_model", { until: monthYear(s.parameters.data_until, lang),
+                                       months: formatNumber(String(s.parameters.horizon_months ?? ""), lang) })}`
+        : s.parameters.source === "assumed" ? ` ${t("scn.source_assumed")}` : ""}
     </p>
   );
 }

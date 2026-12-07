@@ -276,7 +276,8 @@ export type Scenario = {
   scenario_type: ScenarioType;
   origin: "auto" | "news";
   status: "computed" | "proposed" | "dismissed";
-  parameters: { days?: number; share?: string; start?: string; pct?: string; basis?: string };
+  parameters: { days?: number; share?: string; start?: string; pct?: string; basis?: string;
+                source?: "model" | "assumed"; data_until?: string; horizon_months?: number; division?: string };
   result: ShopScenarioResult | CropScenarioResult | null;
   news_event_id: string | null;
   supplier_name: string | null;

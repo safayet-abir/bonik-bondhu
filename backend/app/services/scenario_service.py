@@ -25,11 +25,10 @@ from ..engine.crop import crop_check
 from ..engine.money import money
 from ..engine.projection import Scenario, shop_due_date_checks
 from ..models import BusinessProfile, FinancialAssessment, NewsEvent, RiskScenario
-from . import news_service, supplier_service
+from . import news_service, price_risk_service, supplier_service
 
 DELAY_DAYS = (7, 14)                 # S1 L2 "7 or 14-day" (CON-01)
-PRICE_RISE = Decimal("0.15")         # SUG-09 / S1 L2 example
-HARVEST_PRICE_FALL = Decimal("0.15")  # SUG-12
+PRICE_RISE = Decimal("0.15")         # SUG-09; farm inputs. Shop/harvest price % come from price_risk_service
 YIELD_SHORTFALL = Decimal("0.20")    # SUG-12
 NEWS_DELAY_DAYS = 7                  # SUG-12 mapping
 SUPPLY_EVENTS = ("hartal_road_blockade", "flood_waterlogging", "market_fire")
@@ -37,6 +36,11 @@ SUPPLY_EVENTS = ("hartal_road_blockade", "flood_waterlogging", "market_fire")
 
 def _s(x: Decimal) -> str:
     return f"{money(x):.2f}"
+
+
+def _shop_rise(profile: BusinessProfile, as_of: date) -> dict:
+    """Learned % for food shops (SUG-67), else the assumed PRICE_RISE; extra keys say which."""
+    return price_risk_service.shop_price_rise(profile.business_category, profile.district, as_of)
 
 
 # --------------------------------------------------------------------------- pure computation
@@ -100,11 +104,14 @@ def create_for_assessment(db: Session, profile: BusinessProfile, a: FinancialAss
                               {"days": days, "share": share, "start": as_of.isoformat(), "basis": conc.basis},
                               extra, supplier_id=top.id)
             flags |= _add(db, profile, a, "input_price_rise", "auto",
-                          {"pct": str(PRICE_RISE), "share": share, "basis": conc.basis}, extra, supplier_id=top.id)
+                          {**_shop_rise(profile, as_of), "share": share, "basis": conc.basis}, extra,
+                          supplier_id=top.id)
     elif "crop_inputs" in extra:
-        for kind, pct in (("harvest_price_fall", HARVEST_PRICE_FALL), ("yield_shortfall", YIELD_SHORTFALL),
-                          ("input_price_rise", PRICE_RISE)):
-            flags |= _add(db, profile, a, kind, "auto", {"pct": str(pct)}, extra)
+        i = extra["crop_inputs"]
+        fall = price_risk_service.harvest_price_fall(i["crop_name"], profile.district, as_of, i["harvest"])
+        for kind, params in (("harvest_price_fall", fall), ("yield_shortfall", {"pct": str(YIELD_SHORTFALL)}),
+                             ("input_price_rise", {"pct": str(PRICE_RISE)})):
+            flags |= _add(db, profile, a, kind, "auto", params, extra)
     else:
         return flags  # base case not computable -> nothing to stress, no proposals
     for m in news_service.match(db, profile, as_of, conc.result.shares):
@@ -130,7 +137,8 @@ def news_proposal(m: news_service.Match, profile: BusinessProfile, conc: supplie
                                       "start": start.isoformat(), "basis": conc.basis}, m.supplier.id
     if e.event_type == "price_shock":
         if shop and conc.top_supplier is not None:
-            return "input_price_rise", {"pct": str(PRICE_RISE), "share": str(scenario_share(conc.result.top_share)),
+            return "input_price_rise", {**_shop_rise(profile, as_of),
+                                        "share": str(scenario_share(conc.result.top_share)),
                                         "basis": conc.basis}, conc.top_supplier.id
         if not shop and news_service.is_farm_input_shock(e):
             return "input_price_rise", {"pct": str(PRICE_RISE)}, None

@@ -76,10 +76,11 @@ try {
   await text("If Supplier A (DEMO wholesaler) cannot deliver for 7 days");
   await text(/9,376\.9/);
   await text(/12,377\.35/);
-  await text(/4,465\.12/);
+  await text(/2,401\.03/);  // price +11.0% from the trained model (SUG-67); +15% fallback gave 4,465.12
+  await text("This % comes from our own trained model", false);
   await text("We assumed 65% of your weekly net cash stops for 7 days", false);
   await shot("02-d1-risks");
-  step("D1 risks: delay 7d short 9,376.90; delay 14d 12,377.35; price +15% 4,465.12; assumptions in words");
+  step("D1 risks: delay 7d short 9,376.90; delay 14d 12,377.35; price +11.0% (model) 2,401.03; assumptions in words");
 
   // ------------------------------------------------------------ SCR-O12 news
   await tab(/^News/);
@@ -104,13 +105,13 @@ try {
   await checkFirstRequest();
   await text("Ready for lender review");
   await tab("Risks");
-  await text("If the harvest price is 15% below your low price");
-  await text("Tk 53,260");
+  await text("If the harvest price is 13.4% below your low price");  // trained model (SUG-67); fallback 15% -> 53,260
+  await text("Tk 54,469.6");
   await text("Tk 49,480");
   await text("Tk 24.72");
   await text("Before harvest, cash may be short by Tk 1,275");
   await shot("05-d3-risks");
-  step("D3 risks: price −15% → 53,260; yield −20% → 49,480 / loan-cover 24.72; inputs +15% pre-harvest short 1,275");
+  step("D3 risks: price −13.4% (model) → 54,469.60; yield −20% → 49,480 / loan-cover 24.72; inputs +15% pre-harvest short 1,275");
   await tab(/^News/);
   await text("Same area as your business");
   const flood = page.getByRole("article", { name: /ধামরাইয়ে নিচু জমিতে/ });
