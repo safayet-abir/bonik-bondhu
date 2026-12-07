@@ -25,11 +25,11 @@ from ..engine.crop import crop_check
 from ..engine.money import money
 from ..engine.projection import Scenario, shop_due_date_checks
 from ..models import BusinessProfile, FinancialAssessment, NewsEvent, RiskScenario
-from . import news_service, price_risk_service, supplier_service
+from . import news_service, price_risk_service, supplier_service, yield_risk_service
 
 DELAY_DAYS = (7, 14)                 # S1 L2 "7 or 14-day" (CON-01)
 PRICE_RISE = Decimal("0.15")         # SUG-09; farm inputs. Shop/harvest price % come from price_risk_service
-YIELD_SHORTFALL = Decimal("0.20")    # SUG-12
+YIELD_SHORTFALL = Decimal("0.20")    # SUG-12; news floods. Auto rice-yield % comes from yield_risk_service
 NEWS_DELAY_DAYS = 7                  # SUG-12 mapping
 SUPPLY_EVENTS = ("hartal_road_blockade", "flood_waterlogging", "market_fire")
 
@@ -109,7 +109,8 @@ def create_for_assessment(db: Session, profile: BusinessProfile, a: FinancialAss
     elif "crop_inputs" in extra:
         i = extra["crop_inputs"]
         fall = price_risk_service.harvest_price_fall(i["crop_name"], profile.district, as_of, i["harvest"])
-        for kind, params in (("harvest_price_fall", fall), ("yield_shortfall", {"pct": str(YIELD_SHORTFALL)}),
+        yld = yield_risk_service.yield_shortfall(i["crop_name"], i["season_name"], profile.district, i["harvest"])
+        for kind, params in (("harvest_price_fall", fall), ("yield_shortfall", yld),
                              ("input_price_rise", {"pct": str(PRICE_RISE)})):
             flags |= _add(db, profile, a, kind, "auto", params, extra)
     else:

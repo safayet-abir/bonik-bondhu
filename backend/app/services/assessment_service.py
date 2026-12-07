@@ -224,7 +224,7 @@ def _farm_check(db: Session, profile: BusinessProfile, r: FinancingRequest, seas
                                          remaining=remaining, start=start, debts_due=debts_due, reserve=reserve,
                                          repayment=repayment, harvest=harvest, due=due,
                                          hh_to_harvest=hh_to_harvest, hh_after=hh_after,
-                                         crop_name=season.crop_name)}
+                                         crop_name=season.crop_name, season_name=season.season_name)}
 
 
 # --------------------------------------------------------------------------- Repayment Fit Finder (SUG-56)

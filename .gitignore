@@ -34,3 +34,6 @@ Thumbs.db
 # Private environment variants
 .env.*
 !.env.example
+
+# Downloaded archives (only the frozen extracts in ml/*/data are committed)
+ml/yield_risk/data/raw/
