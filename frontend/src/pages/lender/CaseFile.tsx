@@ -160,7 +160,8 @@ function FinancingSection({ fr }: { fr: S }) {
           {a.scenarios.map((s: S, n: number) => (
             <p key={n}>
               • {t(scenarioKey(s), { supplier: s.supplier ?? t("scn.main_supplier"), days: num(s.parameters?.days),
-                                     pct: num(Math.round(Number(s.parameters?.pct ?? 0) * 100)) })}:{" "}
+                                     pct: num(Math.round(Number(s.parameters?.pct ?? 0) * 1000) / 10) })}
+              {s.parameters?.source === "model" ? ` (${t("scn.source_model_short")})` : ""}:{" "}
               {s.result?.kind === "shop_due_dates"
                 ? (s.result.first_shortfall ? t("lender.short_on", { date: day(s.result.first_shortfall.date), amount: tk(s.result.first_shortfall.shortfall_vs_reserve) }) : t("scn.covered"))
                 : (s.result?.covered ? t("scn.crop_covered", { amount: tk(s.result.surplus_or_shortfall) }) : t("lender.not_covered"))}

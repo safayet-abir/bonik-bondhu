@@ -334,3 +334,31 @@ run destructive pytest/reset-demo against Neon for this task.
   calls. Provider failures log status + vendor error category only (never body or key).
 - Owner-facing wording: the receipt AI consent and the privacy help topic name all three vendors.
 - Verified live 6 Dec: receipt, advisor and purpose answered by Groq and (with `LLM_PROVIDER=nvidia`) by NVIDIA.
+
+## SUG-67 — our own trained price-risk model sets two scenario sizes (7 Dec 2026, owner chose option 1: "tumi 1 kre neo")
+
+- Why: the shop "input price rise +15%" and farm "harvest price −15%" were assumptions (SUG-09/12), listed as a
+  known limitation. They now come from a model we trained on real Bangladesh prices. Plan:
+  `docs/05_Development/PRICE_RISK_MODEL_PLAN.md`; report `ml/price_risk/reports/REPORT.md`.
+- Data: WFP *Bangladesh – Food Prices* via HDX (CC BY-IGO), retail, rice (coarse) / wheat flour / lentils (masur) /
+  palm oil × 8 divisions, monthly median, 2004-01 … 2026-09, frozen copy pinned by sha256; World Bank inflation
+  (CC BY 4.0, previous year only). Target = price(t+h)/price(t) − 1, h = 1…6 months; rise = 90th percentile,
+  fall = 10th percentile.
+- Method choice: 5 candidates (fixed 15%, two history quantiles, gradient-boosting quantile, boosting + conformal).
+  Test = 2023-01 onwards, measured once. **v1** chose on 2021–22 only; its rise pick lost to fixed 15% on test.
+  **v2** (shipped) chooses on rolling validation over 2012–2022 — designed after v1's test was seen; both reports
+  are kept and say so.
+- v2 test (N = 7,001 rows, overlapping): rise = gradient boosting, pinball 0.0148 vs fixed 15% 0.0173, 6.5% of cases
+  beyond the bound (target 10%); fall = history quantile by commodity, pinball 0.0125 vs 0.0163, 6.6% beyond.
+- App: `services/price_risk_service.py` reads `app/data/price_risk_v1.json` (food/grocery shops: mean rise of the 4
+  goods at 3 months, by division from the profile district; rice farms: rice fall from now to harvest, 1–6 months).
+  Anything else, a missing/broken/out-of-range table, or data > 6 months old → the assumed 15% with
+  `source: "assumed"`. Scenario `parameters` gain `source, method_version, data_until, horizon_months, division`
+  (JSONB, no migration). Engine unchanged; scenarios still never change the status (DEC-30). Farm inputs +15%,
+  yield −20% and supplier delays stay assumed.
+- DEMO effect (as of Dec 2026): D1 price rise +11.0% (first shortfall Tk 2,401.03 instead of 4,465.12); D3 harvest
+  price −13.4% (Tk 54,469.60 available instead of 53,260). Golden tests run in "no table" mode and are unchanged;
+  new tests `tests/unit/test_price_risk.py`, `tests/api/test_price_risk_api.py`.
+- Limits to say: bounds, not price forecasts; monthly data, not live; division level; retail coarse rice stands in for
+  farm-gate paddy; the test period was calmer than the past (bounds were beyond in fewer than 10% of cases);
+  retrain when HDX adds months (`ml/price_risk/train.py`).

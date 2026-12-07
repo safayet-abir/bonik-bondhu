@@ -1,0 +1,4 @@
+# Training only (not needed by the live app). Versions used for the shipped table, 7 Dec 2026, Python 3.14.5.
+scikit-learn==1.9.1
+numpy==2.5.5
+scipy==1.18.1
