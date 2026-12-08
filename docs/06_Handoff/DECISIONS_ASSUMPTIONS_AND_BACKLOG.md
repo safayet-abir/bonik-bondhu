@@ -412,3 +412,13 @@ run destructive pytest/reset-demo against Neon for this task.
   text key `scn.source_yield_model_crop`. No/broken/stale table → assumed 20%. Status never changes (DEC-30).
 - Also: `.gitattributes` keeps `ml/*/data/**` byte-exact (a Windows checkout had turned LF into CRLF and broken the
   sha256 pin).
+
+## SUG-71 — crop harvest-price-fall model for non-rice crops: tested, NOT shipped (8 Dec 2026, owner: "porer model start kro")
+
+- Question: replace the assumed −15% harvest-price what-if for potato, onion, wheat, maize, lentil, tomato, green
+  chilli and garlic. Data: FAOSTAT Producer Prices, monthly, Bangladesh, 2010–2023 (CC BY 4.0). Plan
+  `docs/05_Development/CROP_PRICE_RISK_MODEL_PLAN.md`; model card `ml/crop_price_risk/README.md`.
+- v1 (price now → at harvest) was not usable: it holds the seasonal harvest fall, which the what-if (applied to the
+  farmer's harvest-time low price) would count twice. v2 (harvest month vs a year earlier, designed after v1's
+  test): test 2022–23 pinball 0.0732 vs fixed −15% 0.0624 — **lost**.
+- Decision: the app keeps the assumed 15%; nothing in `backend/` changed. Kept as an honest negative result.
