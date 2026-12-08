@@ -49,8 +49,10 @@ function Assumption({ s, lang }: { s: Scenario; lang: Lang }) {
       {s.parameters.basis === "owner_reported" ? ` ${t("scn.basis_owner")}` : ""}
       {s.scenario_type === "yield_shortfall" && s.parameters.source
         ? ` ${s.parameters.source === "model"
-            ? t("scn.source_yield_model", { until: lang === "bn" ? toBanglaDigits(s.parameters.data_until ?? "") : s.parameters.data_until,
-                                            area: s.parameters.area, season: s.parameters.season })
+            ? t(s.parameters.crop ? "scn.source_yield_model_crop" : "scn.source_yield_model", {
+                until: lang === "bn" ? toBanglaDigits(s.parameters.data_until ?? "") : s.parameters.data_until,
+                area: s.parameters.area, season: s.parameters.season,
+                crop: s.parameters.crop ? t(`scn.crop.${s.parameters.crop}`) : "" })
             : t("scn.source_yield_assumed")}`
         : s.parameters.source === "model" && s.parameters.data_until
         ? ` ${t("scn.source_model", { until: monthYear(s.parameters.data_until, lang),

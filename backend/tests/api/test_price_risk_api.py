@@ -85,3 +85,23 @@ def test_d3_yield_shortfall_from_model(seeded, client) -> None:  # SUG-68
         assert (flood["parameters"]["pct"], flood["status"]) == ("0.20", "proposed")
     finally:
         yield_risk_service.set_table(None)
+
+
+def test_potato_yield_shortfall_from_crops_model(seeded, client) -> None:  # SUG-70
+    flat = {"Dhaka": "-0.100", "national": "-0.050"}
+    yield_risk_service.set_table(None, {
+        "schema": "bb-yield-risk-v1", "method": "M1 gradient boosting", "data_until": today().year,
+        "district_to_area": {"Dhaka": "Dhaka"}, "fall": {"Potato": flat, "Jute": flat}})
+    try:
+        p = demo_profile(client, "01900000001", "Rahim Rice Farm")  # Dhaka
+        base = f"/api/v1/profiles/{p['id']}/seasons"
+        sid = client.get(base).json()["items"][0]["id"]
+        assert client.patch(f"{base}/{sid}", json={"crop_name": "আলু"}).status_code == 200
+        a = assess(client, p["id"])
+        assert a["status"] == "ready_for_lender_review"  # a what-if never changes the status (DEC-30)
+        y = by(a["scenarios"], "yield_shortfall")
+        assert {k: y["parameters"][k] for k in ("pct", "source", "crop", "area", "scope")} == {
+           "pct": "0.100", "source": "model", "crop": "Potato", "area": "Dhaka", "scope": "area_average"}
+        assert (y["result"]["available_at_due_date"], y["result"]["surplus_or_shortfall"]) == ("57040.00", "14640.00")
+    finally:
+        yield_risk_service.set_table(None)

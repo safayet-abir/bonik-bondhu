@@ -1,0 +1,2 @@
+# Training data is pinned by sha256 in ml/*/train.py: never convert its line endings on checkout.
+ml/*/data/** -text

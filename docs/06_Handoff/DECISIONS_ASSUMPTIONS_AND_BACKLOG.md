@@ -398,3 +398,17 @@ run destructive pytest/reset-demo against Neon for this task.
 - App: `app/ai/news_model.py` (pure Python, weights in `app/data/news_model_v1.json`, matches scikit-learn exactly);
   `news_feed` uses it only when the AI is off or failed; Bangla places/commodities from word lists. No or broken
   file → exactly the rules (SUG-45). Never changes any status (DEC-30).
+
+## SUG-70 — the same yield-risk method for potato and jute (8 Dec 2026, owner: "porer model start kro")
+
+- Why: farms growing potato or jute still got the assumed −20% yield what-if (SUG-12). Plan written before
+  training: `docs/05_Development/YIELD_RISK_OTHER_CROPS_PLAN.md`; report `ml/yield_risk/reports/REPORT_crops.md`.
+- Same BBS dataset (Zenodo 10.5281/zenodo.24686153, CC BY 4.0, same sha256), same target, split and pre-registered
+  rule as SUG-68; a separate model (`train.py crops`) so the rice table is untouched.
+- Test 2016–2025 (N = 353): gradient boosting pinball 0.0144 vs fixed −20% 0.0222; 7.9% of cases below the bound
+  (potato 4.8%, jute 12.3%); 64-district check 14.0% (N = 900).
+- App: `yield_risk_service` reads `app/data/yield_risk_crops_v1.json`; whole-word crop names (potato/alu/আলু,
+  jute/pat/পাট; "patol", "পাটশাক" are not matched), any season; parameters carry `crop` instead of `season`; new
+  text key `scn.source_yield_model_crop`. No/broken/stale table → assumed 20%. Status never changes (DEC-30).
+- Also: `.gitattributes` keeps `ml/*/data/**` byte-exact (a Windows checkout had turned LF into CRLF and broken the
+  sha256 pin).
