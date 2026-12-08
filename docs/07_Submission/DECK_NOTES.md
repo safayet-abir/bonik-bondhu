@@ -33,6 +33,10 @@ instead of paperwork."* Never say "reduces defaults", "approved", "eligible", "c
   Groq → NVIDIA → Gemini — and the app still works with all of them off.
   News headlines: 32/40 with rules + AI vs 26/40 with keyword rules alone (40 real headlines, gold labels
   checked by a person, Groq; `backend/tests/ai/reports/F7_report.md`).
+- **Models we trained ourselves** (`OWN_MODELS.md`): price risk (test N 7,001: 14 % / 23 % better than the
+  fixed 15 %), rice yield risk (N 642: 45 % better than fixed −20 %), potato & jute yield risk (N 353), and a
+  news classifier used when every LLM is off (27/40 vs rules 26/40). They only size what-ifs or label news — never
+  the result. One more (crop price fall) lost to the fixed −15 % on test, so we did **not** ship it — say so.
 
 ## 4. Scalability and originality (15)
 

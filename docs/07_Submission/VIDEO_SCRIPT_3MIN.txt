@@ -103,7 +103,8 @@ VOICE-OVER
   owner confirms, and a loan purpose into an item list — never a price. The advisor answers in Bangla or
   English only from read-only tools over the owner's records; a number it cannot prove is replaced by a safe
   answer. Data: the owner's ledger, World Bank indicators and daily local news, which the AI sorts in Bangla and
-  English and labels "not confirmed". If one AI service fails, the next one answers; without AI, everything
+  English and labels "not confirmed". Small models we trained on public Bangladesh price and harvest data set
+  how hard each what-if hits. If one AI service fails, the next one answers; without AI, everything
   still works."
 
 
