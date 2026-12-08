@@ -32,10 +32,15 @@ DATA = HERE / "data"
 SHA = {"crops_former_district.csv": "f1a70f8b359212f7d2bc67bee123e3ef2b92bc6bc17874a799310637b1966a28",
        "crops_district.csv": "a0b6b982b1121621c3cf14c1ac57c595155f34eb33c329eade20a3a24895a45d",
        "districts.csv": "8a4b3e9ab0539239478597fbccf22d547dff0e668f5b159f1887f09f26532645"}
-OUT_TABLE = HERE.parent.parent / "backend" / "app" / "data" / "yield_risk_v1.json"
-OUT_REPORT = HERE / "reports" / "REPORT.md"
-
-SEASONS = ["Aus", "Aman", "Boro"]
+# `train.py` = rice (SUG-68); `train.py crops` = potato + jute (SUG-70, same rules, separate model and table,
+# plan docs/05_Development/YIELD_RISK_OTHER_CROPS_PLAN.md) so the rice table never changes.
+GROUP = sys.argv[1] if len(sys.argv) > 1 else "rice"
+SEASONS, OUT_NAME, REPORT_NAME, WHAT = {
+    "rice": (["Aus", "Aman", "Boro"], "yield_risk_v1.json", "REPORT.md", "Rice (Aus, Aman, Boro)"),
+    "crops": (["Potato", "Jute"], "yield_risk_crops_v1.json", "REPORT_crops.md", "Potato and jute"),
+}[GROUP]
+OUT_TABLE = HERE.parent.parent / "backend" / "app" / "data" / OUT_NAME
+OUT_REPORT = HERE / "reports" / REPORT_NAME
 Q = 0.10
 FIXED = -0.20                       # today's app (SUG-12)
 PAST, MIN_PAST = 8, 6               # trend window
@@ -283,8 +288,9 @@ def write_report(info, val, test, choice, params, slices, dcheck, data_until):
          f"numpy {np.__version__} · Python {sys.version.split()[0]}", "",
          "Data: Ifty, Ifaz & Shikder (2026), *A Multi-Decadal Subnational Crop-Climate Dataset for Machine "
          "Learning-Based Yield Prediction in Bangladesh*, Zenodo doi 10.5281/zenodo.24686153 v1.0 (CC BY 4.0), built "
-         "from Bangladesh Bureau of Statistics publications. Rice (Aus, Aman, Boro) yield per acre for 23 former "
-         f"districts, harvest years 1983–{data_until}; areas under 1,000 acres skipped. Files pinned by sha256.", "",
+         f"from Bangladesh Bureau of Statistics publications. {WHAT} yield per acre for the former "
+         f"districts (BBS regions), harvest years 1983–{data_until}; areas under 1,000 acres skipped. Files pinned by "
+         "sha256.", "",
          "Target: yield / normal − 1, where normal = straight-line trend of the previous 8 harvest years (≥ 6 "
          "present; past only). **Bound** = 10th percentile: the area's average yield in a bad year (about 1 in 10). "
          "Good bound: about **10%** of real cases fall below it, with the lowest pinball loss. "
@@ -314,7 +320,7 @@ def write_report(info, val, test, choice, params, slices, dcheck, data_until):
           "## Limits (say these out loud)", "",
           "- Area averages from official statistics, not one farm; a single farm can fall further.",
           "- Yearly data; no weather or flood forecast inside — a known flood keeps its own assumed −20% what-if.",
-          "- Former districts (23), not upazilas. Rice only (Aus, Aman, Boro).",
+          f"- Former districts, not upazilas. {WHAT} only.",
           "- The test years were calmer than the 1980s–90s; the bound is cautious if bad years return.", ""]
     OUT_REPORT.parent.mkdir(parents=True, exist_ok=True)
     OUT_REPORT.write_text("\n".join(L), encoding="utf-8")

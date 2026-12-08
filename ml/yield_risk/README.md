@@ -64,3 +64,17 @@ Deterministic (`random_state=0`). New data: replace the CSVs, update `SHA` in `t
 - Yearly data; no weather or flood forecast inside.
 - Former districts (23), not upazilas. Rice only.
 - Test years (2016–2025) were calmer than the 1980s–90s: 4.4% of test cases fell below the bound (aim 10%).
+
+## Potato and jute (SUG-70, 8 Dec 2026)
+
+Same data, rules and code (`train.py crops`), a **separate** model so the rice table never changes. Plan written
+before training: `docs/05_Development/YIELD_RISK_OTHER_CROPS_PLAN.md`; report `reports/REPORT_crops.md`;
+table `backend/app/data/yield_risk_crops_v1.json`.
+
+| Test 2016–2025 (N = 353) | pinball loss | below bound (target ≈ 10%) |
+|---|---|---|
+| fixed −20% (old app) | 0.0222 | 1.1% |
+| **gradient boosting (shipped)** | **0.0144** (35% better) | 7.9% (potato 4.8%, jute 12.3%) |
+
+64-district check: 14.0% below the bound (N = 900) — smaller areas swing more. In the app: a crop name with the
+whole word potato / alu / আলু or jute / pat / পাট, any season → the area's figure; anything else → assumed 20%.
