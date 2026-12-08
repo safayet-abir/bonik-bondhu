@@ -22,11 +22,11 @@ DEMO_PHONES = ("+8801900000001", "+8801900000002", "+8801900000004",
 _RESET = """
 DROP TABLE IF EXISTS pg_temp._du, pg_temp._dp, pg_temp._do, pg_temp._dc;
 CREATE TEMP TABLE _du ON COMMIT DROP AS
-  SELECT id FROM users WHERE is_demo OR phone_e164 = ANY(:phones);
+  SELECT id FROM users WHERE {users};
 CREATE TEMP TABLE _dp ON COMMIT DROP AS
-  SELECT id FROM business_profiles WHERE is_demo OR owner_user_id IN (SELECT id FROM _du);
+  SELECT id FROM business_profiles WHERE {demo} OR owner_user_id IN (SELECT id FROM _du);
 CREATE TEMP TABLE _do ON COMMIT DROP AS
-  SELECT id FROM lender_organizations WHERE is_demo;
+  SELECT id FROM lender_organizations WHERE {demo};
 CREATE TEMP TABLE _dc ON COMMIT DROP AS
   SELECT id FROM consents WHERE profile_id IN (SELECT id FROM _dp)
      OR lender_organization_id IN (SELECT id FROM _do) OR requested_by_user_id IN (SELECT id FROM _du);
@@ -36,7 +36,7 @@ DELETE FROM lender_reviews WHERE consent_id IN (SELECT id FROM _dc) OR decided_b
 DELETE FROM shared_reports WHERE consent_id IN (SELECT id FROM _dc);
 DELETE FROM consents WHERE id IN (SELECT id FROM _dc);
 DELETE FROM risk_scenarios WHERE profile_id IN (SELECT id FROM _dp)
-   OR news_event_id IN (SELECT id FROM news_events WHERE is_demo);
+   OR news_event_id IN (SELECT id FROM news_events WHERE {demo});
 DELETE FROM financial_assessments WHERE profile_id IN (SELECT id FROM _dp);
 DELETE FROM forecast_runs WHERE profile_id IN (SELECT id FROM _dp);
 DELETE FROM financing_request_items WHERE profile_id IN (SELECT id FROM _dp);
@@ -50,7 +50,7 @@ DELETE FROM farming_seasons WHERE profile_id IN (SELECT id FROM _dp);
 DELETE FROM suppliers WHERE profile_id IN (SELECT id FROM _dp);
 DELETE FROM ai_interactions WHERE user_id IN (SELECT id FROM _du) OR profile_id IN (SELECT id FROM _dp);
 DELETE FROM business_profiles WHERE id IN (SELECT id FROM _dp);
-DELETE FROM news_events WHERE is_demo;
+DELETE FROM news_events WHERE {demo};
 DELETE FROM lender_officers WHERE user_id IN (SELECT id FROM _du);
 DELETE FROM users WHERE id IN (SELECT id FROM _du);
 DELETE FROM lender_organizations o WHERE o.id IN (SELECT id FROM _do)
@@ -85,8 +85,32 @@ def seed(conn: Connection, password: str) -> int:
     return len(users)
 
 
-def reset(conn: Connection) -> None:
+def _purge(conn: Connection, users: str, demo: str) -> int:
+    """FK-safe delete of the users matching `users` (SQL constant, never user input) and their data."""
+    sql = _RESET.format(users=users, demo=demo)
+    n = 0
     # One statement per execute: bound parameters use the extended protocol.
-    for stmt in (s.strip() for s in _RESET.split(";\n")):
+    for stmt in (s.strip() for s in sql.split(";\n")):
         if stmt:
-            conn.execute(text(stmt), {"phones": list(DEMO_PHONES)} if ":phones" in stmt else {})
+            r = conn.execute(text(stmt), {"phones": list(DEMO_PHONES)} if ":phones" in stmt else {})
+            if stmt.startswith("DELETE FROM users"):
+                n = r.rowcount
+    return n
+
+
+def reset(conn: Connection) -> None:
+    _purge(conn, "is_demo OR phone_e164 = ANY(:phones)", "is_demo")
+
+
+# Owners the E2E/live scenario tests register (e2e.*@example.com). example.com is reserved (RFC 2606),
+# so no real user can own such an address.
+TEST_OWNERS = "role = 'owner' AND NOT is_demo AND email LIKE '%@example.com'"
+
+
+def count_test_owners(conn: Connection) -> int:
+    return conn.execute(text(f"SELECT count(*) FROM users WHERE {TEST_OWNERS}")).scalar_one()
+
+
+def purge_test_owners(conn: Connection) -> int:
+    """Delete test owners and everything under their profiles (lender rows on those profiles too). Audit rows stay."""
+    return _purge(conn, TEST_OWNERS, "false")

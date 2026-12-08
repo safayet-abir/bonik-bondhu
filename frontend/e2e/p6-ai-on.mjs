@@ -60,8 +60,13 @@ try {
   if (amount !== "3450.00") throw new Error(`AI read the amount as ${amount}, expected 3450.00`);
   await page.getByRole("button", { name: "Save" }).click();
   await text("Saved");
-  // the list is ordered by value date, and the receipt's date is older than the seed's latest entries
-  const tx = (await get(`/profiles/${pid}/transactions?limit=200`)).items.find((t) => t.entry_method === "photo_assisted");
+  // the list is ordered by value date, and the receipt's date is older than the seed's latest entries;
+  // poll: on a slow host the entry can reach the API a moment after "Saved" shows (failed once on live, 8 Dec)
+  let tx;
+  for (let i = 0; i < 30 && !tx; i++) {
+    if (i) await page.waitForTimeout(1000);
+    tx = (await get(`/profiles/${pid}/transactions?limit=200`)).items.find((t) => t.entry_method === "photo_assisted");
+  }
   if (!tx || tx.evidence_state !== "document_attached" || tx.amount !== "3450.00") {
     throw new Error(`saved entry is not a confirmed photo draft: ${JSON.stringify(tx)}`);
   }

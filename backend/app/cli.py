@@ -9,6 +9,7 @@ scripted use) and never echoed or logged.
 
     python -m app.cli seed-demo     # fictional DEMO data; password from DEMO_PASSWORD
     python -m app.cli reset-demo    # delete DEMO rows (audit rows stay) and seed again
+    python -m app.cli delete-test-owners [--yes]   # count / delete E2E test owners (@example.com)
 
     python -m app.cli import-news ../data/news/curated_news.csv
         # validate rows, upsert by dedup_key; rejected rows are reported (exit 1)
@@ -133,6 +134,18 @@ def reset_demo_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def delete_test_owners_cmd(args: argparse.Namespace) -> int:
+    with get_sessionmaker()() as db, db.begin():
+        conn = db.connection()
+        if not args.yes:
+            print(f"{demo.count_test_owners(conn)} test owners (non-demo, @example.com). Nothing deleted; add --yes to delete.")
+            return 0
+        n = demo.purge_test_owners(conn)
+        audit(db, "admin.delete_test_owners", actor_role="admin", entity_type="user", metadata={"count": n})
+    print(f"Deleted {n} test owners (non-demo, @example.com) and their data. Audit rows are kept.")
+    return 0
+
+
 def import_news_cmd(args: argparse.Namespace) -> int:
     path = Path(args.csv)
     if not path.is_file():
@@ -205,7 +218,11 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("reset-demo", help="delete all DEMO rows and seed them again")
     p.set_defaults(func=reset_demo_cmd)
 
-    p = sub.add_parser("import-news", help="import curated news events from a CSV file")
+    p = sub.add_parser("delete-test-owners", help="delete non-demo owners with @example.com emails (E2E/live test accounts)")
+    p.add_argument("--yes", action="store_true", help="really delete (without it: only count)")
+    p.set_defaults(func=delete_test_owners_cmd)
+
+    p = sub.add_parser("import-news",help="import curated news events from a CSV file")
     p.add_argument("csv", help="path to curated_news.csv")
     p.set_defaults(func=import_news_cmd)
 
