@@ -37,3 +37,4 @@ Thumbs.db
 
 # Downloaded archives (only the frozen extracts in ml/*/data are committed)
 ml/yield_risk/data/raw/
+ml/news_classifier/data/raw/

@@ -90,6 +90,8 @@ def clean_db(migrated_db: str) -> Iterator[str]:
     price_risk_service.set_table(None)  # default: assumed 15% (golden D1/D3); tests opt in to a table
     from app.services import yield_risk_service
     yield_risk_service.set_table(None)  # default: assumed 20% (golden D3)
+    from app.ai import news_model
+    news_model.set_table(None)  # default: no own news model (SUG-45/65 behaviour); tests opt in
     clock.set_now(None)
     yield migrated_db
     clock.set_now(None)

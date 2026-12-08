@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 
 from .models import BusinessProfile, Supplier
 from .services import news_service
-from .ai import news_classify
+from .ai import news_classify, news_model
 from .services.news_service import AI_CURATOR, ALIASES, AUTO_CURATOR, ImportReport, canon
 
 log = logging.getLogger("bonik.news_feed")
@@ -139,11 +139,13 @@ LABELS = {"market_fire": "a market fire", "flood_waterlogging": "flooding or wat
 
 
 def _row(title: str, link: str, outlet: str, published: date, kind: tuple[str, list[str], list[str]],
-         district: str | None, upazila: str | None, curator: str = AUTO_CURATOR, lang: str = "en") -> dict[str, str]:
+         district: str | None, upazila: str | None, curator: str = AUTO_CURATOR, lang: str = "en",
+         by_model: bool = False) -> dict[str, str]:
     event_type, sectors, commodities = kind
     where = f" in {', '.join(p for p in (upazila, district) if p)}" if district else ""
     what = f"a rise in {', '.join(commodities)} prices" if event_type == "price_shock" else LABELS[event_type]
-    how = "classified by AI, not confirmed" if curator == AI_CURATOR else "classified by keyword rules"
+    how = ("classified by keyword rules" if curator != AI_CURATOR else
+           "classified by our own trained model, not confirmed" if by_model else "classified by AI, not confirmed")
     return {
         "headline": title[:300], "headline_lang": lang,
         "summary": f"Collected automatically from a news search ({how}): {what} reported{where} by {outlet} on "
@@ -161,14 +163,15 @@ def _row(title: str, link: str, outlet: str, published: date, kind: tuple[str, l
 Kind = tuple[str, list[str], list[str]]
 
 
-def decide(c: dict, label) -> tuple[Kind, str] | None:
+def decide(c: dict, label, min_confidence: float = news_classify.MIN_CONFIDENCE) -> tuple[Kind, str] | None:
     """Rules vs AI (F7, SUG-65). Both agree, or no AI answer -> the rules' result as before (auto-news-search).
     They disagree -> keep the rules' event type but mark it AI-checked and not confirmed. Only the AI found it ->
-    use it when confident, the place is named and (for price news) a known commodity is named."""
+    use it when confident, the place is named and (for price news) a known commodity is named.
+    Our own model (SUG-69) plays the AI's part with min_confidence=0: its own threshold already applied."""
     rule = c["rule"]
     if rule:
         return (rule, AUTO_CURATOR) if label is None or label.event_type == rule[0] else (rule, AI_CURATOR)
-    if label is None or label.event_type == "none" or label.confidence < news_classify.MIN_CONFIDENCE:
+    if label is None or label.event_type == "none" or label.confidence < min_confidence:
         return None
     if c["district"] is None:
         if label.event_type != "price_shock":
@@ -186,13 +189,15 @@ def decide(c: dict, label) -> tuple[Kind, str] | None:
 
 def collect(db: Session, today: date, client: httpx.Client, classifier=None) -> list[dict]:
     """Validated rows ready for news_service.import_rows. A failed search is
-    logged and skipped; the rest still count. classifier = ai_service.classify_headlines (AI on) or None
-    (keyword rules only, exactly the SUG-45 behaviour). With AI on, the Bangla edition is searched too."""
+    logged and skipped; the rest still count. classifier = ai_service.classify_headlines (AI on) or None.
+    AI off or failed -> our own model (SUG-69) takes the AI's part; no model either -> keyword rules only, exactly
+    the SUG-45 behaviour. With AI or the model, the Bangla edition is searched too."""
     searches: list[tuple[str, str | None, str | None]] = [
         (u or d, d, u) for d, u in watch_places(db)] + [(f'"{c}" price Bangladesh', None, None) for c in COMMODITIES]
+    labeller = classifier is not None or news_model.table() is not None
     cands: list[dict] = []
     for query, district, upazila in searches:
-        for lang in ("en", "bn") if classifier else ("en",):
+        for lang in ("en", "bn") if labeller else ("en",):
             try:
                 items = _search(client, query, lang)
             except (httpx.HTTPError, ET.ParseError) as exc:
@@ -209,7 +214,7 @@ def collect(db: Session, today: date, client: httpx.Client, classifier=None) -> 
                 rule = classify(title) if lang == "en" else None
                 if rule and district is None and rule[0] != "price_shock":
                     rule = None
-                if rule is None and not classifier:
+                if rule is None and not labeller:
                     continue
                 cands.append({"title": title, "link": link, "outlet": outlet, "published": published,
                               "district": district, "upazila": upazila, "lang": lang, "rule": rule})
@@ -222,15 +227,19 @@ def collect(db: Session, today: date, client: httpx.Client, classifier=None) -> 
         got = classifier([{"title": t, "outlet": first[t]["outlet"], "date": first[t]["published"].isoformat(),
                            "lang": first[t]["lang"]} for t in titles])
         labels = {t: lb for t, lb in zip(titles, got or []) if lb is not None}
+    by_model = not labels and news_model.table() is not None  # AI off or failed: our model, every headline
+    if by_model:
+        labels = {c["title"]: news_model.label(c["title"]) for c in cands}
     rows: list[dict] = []
     for c in cands:
-        picked = decide(c, labels.get(c["title"]))
+        picked = decide(c, labels.get(c["title"]), 0.0 if by_model else news_classify.MIN_CONFIDENCE)
         if picked is None:
             continue
         kind, curator = picked
         try:
             rows.append(news_service.validate_row(_row(c["title"], c["link"], c["outlet"], c["published"], kind,
-                                                       c["district"], c["upazila"], curator, c["lang"]), today))
+                                                       c["district"], c["upazila"], curator, c["lang"], by_model),
+                                                  today))
         except ValueError:
             continue
     return rows
