@@ -115,10 +115,16 @@ def create_for_assessment(db: Session, profile: BusinessProfile, a: FinancialAss
             flags |= _add(db, profile, a, kind, "auto", params, extra)
     else:
         return flags  # base case not computable -> nothing to stress, no proposals
-    for m in news_service.match(db, profile, as_of, conc.result.shares):
+    seen: set[tuple] = set()
+    # Many headlines about one price rise give the same what-if: propose it once, from the best-sourced report.
+    for m in sorted(news_service.match(db, profile, as_of, conc.result.shares), key=lambda m: -m.event.source_count):
         proposal = news_proposal(m, profile, conc, as_of)
         if proposal:
             kind, params, supplier_id = proposal
+            key = (kind, tuple(sorted(params.items())), supplier_id)
+            if key in seen:
+                continue
+            seen.add(key)
             _add(db, profile, a, kind, "news", params, extra, supplier_id=supplier_id, news_event_id=m.event.id,
                  proposed=True)
     return flags

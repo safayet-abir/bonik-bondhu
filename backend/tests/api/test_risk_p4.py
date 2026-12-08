@@ -8,8 +8,10 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
 
 from app import demo
+from app.models import NewsEvent
 from app.cli import main as cli
 from app.core.clock import today
 from tests.helpers import create_profile, login, owner
@@ -200,6 +202,24 @@ def test_dismiss_and_stale_and_isolation(seeded, make_client) -> None:
     d = c.post(f"/api/v1/profiles/{farm['id']}/scenarios/{prop['id']}/dismiss")
     assert d.status_code == 200 and d.json()["status"] == "dismissed"
     assert c.get(f"/api/v1/profiles/{farm['id']}/assessments/{a['id']}").json()["status"] == a["status"]
+
+
+def test_same_price_shock_in_many_headlines_is_proposed_once(seeded, client) -> None:
+    engine = create_engine(seeded)
+    with Session(engine) as db, db.begin():
+        for i in (1, 3, 2):
+            db.add(NewsEvent(headline=f"Edible oil price jumps again {i}", headline_lang="en",
+                             source_name="DEMO (fictional)", published_date=today(), event_type="price_shock",
+                             sectors=["grocery"], commodities=["soybean oil"], source_count=i, is_demo=True,
+                             curated_by="test", dedup_key=f"price_shock-test-{i}"))
+    engine.dispose()
+    p = demo_profile(client, "01900000001", "Rahim Store")
+    a = assess(client, p["id"])
+    rises = [s for s in a["scenarios"] if s["origin"] == "news" and s["scenario_type"] == "input_price_rise"]
+    assert len(rises) == 1  # three headlines, one what-if
+    shocks = {s["headline"]: s for s in a["news_signals"] if s["event_type"] == "price_shock"}
+    assert len(shocks) == 3 and rises[0]["news_event_id"] == shocks["Edible oil price jumps again 3"]["id"]
+    assert by(a["scenarios"], "supplier_delay", "news", days=7)["status"] == "proposed"  # other proposals stay
 
 
 def test_at22_empty_news_table(seeded, client) -> None:  # FR-NEWS-06

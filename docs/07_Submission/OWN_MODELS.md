@@ -22,6 +22,11 @@ old fixed number. N is reported every time.
 
 Pinball loss measures a "bad case" bound: lower is better. "Below the bound" should be near 10 %.
 
+**Re-run check (8 Dec 2026):** every model was retrained from the files in the repository and gave the identical
+shipped table (only the date changed). The price model's data hash now pins the file as stored in git. Live
+scenario tests on new shop and farm profiles used the shipped models (e.g. Sylhet Boro yield −10.7 %, Rangpur
+potato −8.3 %, Rajshahi grocery price rise +10.1 %).
+
 ## Honest limits
 
 - The yield models give an **area average**; one farm can fall further, and the screen says so.
