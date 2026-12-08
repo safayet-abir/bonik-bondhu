@@ -380,3 +380,21 @@ run destructive pytest/reset-demo against Neon for this task.
   changes (DEC-30); goldens run in "no table" mode.
 - DEMO effect: D3 Rahim Rice Farm (Boro, Dhaka) yield what-if −2.9% (Tk 62,407.60 available, loan-cover price
   Tk 20.37) instead of −20% (Tk 49,480, Tk 24.72). Monir Dhan Khet (Dinajpur) gets the Dinajpur area's figure.
+
+## SUG-69 — our own trained headline classifier runs the news job when the LLM vendors are off or fail (8 Dec 2026, owner: "akn porer model ta start kro")
+
+- Why: with AI off, only English keyword rules ran (Bangla headlines never matched). Plan written before training:
+  `docs/05_Development/NEWS_CLASSIFIER_MODEL_PLAN.md`; model card `ml/news_classifier/README.md`; report
+  `ml/news_classifier/reports/REPORT.md`.
+- Data: 4,092 distinct Google News RSS headlines (Bangla + English, Jan 2024 – Oct 2026; headline, outlet, date
+  only). Weak labels by two LLMs with the app's prompt `news_v1.txt` (NVIDIA Nemotron + MiniMax); only the 3,358
+  where both agree (82.8%) are used. Partial checks by Groq Qwen and gpt-oss (quotas ran out).
+- Split by time: train ≤ Jun 2026 (2,959), validation Jul–Oct 2026 (399), test = the 40 person-checked F7 headlines,
+  run once. Chosen on validation: char TF-IDF + logistic regression (C=4, threshold 0.3, macro-F1 0.722).
+- Test (N = 40, small): model alone 23/40 (finds 13/15 real events, 15/25 false alarms); **rules + model as shipped
+  27/40** (11/15 found, 9/25 false alarms) vs rules only 26/40 (4/15 found, 3/25 false alarms). LLM + rules 32/40.
+  So: many more real events found, at the cost of more false alarms — every such row is labelled "classified by our
+  own trained model, not confirmed", and a what-if only runs if the owner confirms it.
+- App: `app/ai/news_model.py` (pure Python, weights in `app/data/news_model_v1.json`, matches scikit-learn exactly);
+  `news_feed` uses it only when the AI is off or failed; Bangla places/commodities from word lists. No or broken
+  file → exactly the rules (SUG-45). Never changes any status (DEC-30).
