@@ -9,10 +9,10 @@
   "fall": "0.1"
  },
  "data_source": "WFP Bangladesh Food Prices via HDX (CC BY-IGO); World Bank CPI (CC BY 4.0)",
- "data_sha256": "2f0090107e98beb11e09d423f9b8a1482e6f74b854e075fa36696ec7c818c0ce",
+ "data_sha256": "df294285457a7b62f148cccb10e137033c1462cd9cd77822aafeab9f157a1a22",
  "data_from": "2004-01",
  "data_until": "2026-09",
- "trained_at": "2026-12-07",
+ "trained_at": "2026-12-08",
  "test_summary": {
   "rise": {
    "exceedance": "0.065",

@@ -31,7 +31,9 @@ from sklearn.metrics import mean_pinball_loss
 
 HERE = Path(__file__).resolve().parent
 DATA_CSV = HERE / "data" / "wfp_food_prices_bgd.csv"
-DATA_SHA256 = "2f0090107e98beb11e09d423f9b8a1482e6f74b854e075fa36696ec7c818c0ce"
+# sha256 of the file as stored in git (LF endings). The first model (7 Dec) was trained on the same rows with
+# CRLF endings (2f0090107e98…); retraining on this file gives the identical table (checked 8 Dec).
+DATA_SHA256 = "df294285457a7b62f148cccb10e137033c1462cd9cd77822aafeab9f157a1a22"
 CPI_JSON = HERE / "data" / "wb_cpi_bgd.json"
 OUT_TABLE = HERE.parent.parent / "backend" / "app" / "data" / "price_risk_v1.json"
 OUT_REPORT = HERE / "reports" / "REPORT.md"
