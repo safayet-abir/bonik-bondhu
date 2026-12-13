@@ -20,7 +20,7 @@ from ..models import (
     AuditLog, BusinessProfile, Consent, FinancialAssessment, LenderOrganization, LenderReview, LenderReviewEvent,
     SharedReport, User,
 )
-from . import benchmark_service, financing_service, snapshot_service
+from . import benchmark_service, financing_service, snapshot_service, talk_service
 
 VALID_DAYS = (7, 14, 30)  # SUG-21
 
@@ -130,6 +130,7 @@ def revoke(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID, re
     if c.status != "approved":
         raise _state_error()
     c.status, c.revoked_at = "revoked", utcnow()
+    talk_service.cancel_open(db, c)
     audit(db, "consent.revoke", request=request, actor_user_id=user.id, actor_role="owner", entity_type="consent",
           entity_id=c.id, profile_id=profile.id, lender_organization_id=c.lender_organization_id)
     db.flush()
@@ -193,6 +194,7 @@ def consent_row(db: Session, c: Consent) -> dict:
                           "created_at": rep.created_at.isoformat()} if rep else None,
         "read_count": read_count, "open_info_requests": len(info) if rv and rv.status == "info_requested" else 0,
         "review_status": rv.status if rv else None,
+        "meeting": talk_service.brief(talk_service.latest(db, c)),
         "decision": {"decision": rv.decision, "reason": rv.decision_reason,
                      "at": rv.decided_at.isoformat()} if rv and rv.decision else None,
     }
@@ -207,7 +209,17 @@ def activity(db: Session, c: Consent) -> dict:
                           for e in owner_events(db, c) if e.event_type == "info_request"],
         "decision": {"decision": rv.decision, "reason": rv.decision_reason, "at": rv.decided_at.isoformat(),
                      "organization": org.name} if rv and rv.decision else None,
+        "thread": talk_service.thread(db, c, rv),
+        "meeting": talk_service.out(db, talk_service.latest(db, c)),
     }
+
+
+def get_active(db: Session, profile: BusinessProfile, cid: uuid.UUID) -> Consent:
+    """A share that is running now: talk and meetings need one."""
+    c = get(db, profile, cid)
+    if c.status != "approved" or is_expired(c):
+        raise _state_error()
+    return c
 
 
 def list_consents(db: Session, profile: BusinessProfile) -> list[Consent]:

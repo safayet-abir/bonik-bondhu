@@ -89,10 +89,12 @@ try {
   await see(B, "This is not a loan approval. The lender decides.");
   if (await B.getByText("Supplier A (DEMO wholesaler)").count()) throw new Error("supplier name leaked to lender");
   await shot(B, "03-lender-case-file");
+  await B.getByRole("button", { name: "Note", exact: true }).click();
   await B.getByLabel("Private note").fill("Check quotation date (internal)");
   await B.getByRole("button", { name: "Add note" }).click();
   await see(B, "Check quotation date (internal)");
-  await B.getByLabel("Ask the owner for information").fill("Please share the supplier quotation.");
+  await B.getByRole("button", { name: "Talk", exact: true }).click();
+  await B.getByLabel("Ask the owner").fill("Please share the supplier quotation.");
   await B.getByRole("button", { name: "Send to owner" }).click();
   await see(B, "Information requested");
   step("lender: case file with verified hash, Supplier 1/2/3, CIB notice; private note + info request");
@@ -106,6 +108,7 @@ try {
   step("owner: sees the information request and the lender's views; private note hidden");
 
   // ------------------------------------------------------------ B: decision
+  await B.getByRole("button", { name: "Decide", exact: true }).click();
   await B.getByRole("button", { name: "Refer" }).click();
   await B.getByLabel("Reason (required)").fill("ok");
   await B.getByRole("button", { name: "Record decision" }).click();
@@ -134,7 +137,7 @@ try {
   await C.goto(B.url());
   await C.waitForLoadState("networkidle");
   await shot(C, "08-other-org");
-  await see(C, "not found");
+  await see(C, /NOT_FOUND/); // the code, the same in both languages
   step("other-org officer cannot open the case");
 
   // ------------------------------------------------------------ Bangla

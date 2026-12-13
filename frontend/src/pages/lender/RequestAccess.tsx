@@ -1,9 +1,10 @@
-import { CheckCircle2, Send } from "lucide-react";
+import { CheckCircle2, KeyRound, MessageSquare, Send, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { api, ApiError, type FieldErrors } from "../../api/client";
 import type { Benchmark, SectionKey } from "../../api/types";
+import { IconTile } from "../../components/Brand";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Field } from "../../components/Field";
@@ -64,8 +65,16 @@ export function RequestAccess() {
   }
 
   return (
-    <LenderShell title={t("lender.request_access")}>
-      <Card className="flex max-w-2xl flex-col gap-4">
+    <LenderShell title={t("lender.request_access")} line={t("ask.line")}>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <ol aria-label={t("ask.steps")} className="flex flex-col gap-4 lg:order-last">
+        {([[KeyRound, "turmeric"], [ShieldCheck, "leaf"], [MessageSquare, "sky"]] as const).map(([icon, tone], i) => (
+          <li key={tone} className="flex gap-3"><IconTile icon={icon} tone={tone} />
+            <span><span className="block font-display text-card font-semibold leading-snug">{t(`ask.step${i + 1}`)}</span>
+              <span className="text-small text-bb-muted">{t(`ask.step${i + 1}_line`)}</span></span></li>
+        ))}
+      </ol>
+      <Card className="flex flex-col gap-4">
         {sent ? (
           <StatusBanner tone="info" title={t("lender.request_sent_if_valid")}>
             <CheckCircle2 aria-hidden className="inline size-4" /> {t("lender.request_next")}
@@ -107,6 +116,7 @@ export function RequestAccess() {
                   icon={<Send aria-hidden className="size-5" />}>{t("lender.send_request")}</Button>
         </form>
       </Card>
+      </div>
     </LenderShell>
   );
 }

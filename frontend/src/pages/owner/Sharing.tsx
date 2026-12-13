@@ -1,5 +1,5 @@
 import {
-  AlertTriangle, Ban, Check, Copy, Eye, KeyRound, MessageSquare, RefreshCw, Send, ShieldCheck, X,
+  AlertTriangle, Ban, Check, Copy, Eye, KeyRound, RefreshCw, Send, ShieldCheck, X,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import type { ConsentActivity, ConsentList, ConsentRow, FinancingRequest, Page, 
 import { ApplicantDetails } from "../../components/ApplicantDetails";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
+import { MeetingCard, Talk } from "../../components/CaseTalk";
 import { Chips } from "../../components/Chips";
 import { DemoBadge } from "../../components/DemoBadge";
 import { ErrorBanner, Loading, PageShell } from "../../components/PageShell";
@@ -165,7 +166,7 @@ function ApproveSheet({ c, list, requests, onDone, onCancel }: {
   );
 }
 
-function Activity({ c }: { c: ConsentRow }) {
+function Activity({ c, open = false }: { c: ConsentRow; open?: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const p = useActiveProfile();
@@ -174,26 +175,34 @@ function Activity({ c }: { c: ConsentRow }) {
     api<ConsentActivity>(`/profiles/${p.id}/consents/${c.id}/activity`).then(setA).catch(() => setA(null));
   }, [p.id, c.id, c.read_count, c.open_info_requests, c.decision?.at]);
   if (!a) return null;
+  const url = `/profiles/${p.id}/consents/${c.id}`;
+  const post = (path: string, body?: unknown) => api<ConsentActivity>(`${url}${path}`, { method: "POST", body }).then(setA);
+  const org = c.lender_organization.name;
   return (
-    <div className="flex flex-col gap-2 text-small">
+    <div className="flex flex-col gap-3">
       {a.decision ? (
         <StatusBanner tone="info" title={t("share.decision", { org: a.decision.organization, decision: t(`decision.${a.decision.decision}`) })}>
           <p>{a.decision.reason}</p>
           <p className="mt-1">{t("lender.decision_banner")}</p>
         </StatusBanner>
       ) : null}
-      {a.info_requests.map((m) => (
-        <p key={m.at} className="flex gap-2 rounded-lg bg-bb-primary-soft p-2">
-          <MessageSquare aria-hidden className="mt-0.5 size-4 shrink-0 text-bb-primary" />
-          <span><span className="font-semibold">{t("share.lender_message")}</span> ({day(m.at, lang)}): {m.body}</span>
-        </p>
-      ))}
+      {a.meeting ? (
+        <MeetingCard key={a.meeting.id + a.meeting.status} m={a.meeting} side="owner" open={open}
+                     onAnswer={(slot, note) => post(`/meetings/${a.meeting!.id}/answer`, { slot, note: note || null })}
+                     onCancel={() => post(`/meetings/${a.meeting!.id}/cancel`)} />
+      ) : null}
+      {open || a.thread.length ? (
+        <section aria-label={t("talk.title")} className="flex flex-col gap-2 border-t border-bb-border pt-3">
+          <h3 className="font-display text-card font-semibold">{t("talk.with", { org })}</h3>
+          <Talk items={a.thread} side="owner" them={org} open={open} onSend={(body) => post("/replies", { body })} />
+        </section>
+      ) : null}
       {a.reads.length > 0 ? (
-        <p className="flex gap-2 text-bb-muted">
+        <p className="flex gap-2 text-small text-bb-muted">
           <Eye aria-hidden className="mt-0.5 size-4 shrink-0" />
           {t("share.viewed_list", { list: day(a.reads[0].at, lang), org: a.reads[0].organization })}
         </p>
-      ) : <p className="text-bb-muted">{t("share.not_viewed")}</p>}
+      ) : <p className="text-small text-bb-muted">{t("share.not_viewed")}</p>}
     </div>
   );
 }
@@ -291,7 +300,7 @@ export function Sharing() {
             </p>
           ) : null}
           {c.review_status ? <p className="text-small">{t("share.review_status")}: {t(`review.${c.review_status}`)}</p> : null}
-          <Activity c={c} />
+          <Activity c={c} open />
           <div className="grid grid-cols-2 gap-3">
             <Button variant="secondary" busy={busy === `${c.id}:reshare`} icon={<Send aria-hidden className="size-4" />}
                     onClick={() => void act(c, "reshare")}>{t("share.reshare")}</Button>
@@ -309,7 +318,7 @@ export function Sharing() {
             <Card key={c.id} className="flex flex-col gap-1">
               {head(c)}
               <p className="text-small">{t(`consent.status.${c.is_expired && c.status === "approved" ? "expired" : c.status}`)}</p>
-              {c.decision ? <Activity c={c} /> : null}
+              {c.approved_sections ? <Activity c={c} /> : null}
             </Card>
           ))}
         </>

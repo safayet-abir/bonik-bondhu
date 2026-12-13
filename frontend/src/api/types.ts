@@ -414,6 +414,9 @@ export type LenderCase = {
   review_status: ReviewStatus | null;
   decision: Decision | null;
   last_read_at: string | null;
+  /** The owner answered and nobody at this lender has opened it yet. */
+  owner_replied: boolean;
+  meeting: { status: Meeting["status"]; at: string | null; is_past: boolean } | null;
 };
 
 /** Owner view of one lender request / share (SCR-O14). */
@@ -434,6 +437,7 @@ export type ConsentRow = {
   read_count: number;
   open_info_requests: number;
   review_status: ReviewStatus | null;
+  meeting: { status: Meeting["status"]; at: string | null; is_past: boolean } | null;
   decision: { decision: Decision; reason: string; at: string } | null;
 };
 
@@ -443,7 +447,17 @@ export type ConsentList = Page<ConsentRow> & {
   valid_days: number[];
 };
 
+export type TalkMessage = { from: "lender" | "owner"; name: string | null; body: string; at: string };
+
+export type Meeting = {
+  id: string; mode: "branch" | "business" | "online"; place: string | null; note: string | null;
+  status: "proposed" | "confirmed" | "declined" | "cancelled"; slots: string[]; chosen_slot: string | null; is_past: boolean;
+  owner_note: string | null; officer: string | null; created_at: string;
+};
+
 export type ConsentActivity = {
+  thread: TalkMessage[];
+  meeting: Meeting | null;
   reads: { at: string; organization: string }[];
   info_requests: { at: string; body: string }[];
   decision: { decision: Decision; reason: string; at: string; organization: string } | null;
@@ -470,6 +484,8 @@ export type CaseFile = {
   snapshot: Snapshot;
   review: { status: ReviewStatus; decision: Decision | null; decision_reason: string | null; decided_by: string | null;
             decided_at: string | null; events: ReviewEvent[] } | null;
+  thread: TalkMessage[];
+  meeting: Meeting | null;
   cib_notice_key: string;
   banner_key: string | null;
   /** Public World Bank figures shown next to the snapshot (not part of it). Absent before SUG-58. */

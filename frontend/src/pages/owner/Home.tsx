@@ -10,6 +10,7 @@ import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { EconomyCard } from "../../components/Economy";
 import { Balance } from "../../components/Balance";
+import { LenderNotice } from "../../components/LenderNotice";
 import { LedgerScene } from "../../components/Scenes";
 import { ErrorBanner, Loading, PageShell } from "../../components/PageShell";
 import { StatusBanner } from "../../components/StatusBanner";
@@ -114,6 +115,7 @@ export function Home() {
 
   return (
     <PageShell title={t("scene.home.title")}>
+      <LenderNotice />
       {notice ? <StatusBanner tone="success" title={t(notice)} /> : null}
       <div className="grid grid-cols-2 gap-3">
         <InOut title={t("period.today")} s={data.today} lang={lang} />

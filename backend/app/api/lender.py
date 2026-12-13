@@ -7,7 +7,7 @@ from fastapi import APIRouter, Request, status
 
 from ..core.deps import Lender
 from ..db import DbSession
-from ..services import lender_service
+from ..services import lender_service, talk_service
 from ..services.lender_service import AccessRequestIn, CaseFilter, CaseList, EventIn
 
 router = APIRouter(prefix="/lender", tags=["lender"])
@@ -32,3 +32,13 @@ def case_file(cid: uuid.UUID, lender: Lender, db: DbSession, request: Request) -
 @router.post("/cases/{cid}/events", status_code=status.HTTP_201_CREATED)
 def add_event(cid: uuid.UUID, data: EventIn, lender: Lender, db: DbSession, request: Request) -> dict:
     return lender_service.add_event(db, lender, cid, data, request)
+
+
+@router.post("/cases/{cid}/meetings", status_code=status.HTTP_201_CREATED)
+def propose_meeting(cid: uuid.UUID, data: talk_service.MeetingIn, lender: Lender, db: DbSession, request: Request) -> dict:
+    return lender_service.propose_meeting(db, lender, cid, data, request)
+
+
+@router.post("/cases/{cid}/meetings/{mid}/cancel")
+def cancel_meeting(cid: uuid.UUID, mid: uuid.UUID, lender: Lender, db: DbSession, request: Request) -> dict:
+    return lender_service.cancel_meeting(db, lender, cid, mid, request)
