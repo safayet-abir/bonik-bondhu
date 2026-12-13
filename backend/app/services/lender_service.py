@@ -27,7 +27,9 @@ from ..core.rate_limit import SlidingWindowLimiter
 from ..models import (
     AuditLog, BusinessProfile, Consent, FinancialAssessment, FinancingRequest, LenderReview, LenderReviewEvent, User,
 )
-from . import benchmark_service, consent_service, economy_service, snapshot_service, talk_service
+from . import (
+    benchmark_service, consent_service, economy_service, snapshot_service, talk_service, terms_service,
+)
 
 CaseFilter = Literal["pending", "active", "closed"]
 access_request_limiter = SlidingWindowLimiter(limit=20, window_seconds=3600)  # 20/hour/officer (SUG-05 family)
@@ -87,6 +89,8 @@ class CaseOut(BaseModel):
     decision: str | None = None
     last_read_at: datetime | None = None
     owner_replied: bool = False  # a reply nobody at this lender has opened yet
+    checked: int = 0  # lines of the private checklist already looked at
+    checks_total: int = len(terms_service.ITEMS)
     meeting: dict | None = None  # {status, at, is_past} of the latest offer
 
 
@@ -181,7 +185,7 @@ def list_cases(db: Session, lender: LenderContext, status: CaseFilter | None) ->
         mt = talk_service.latest(db, c) if shared else None
         items.append(CaseOut(
             owner_replied=replied is not None and (read is None or replied > read),
-            meeting=talk_service.brief(mt),
+            meeting=talk_service.brief(mt), checked=terms_service.checked(db, c) if shared else 0,
             consent_id=c.id, status=c.status, is_expired=consent_service.is_expired(c), valid_until=c.valid_until,
             requested_sections=list(c.requested_sections), created_at=c.created_at,
             # Applicant identity is hidden until the owner approves (API spec §4.15).
@@ -230,6 +234,7 @@ def case_file(db: Session, lender: LenderContext, cid: uuid.UUID, request: Reque
         "snapshot": rep.snapshot if rep else None,
         "review": _review_out(db, rv) if rv else None,
         "thread": talk_service.thread(db, c, rv),
+        "checks": terms_service.checklist(db, c),
         "meeting": talk_service.out(db, talk_service.latest(db, c)),
         "cib_notice_key": "debt.cib",
         # public World Bank figures, not the owner's data (outside the snapshot and its hash) — SUG-58
@@ -299,3 +304,16 @@ def cancel_meeting(db: Session, lender: LenderContext, cid: uuid.UUID, mid: uuid
                    request: Request | None = None) -> dict:
     c = get_authorized_consent(db, lender, cid, request)
     return talk_service.out(db, talk_service.cancel(db, lender.user, "lender_officer", c, mid, request))
+
+
+# --------------------------------------------------------------------------- own terms, checklist (SUG-76)
+def try_terms(db: Session, lender: LenderContext, cid: uuid.UUID, data: terms_service.TermsIn,
+              request: Request | None = None) -> dict:
+    c = get_authorized_consent(db, lender, cid, request)
+    return terms_service.try_terms(consent_service.latest_report(db, c), data)
+
+
+def set_check(db: Session, lender: LenderContext, cid: uuid.UUID, item: str, data: terms_service.CheckIn,
+              request: Request | None = None) -> list[dict]:
+    c = get_authorized_consent(db, lender, cid, request)
+    return terms_service.set_check(db, lender.user, c, item, data, request)

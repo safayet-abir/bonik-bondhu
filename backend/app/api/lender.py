@@ -7,7 +7,7 @@ from fastapi import APIRouter, Request, status
 
 from ..core.deps import Lender
 from ..db import DbSession
-from ..services import lender_service, talk_service
+from ..services import lender_service, talk_service, terms_service
 from ..services.lender_service import AccessRequestIn, CaseFilter, CaseList, EventIn
 
 router = APIRouter(prefix="/lender", tags=["lender"])
@@ -42,3 +42,15 @@ def propose_meeting(cid: uuid.UUID, data: talk_service.MeetingIn, lender: Lender
 @router.post("/cases/{cid}/meetings/{mid}/cancel")
 def cancel_meeting(cid: uuid.UUID, mid: uuid.UUID, lender: Lender, db: DbSession, request: Request) -> dict:
     return lender_service.cancel_meeting(db, lender, cid, mid, request)
+
+
+@router.post("/cases/{cid}/try-terms")
+def try_terms(cid: uuid.UUID, data: terms_service.TermsIn, lender: Lender, db: DbSession, request: Request) -> dict:
+    """The lender's own terms on the shared figures. Computed only; nothing is saved and the check does not change."""
+    return lender_service.try_terms(db, lender, cid, data, request)
+
+
+@router.put("/cases/{cid}/checks/{item}")
+def set_check(cid: uuid.UUID, item: terms_service.Item, data: terms_service.CheckIn, lender: Lender, db: DbSession,
+              request: Request) -> list[dict]:
+    return lender_service.set_check(db, lender, cid, item, data, request)

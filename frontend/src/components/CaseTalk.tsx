@@ -38,12 +38,12 @@ function useSend() {
 }
 
 /** The talk on one shared case. `them` = how the other side is called here. It ends when sharing ends. */
-export function Talk({ items, side, them, open, onSend }: {
-  items: TalkMessage[]; side: Side; them: string; open: boolean; onSend: (body: string) => Promise<unknown>;
+export function Talk({ items, side, them, open, draft = "", onSend }: {
+  items: TalkMessage[]; side: Side; them: string; open: boolean; draft?: string; onSend: (body: string) => Promise<unknown>;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(draft);
   const { busy, error, fields, run } = useSend();
   return (
     <div className="flex flex-col gap-3">
@@ -67,7 +67,7 @@ export function Talk({ items, side, them, open, onSend }: {
         }}>
           <ErrorBanner error={error} />
           <label className="flex flex-col gap-1"><span className="font-semibold">{t(`talk.write_${side}`)}</span>
-            <textarea rows={2} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} className={box} /></label>
+            <textarea rows={body.length > 80 ? 5 : 2} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} className={box} /></label>
           {fields.body ? <p role="alert" className="text-small text-bb-danger">{t(fields.body)}</p> : null}
           <Button type="submit" busy={busy === "send"} disabled={!body.trim()} icon={<Send aria-hidden className="size-4" />}>{t(`talk.send_${side}`)}</Button>
         </form>
