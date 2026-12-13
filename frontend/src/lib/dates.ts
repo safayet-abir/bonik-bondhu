@@ -26,3 +26,10 @@ export function formatDate(iso: string, lang: Lang): string {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   }).format(new Date(`${iso}T00:00:00Z`));
 }
+
+/** A moment in Bangladesh time: "Tue, 15 Dec, 11:00 am" / "মঙ্গল, ১৫ ডিসে, ১১:০০ AM". */
+export function formatWhen(iso: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", {
+    weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Dhaka",
+  }).format(new Date(iso));
+}

@@ -12,8 +12,8 @@ import { useAuth } from "../../state/Auth";
 
 /** Lender portal frame (UI spec §4.3): Cases · Request access · Logout.
  *  Desktop-first; no entry, farm or owner screens exist here (FR-LEN-07). */
-export function LenderShell({ title, kind, children }: {
-  title: string; kind?: "shop" | "crop_farm"; children: ReactNode;
+export function LenderShell({ title, kind, line, children }: {
+  title: string; kind?: "shop" | "crop_farm"; line?: ReactNode; children: ReactNode;
 }) {
   // a case of one kind shows that world (shop or field); lists show both side by side
   const pair = kind ? PAIR[kind === "shop" ? 0 : 1] : null;
@@ -27,7 +27,7 @@ export function LenderShell({ title, kind, children }: {
     <div className="min-h-dvh">
       {/* the lender's desk: the same wall and logo as the owner's app, the case's field photo behind the title */}
       <header className="bg-bb-wall text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-2">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2">
           <Logo className="mr-2" />
           <p className="flex-1 font-display text-card font-semibold">
             {org?.name} {org?.is_demo ? <DemoBadge /> : null}
@@ -44,7 +44,7 @@ export function LenderShell({ title, kind, children }: {
           </Button>
         </div>
       </header>
-      <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
+      <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6">
         <SignBand section="lender" photo={pair?.photo} className="rounded-2xl bb-hard">
           <div className="flex min-h-24 flex-col justify-center gap-1 px-6 py-5">
             {pair ? (
@@ -53,12 +53,12 @@ export function LenderShell({ title, kind, children }: {
               </p>
             ) : null}
             <h1 className="text-[1.75rem] font-semibold leading-tight">{title}</h1>
-            <p className="text-[#e6efec]">{t("scene.lender.line")}</p>
+            <p className="text-[#e6efec]">{line ?? t("scene.lender.line")}</p>
           </div>
         </SignBand>
         {children}
         {/* the desk's own corner: the case's world + the lender's rules, so short lists never end on blank paper */}
-        <div className="mt-4">
+        <div className="mt-4 sm:[&_figure]:max-h-64">
           <ScenePanel section="lender" farm={false} photo={pair?.photo} compact />
         </div>
       </main>

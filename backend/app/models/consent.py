@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CHAR, ForeignKey, Text
+from sqlalchemy import CHAR, DateTime, ForeignKey, Text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -73,3 +73,34 @@ class LenderReviewEvent(Base):
     body: Mapped[str]
     visible_to_owner: Mapped[bool]
     created_at: Mapped[datetime] = created_at_col()
+
+
+class CaseReply(Base):
+    """The owner's side of the talk on a shared case; the lender's side is `info_request` events (SUG-75)."""
+
+    __tablename__ = "case_replies"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    consent_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("consents.id"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    body: Mapped[str]
+    created_at: Mapped[datetime] = created_at_col()
+
+
+class CaseMeeting(Base):
+    """The lender offers 1-3 times, the owner picks one, asks for others or cancels (SUG-75)."""
+
+    __tablename__ = "case_meetings"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    consent_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("consents.id"))
+    officer_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("lender_officers.user_id"))
+    mode: Mapped[str]
+    place: Mapped[str | None]
+    note: Mapped[str | None]
+    slots: Mapped[list[datetime]] = mapped_column(ARRAY(DateTime(timezone=True)))
+    chosen_slot: Mapped[datetime | None]
+    owner_note: Mapped[str | None]
+    status: Mapped[str] = mapped_column(default="proposed")
+    created_at: Mapped[datetime] = created_at_col()
+    updated_at: Mapped[datetime] = created_at_col()

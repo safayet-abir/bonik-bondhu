@@ -9,6 +9,7 @@ import type { Page, Season, SeasonSummary } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { EmptyState } from "../../components/EmptyState";
+import { LenderNotice } from "../../components/LenderNotice";
 import { ErrorBanner, Loading, PageShell } from "../../components/PageShell";
 import { StatusBanner } from "../../components/StatusBanner";
 import type { Lang } from "../../i18n";
@@ -49,6 +50,7 @@ export function Seasons() {
 
   return (
     <PageShell title={t("season.title")}>
+      <LenderNotice />
       {notice ? <StatusBanner tone="success" title={t(notice)} /> : null}
       <Button full icon={<PlusCircle aria-hidden className="size-5" />} onClick={() => navigate(`/p/${p.id}/seasons/new`)}>
         {t("season.new")}

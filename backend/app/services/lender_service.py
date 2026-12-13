@@ -27,7 +27,7 @@ from ..core.rate_limit import SlidingWindowLimiter
 from ..models import (
     AuditLog, BusinessProfile, Consent, FinancialAssessment, FinancingRequest, LenderReview, LenderReviewEvent, User,
 )
-from . import benchmark_service, consent_service, economy_service, snapshot_service
+from . import benchmark_service, consent_service, economy_service, snapshot_service, talk_service
 
 CaseFilter = Literal["pending", "active", "closed"]
 access_request_limiter = SlidingWindowLimiter(limit=20, window_seconds=3600)  # 20/hour/officer (SUG-05 family)
@@ -86,6 +86,8 @@ class CaseOut(BaseModel):
     review_status: str | None = None
     decision: str | None = None
     last_read_at: datetime | None = None
+    owner_replied: bool = False  # a reply nobody at this lender has opened yet
+    meeting: dict | None = None  # {status, at, is_past} of the latest offer
 
 
 class CaseList(BaseModel):
@@ -175,7 +177,11 @@ def list_cases(db: Session, lender: LenderContext, status: CaseFilter | None) ->
         a = db.get(FinancialAssessment, c.assessment_id) if c.assessment_id and shared else None
         r = db.get(FinancingRequest, c.financing_request_id) if c.financing_request_id and shared else None
         rv = consent_service.review(db, c)
+        read, replied = _last_read(db, lender, c.id), talk_service.last_reply_at(db, c) if shared else None
+        mt = talk_service.latest(db, c) if shared else None
         items.append(CaseOut(
+            owner_replied=replied is not None and (read is None or replied > read),
+            meeting=talk_service.brief(mt),
             consent_id=c.id, status=c.status, is_expired=consent_service.is_expired(c), valid_until=c.valid_until,
             requested_sections=list(c.requested_sections), created_at=c.created_at,
             # Applicant identity is hidden until the owner approves (API spec §4.15).
@@ -184,7 +190,7 @@ def list_cases(db: Session, lender: LenderContext, status: CaseFilter | None) ->
             assessment_status=a.status if a else None,
             requested_amount=f"{r.requested_amount:.2f}" if r else None,
             review_status=rv.status if rv else None, decision=rv.decision if rv else None,
-            last_read_at=_last_read(db, lender, c.id),
+            last_read_at=read,
         ))
     return CaseList(items=items, total=len(items))
 
@@ -223,6 +229,8 @@ def case_file(db: Session, lender: LenderContext, cid: uuid.UUID, request: Reque
         "organization": {"name": lender.organization.name, "is_demo": lender.organization.is_demo},
         "snapshot": rep.snapshot if rep else None,
         "review": _review_out(db, rv) if rv else None,
+        "thread": talk_service.thread(db, c, rv),
+        "meeting": talk_service.out(db, talk_service.latest(db, c)),
         "cib_notice_key": "debt.cib",
         # public World Bank figures, not the owner's data (outside the snapshot and its hash) — SUG-58
         "economy_context": economy_service.context(),
@@ -278,3 +286,16 @@ def add_event(db: Session, lender: LenderContext, cid: uuid.UUID, data: EventIn,
     if data.event_type == "decision":
         out["banner_key"] = "lender.decision_banner"
     return out
+
+
+# --------------------------------------------------------------------------- meetings (SUG-75)
+def propose_meeting(db: Session, lender: LenderContext, cid: uuid.UUID, data: talk_service.MeetingIn,
+                    request: Request | None = None) -> dict:
+    c = get_authorized_consent(db, lender, cid, request)
+    return talk_service.out(db, talk_service.propose(db, lender.user, c, consent_service.review(db, c), data, request))
+
+
+def cancel_meeting(db: Session, lender: LenderContext, cid: uuid.UUID, mid: uuid.UUID,
+                   request: Request | None = None) -> dict:
+    c = get_authorized_consent(db, lender, cid, request)
+    return talk_service.out(db, talk_service.cancel(db, lender.user, "lender_officer", c, mid, request))

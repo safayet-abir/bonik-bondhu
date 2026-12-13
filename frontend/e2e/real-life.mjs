@@ -206,7 +206,7 @@ try {
   await page.getByLabel("News").check();
   await shot("06-allow");
   await btn("Approve").click();
-  await text("Active shares");
+  await text("Not viewed yet"); // the new share itself: the "Active shares" heading is always on the page
   await L.goto(`${base}/lender/cases/${c.id}`);
   await english(L);
   await L.getByText("Fingerprint matches the stored copy").waitFor();
@@ -214,6 +214,7 @@ try {
   check("bank sees the case without supplier names", /Supplier 1/.test(body) && !/হাজী|সাভার তেল ঘর/.test(body));
   check("bank does not see her phone or email", !body.includes(phone.slice(1)) && !body.includes("example.com"));
   await shot("07-bank-case", L);
+  await L.getByRole("button", { name: "Decide", exact: true }).click();
   await L.getByRole("button", { name: "Refer" }).click();
   await L.getByLabel("Reason (required)").fill("Branch will verify the rice quotation");
   await L.getByRole("button", { name: "Record decision" }).click();

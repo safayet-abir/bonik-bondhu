@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from ..core.deps import OwnedProfile, OwnerUser
 from ..db import DbSession
-from ..services import consent_service, snapshot_service
+from ..services import consent_service, snapshot_service, talk_service
 from ..services.consent_service import ApproveIn
 
 router = APIRouter(prefix="/profiles/{pid}/consents", tags=["consents"])
@@ -60,3 +60,28 @@ def reshare(cid: uuid.UUID, profile: OwnedProfile, user: OwnerUser, db: DbSessio
 def activity(cid: uuid.UUID, profile: OwnedProfile, db: DbSession) -> dict:
     """Reads, information requests and the decision — lender notes never."""
     return consent_service.activity(db, consent_service.get(db, profile, cid))
+
+
+# --------------------------------------------------------------------------- talk and meetings (SUG-75)
+@router.post("/{cid}/replies", status_code=201)
+def reply(cid: uuid.UUID, body: talk_service.ReplyIn, profile: OwnedProfile, user: OwnerUser, db: DbSession,
+          request: Request) -> dict:
+    c = consent_service.get_active(db, profile, cid)
+    talk_service.reply(db, user, c, consent_service.review(db, c), body, request)
+    return consent_service.activity(db, c)
+
+
+@router.post("/{cid}/meetings/{mid}/answer")
+def answer_meeting(cid: uuid.UUID, mid: uuid.UUID, body: talk_service.AnswerIn, profile: OwnedProfile, user: OwnerUser,
+                   db: DbSession, request: Request) -> dict:
+    c = consent_service.get_active(db, profile, cid)
+    talk_service.answer(db, user, c, mid, body, request)
+    return consent_service.activity(db, c)
+
+
+@router.post("/{cid}/meetings/{mid}/cancel")
+def cancel_meeting(cid: uuid.UUID, mid: uuid.UUID, profile: OwnedProfile, user: OwnerUser, db: DbSession,
+                   request: Request) -> dict:
+    c = consent_service.get_active(db, profile, cid)
+    talk_service.cancel(db, user, "owner", c, mid, request)
+    return consent_service.activity(db, c)
