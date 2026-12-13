@@ -142,7 +142,8 @@ def match(db: Session, profile: BusinessProfile, as_of: date,
           supplier_shares: dict[uuid.UUID, object] | None = None, pinned: Collection[uuid.UUID] = ()) -> list[Match]:
     """Events relevant to this profile with the reasons, each story once. With several
     matching suppliers the one with the largest known share is named. `pinned` events are always kept."""
-    events = candidates(db, as_of)
+    # the fictional DEMO events belong to the DEMO accounts; a real owner only gets real news
+    events = [e for e in candidates(db, as_of) if profile.is_demo or not e.is_demo]
     if not events:
         return []
     own = _shop_sectors(profile.business_category)

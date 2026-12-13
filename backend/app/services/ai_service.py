@@ -17,7 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..ai import advisor, extraction, news_classify, purpose, templates
-from ..ai.grounding import grounded, has_forbidden
+from ..ai.grounding import grounded, has_forbidden, has_raw_code
 from ..ai.provider import AIUnavailable, Provider, image_part, json_object, providers
 from ..ai.tools import HELP, Toolbox
 from ..config import get_settings
@@ -234,7 +234,8 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
     else:
         raise _unavailable(extra={"help_topics": help_payload(tb, lang)})
     sources = [*ans.tool_outputs, data.message, tb.today.isoformat()]
-    ok = bool(ans.text) and grounded(ans.text, sources) and not has_forbidden(ans.text)
+    ok = bool(ans.text) and grounded(ans.text, sources) and not has_forbidden(ans.text) \
+        and not has_raw_code(ans.text)
     record(db, user, profile, "advisor", "ok", p, input_tokens=ans.input_tokens, output_tokens=ans.output_tokens,
            latency_ms=ans.latency_ms, tools=ans.tools_used, grounding="passed" if ok else "failed")
     if ok:

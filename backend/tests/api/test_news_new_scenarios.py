@@ -15,7 +15,7 @@ from app.ai import news_model
 from app.ai.tools import Toolbox
 from app.config import get_settings
 from app.core.clock import today
-from app.models import BusinessProfile
+from app.models import BusinessProfile, NewsEvent
 from app.services import ai_service, news_service, price_risk_service, yield_risk_service
 from tests.api.test_financing import iso
 from tests.api.test_news_feed import _rss
@@ -290,6 +290,23 @@ def test_bangla_crop_name_gets_its_price_news(shipped, client) -> None:
     run_news(shipped, {'"rice"': (("Rice prices rise in Dhaka", "New Age BD", 1),),
                        '"onion"': (("Onion prices rise in Dhaka", "New Age BD", 1),)})
     assert list(news(client, pid)) == ["Rice prices rise in Dhaka"]
+
+
+def test_demo_news_stays_with_demo_accounts(shipped, client) -> None:
+    """Live, 13 Dec: a real new owner was asked to test the fictional Kaliakair blockade."""
+    pid, rid = shop(client, 17, district="Sylhet", upazila="Beanibazar")
+    real = "Flood hits Chhatak"
+    run_news(shipped, {"Chhatak": ((real, "Dhaka Tribune", 1),)})
+    engine = create_engine(shipped)
+    with Session(engine) as db, db.begin():
+        db.add(NewsEvent(headline="DEMO: blockade in Chhatak (fictional)", headline_lang="en", source_name="DEMO (fictional)",
+                         published_date=today(), event_type="hartal_road_blockade", districts=["Sunamganj"],
+                         upazilas=["Chhatak"], sectors=[], commodities=[], source_count=1, is_demo=True,
+                         curated_by="seed", dedup_key="demo-chhatak"))
+    engine.dispose()
+    assert list(news(client, pid)) == [real]
+    (s,) = from_news(check(client, pid, rid))
+    assert s["news_event_id"] == news(client, pid)[real]["id"]
 
 
 def test_supply_graph_advisor_and_lender_get_the_same_news(shipped, make_client) -> None:
