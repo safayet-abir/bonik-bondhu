@@ -59,6 +59,10 @@ def test_classify_rules() -> None:
     ("Garment protest halts Dhaka–Chittagong highway in Sonargaon", "hartal_road_blockade", True),
     ("মিরপু‌রে সড়ক অব‌রোধ", "hartal_road_blockade", True),       # zero-width joiners ignored
     ("গাজীপুরে ঝুটগুদামে আগুন, নিয়ন্ত্রণে কাজ করছে ফায়ার সার্ভিসের চারটি ইউনিট", "market_fire", True),
+    # 13 Dec live run after PR #12: the bus fire took the place of Supplier A's delay what-if
+    ("কালিয়াকৈরে যাত্রীবাহী বাসে আগুন, নিয়ন্ত্রণে ফায়ার সার্ভিস", "market_fire", False),
+    ("ঢাকা–চট্টগ্রাম মহাসড়কে কুমিল্লা উত্তর মহিলা দলের বিক্ষোভ", "hartal_road_blockade", False),
+    ("No major road blockade by RMG workers in Mirpur: Police", "hartal_road_blockade", False),
     ("১২ জেলায় বন্যার আশঙ্কা", "flood_waterlogging", True),             # floods not checked (cost > gain)
 ])
 def test_evidence_rule(title, event, ok) -> None:
@@ -144,6 +148,7 @@ def test_collect_import_and_owner_view(seeded, client) -> None:  # noqa: F811
 def test_foreign_price_filter() -> None:
     assert news_feed.foreign_price("US average diesel price rises to record $5.90 a gallon: AAA")
     assert news_feed.foreign_price("ভোজ্যতেলের দাম বিশ্বে কমছে, আন্তর্জাতিক বাজারে") is True
+    assert news_feed.foreign_price("Onion prices in Tajikistan rise 60% in a month despite larger harvest")
     assert not news_feed.foreign_price("Give us cheaper rice: Dhaka shoppers")  # "us" is not the US
     assert not news_feed.foreign_price("India onion export ban pushes Bangladesh prices up")  # names Bangladesh
 
