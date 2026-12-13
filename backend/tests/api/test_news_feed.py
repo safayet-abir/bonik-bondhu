@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app import news_feed
 from app.ai import news_classify
 from app.core.clock import today, utcnow
+from app.models import NewsEvent
 from app.services import news_service
 from tests.api.test_risk_p4 import demo_profile, seeded  # noqa: F401  (fixture)
 
@@ -172,6 +173,55 @@ def test_old_auto_rows_the_rules_now_reject_are_removed(seeded) -> None:  # noqa
         left = set(conn.execute(text("SELECT dedup_key FROM news_events WHERE dedup_key LIKE 'old-%'")).scalars())
     engine.dispose()
     assert report.removed == 2 and left == {"old-c", "old-d"}
+
+
+@pytest.mark.parametrize("a,b,days,same", [
+    # real live rows, 13 Dec 2026
+    ("140 garment factories closed in Gazipur, Savar, Ashulia amid wage protests",) * 2 + (5, True),
+    ("Over 50 factories shut amid labour unrest in Savar, Ashulia",
+     "Over 115 factories shut amid labour unrest in Savar, Ashulia", 3, False),
+    ("Labour unrest continues in Savar, Ashulia; 50 factories shut",
+     "RMG unrest continues in Savar, Ashulia, 25 factories shut", 1, False),
+    ("Soybean oil price up Tk 3 a litre", "Soybean oil price up Tk 3 a litre!", 4, True),
+    ("Soybean oil price up Tk 3 a litre",) * 2 + (12, False),                    # a later rise of the same size
+    ("কালিয়াকৈরে ৩ কারখানা বন্ধ ঘোষণা", "কালিয়াকৈরে ৫ কারখানা বন্ধ ঘোষণা", 1, False),
+])
+def test_same_story(a, b, days, same) -> None:
+    row = lambda h, d: NewsEvent(headline=h, event_type="price_shock", is_demo=False,  # noqa: E731
+                                 published_date=today() - timedelta(days=d))
+    assert news_service.same_story(row(a, 0), row(unicodedata.normalize("NFD", b), days)) is same
+
+
+def test_owner_sees_a_story_once_and_keeps_its_what_if(seeded, client) -> None:  # noqa: F811
+    title = "Soybean oil price up Tk 3 a litre"
+
+    def save(key: str, days: int, sources: int) -> None:
+        with engine.begin() as conn:
+            conn.execute(text(
+                "INSERT INTO news_events (headline, headline_lang, source_name, source_url, published_date, event_type, "
+                "sectors, source_count, dedup_key, is_demo, curated_by) VALUES (:h, 'en', 'Paper', 'https://p.example/1', "
+                ":d, 'price_shock', ARRAY['grocery'], :n, :k, false, 'auto-news-search')"),
+                {"h": title, "d": today() - timedelta(days=days), "n": sources, "k": key})
+
+    def cards(items: list[dict]) -> list[dict]:
+        return [i for i in items if i["headline"] == title]
+
+    engine = create_engine(seeded)
+    save("dup-old", 5, 2)
+    save("dup-new", 2, 1)
+    shop = demo_profile(client, "01900000001", "Rahim Store")
+    url = f"/api/v1/profiles/{shop['id']}"
+    shown = cards(client.get(f"{url}/news-signals").json()["items"])
+    assert len(shown) == 1 and shown[0]["source_count"] == 2  # the better-sourced report
+
+    rid = client.get(f"{url}/financing-requests").json()["items"][0]["id"]
+    a = client.post(f"{url}/financing-requests/{rid}/assessments").json()
+    card = cards(a["news_signals"])[0]
+    assert card["scenario_status"] == "proposed"
+    save("dup-later", 0, 5)  # the next run finds a better-sourced copy: the card with the owner's what-if stays
+    after = cards(client.get(f"{url}/assessments/{a['id']}").json()["news_signals"])
+    engine.dispose()
+    assert [(c["id"], c["scenario_status"]) for c in after] == [(card["id"], "proposed")]
 
 
 def test_watch_places_skip_whole_district_when_upazilas_known(seeded) -> None:  # noqa: F811

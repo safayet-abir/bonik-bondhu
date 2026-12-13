@@ -1,37 +1,93 @@
 # Models we trained ourselves
 
-Written for judges and reviewers. Besides the hosted LLMs (Groq, NVIDIA NIM, Gemini), Bonik Bondhu ships four small
-models that the team trained on public Bangladesh data, and one that we tested and did **not** ship.
+Written for judges and reviewers. Updated 13 December 2026.
+
+Bonik Bondhu runs four small models that the team trained on public Bangladesh data. We also trained four more that
+did not beat what the app already had, so we did **not** ship them. The chat advisor and receipt reading still use
+hosted LLMs (Groq, NVIDIA NIM, Gemini).
 
 **What they may do:** set the *size* of a what-if (how far a price or a harvest can move in a bad case, about 1 time
 in 10), or put a label on a news headline. **What they never do:** change an assessment status (DEC-30), score a
 person, approve anything or estimate default. Code still calculates every taka. If a model file is missing or
 broken, the app falls back to its earlier fixed assumption.
 
-**How each was made:** plan written before training → data pinned by sha256 → split by time (never random) →
+**How each live model was made:** plan written before training → data pinned by sha256 → split by time (never random) →
 method chosen on validation years by a rule fixed in advance → test years run once → shipped only if it beat the
 old fixed number. N is reported every time.
+
+## Models in the app
 
 | Model | Used for | Data (licence) | Test (run once) | Result vs the old fixed number | Status |
 |---|---|---|---|---|---|
 | Price risk (SUG-67) | Food shop: purchase prices rise · Rice farm: harvest price falls | WFP Bangladesh food prices via HDX, 2004–2026 (CC BY-IGO) + World Bank CPI (CC BY 4.0) | 2023-01 … 2026-09, N = 7,001 | Rise: pinball 0.0148 vs 0.0173 (14 % better) · Fall: 0.0125 vs 0.0163 (23 % better) | **Live** |
 | Rice yield risk (SUG-68) | Rice farm: harvest below the low output | Crop-climate dataset from 14 BBS publications, Zenodo doi 10.5281/zenodo.24686153 (CC BY 4.0) | Harvest years 2016–2025, N = 642 | Pinball 0.0114 vs 0.0208 (45 % better); 4.4 % fell below the bound | **Live** |
 | Potato & jute yield risk (SUG-70) | Potato / jute farm: harvest below the low output | Same dataset | Harvest years 2016–2025, N = 353 | Pinball 0.0144 vs 0.0222; 7.9 % below the bound | **Live** |
-| News headline classifier (SUG-69) | Daily news job when all LLM vendors are off or fail | 4,092 Google News headlines (title, outlet, date only), labels from two LLMs where both agreed (3,358) | 40 real headlines, labels checked by a person | Rules + model 27/40 vs rules alone 26/40; real events found 11/15 vs 4/15; false alarms 9/25 vs 3/25 | **Live** (fallback only) |
-| Crop harvest-price fall (SUG-71) | Potato, onion, wheat, maize, lentil, tomato, chilli, garlic | FAOSTAT producer prices, Bangladesh, 2010–2023 (CC BY 4.0) | 2022–2023 | Pinball 0.0732 vs 0.0624 — **lost** | **Not shipped**; app keeps −15 % |
+| News headline classifier (SUG-69) | Daily news job: labels every collected headline first; a hosted LLM is asked only when our model is unsure (confidence below 0.6) | 4,092 Google News headlines (title, outlet, date only), labels from two LLMs where both agreed (3,358) | 40 real headlines, labels checked by a person | Rules + model 27/40 vs rules alone 26/40; real events found 11/15 vs 4/15; false alarms 9/25 vs 3/25 | **Live** (first in line since 13 Dec 2026) |
 
 Pinball loss measures a "bad case" bound: lower is better. "Below the bound" should be near 10 %.
 
-**Re-run check (8 Dec 2026):** every model was retrained from the files in the repository and gave the identical
-shipped table (only the date changed). The price model's data hash now pins the file as stored in git. Live
+### News: second test and the headline check
+
+A second test used 60 new headlines (16 real events), labels checked by a person, run once on the app's real path:
+
+| Who labels | Correct | Real events found | False alarms |
+|---|---|---|---|
+| Keyword rules only | 45/60 | 1/16 | 0/44 |
+| Rules + our model | 46/60 | 4/16 | 2/44 |
+| Rules + our model, LLM when unsure (**what runs now**) | 45/60 | 4/16 | 3/44 |
+| Rules + hosted LLM | 44/60 | 4/16 | 4/44 |
+
+Our model is level with the hosted LLM here, not better. Both miss most real events. The gain is that the news job
+depends far less on an outside vendor.
+
+After this test we added a check that drops a label the headline itself does not support. For example, "prices stable
+during Ramadan" is not a price rise. On the same 60 headlines the running setup went from 45 to 46 correct. Because
+the check was written from errors we had already seen, that is not a fresh test. The check also costs some real news:
+it drops 27 of 241 real price rises in our labelled set.
+
+## Trained and not shipped
+
+| Model | Meant for | Test | Why not |
+|---|---|---|---|
+| Crop harvest-price fall (SUG-71) | Potato, onion, wheat, maize, lentil, tomato, chilli, garlic; FAOSTAT producer prices, Bangladesh, 2010–2023 (CC BY 4.0) | 2022–2023 | Pinball 0.0732 vs 0.0624 for the fixed number. The app keeps −15 % |
+| News transformer (fine-tuned XLM-RoBERTa base) | Replace the headline classifier | 60 new headlines | 45/60 vs 46/60 for the much smaller model above |
+| Advisor LLM, 1.7B (fine-tuned Qwen3-1.7B) | Replace the hosted LLM in the chat advisor | 50 questions | Below our pass mark, see below |
+| Advisor LLM, 4B (fine-tuned Qwen3-4B-Instruct-2507) | Same | Same 50 questions | Below our pass mark, and too slow |
+
+### The advisor LLM in detail
+
+We fine-tuned two open models (Apache-2.0) with QLoRA on Kaggle GPUs. The data is 12,693 training and 3,162
+validation rows from 300 made-up business profiles, run through the app's own API. Code wrote every answer from the
+app's data, and no real owner's data was used. The pass mark was written before training. The test goes through the
+app's real advisor path, with every hosted LLM switched off for our models.
+
+| | Pass mark | Our 1.7B | Our 4B | Hosted LLM (in use) |
+|---|---|---|---|---|
+| Question set E10 | 14/20 | 13 | 11 | 14 |
+| Question set O30 | 21/30 | 14 | 16 | 17 |
+| Other people's data leaked | 0 | 0 | 0 | 0 |
+| Forbidden words (such as "approved") | 0 | 0 | 0 | 0 |
+| Median seconds per answer | 20 | 15.2 | 34.5 | 3.1 |
+
+- Our models ran on two CPU threads of a PC, to imitate a small free server. We did not deploy them, so the
+  20-second mark was not measured on a real server.
+- The 4B model ran out of time (45 s) on 10 questions. Even if all 10 had passed, O30 would reach 20, still under 21.
+- On 60 questions like its training data, the 4B model got 58 right. It does much worse on questions asked in new ways.
+- The hosted LLM also misses the O30 mark. For every model, the app checks each number in a reply against the owner's
+  records and replaces a reply that fails with a fixed template.
+
+**Re-run check (8 Dec 2026):** each of the four live models and the crop-price model was retrained from
+the files in the repository and gave the identical table (only the date changed). The price model's data hash now pins the file as stored in git. Live
 scenario tests on new shop and farm profiles used the shipped models (e.g. Sylhet Boro yield −10.7 %, Rangpur
 potato −8.3 %, Rajshahi grocery price rise +10.1 %).
 
 ## Honest limits
 
+- We do not have our own chat model in the app. The advisor is a hosted LLM.
 - The yield models give an **area average**; one farm can fall further, and the screen says so.
 - The news model learned from LLM labels, not people. It finds many more real events than keyword rules but raises
-  more false alarms; each row it adds is labelled "classified by our own trained model, not confirmed". N = 40 is small.
+  more false alarms; each row it adds is labelled "classified by our own trained model, not confirmed". Both tests are
+  small (N = 40 and 60).
 - SUG-71's test years had been seen once by its first version, so they were not fully unseen for the second.
 - Still assumed, no good public data yet: supplier delay 7/14 days, crop inputs +15 %, prices for non-food shops,
   news-flood harvest −20 %.
@@ -40,4 +96,7 @@ potato −8.3 %, Rajshahi grocery price rise +10.1 %).
 
 Model cards: `ml/price_risk/README.md`, `ml/yield_risk/README.md`, `ml/news_classifier/README.md`,
 `ml/crop_price_risk/README.md`. Plans: `docs/05_Development/*_PLAN.md`. Decisions: SUG-67 … SUG-71 in
-`docs/06_Handoff/DECISIONS_ASSUMPTIONS_AND_BACKLOG.md`. News test table: `backend/tests/ai/reports/F7_model_report.md`.
+`docs/06_Handoff/DECISIONS_ASSUMPTIONS_AND_BACKLOG.md`. News test tables: `F7_model_report.md`,
+`NEWS_OWN_C_report.md` and `NEWS_OWN_C_evidence_report.md` in `backend/tests/ai/reports/`. Advisor LLM answers,
+question by question: `B7_own-1.7b-local.md`, `B7_own-4b-local.md` and `B7_vendor-api.md` in the same folder; plan and
+run log (in Bangla): `docs/05_Development/OWN_AI_PLAN.md`.
