@@ -32,5 +32,10 @@ def grounded(reply: str, sources: list[str]) -> bool:
     return numbers(reply) <= allowed
 
 
+def has_raw_code(text: str) -> bool:
+    """An internal name such as `ready_for_lender_review` in the reply (live, 13 Dec): not words for an owner."""
+    return bool(re.search(r"\b[a-z]+(?:_[a-z]+)+\b", re.sub(r"https?://\S+", "", text or "")))
+
+
 def has_forbidden(text: str) -> bool:
     return bool(_FORBIDDEN.search(text or ""))

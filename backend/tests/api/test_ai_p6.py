@@ -364,6 +364,10 @@ def test_failed_answer_without_tools_uses_the_question(seeded, client, monkeypat
     r = client.post(url, json={"message": "এই মাসে আমার বিক্রি কত?"}).json()
     assert r["mode"] == "template" and "৯৯,৯৯৯" not in r["reply"] and "এই মাসে" in r["reply"]
     use(monkeypatch, Fake("বিক্রি Tk ৯৯,৯৯৯।"))  # last month: never answered with this month's figure
+    use(monkeypatch, Fake(tool_call("get_latest_assessment"), "প্রস্তুত (status_code = ready_for_lender_review)"))
+    r = client.post(url, json={"message": "আমার ঋণ কি পাস হবে?"}).json()
+    assert r["mode"] == "template" and "_" not in r["reply"] and "ঋণদাতা" in r["reply"]
+    use(monkeypatch, Fake("বিক্রি Tk ৯৯,৯৯৯।"))
     assert "নিচের বোতাম" in client.post(url, json={"message": "গত মাসে আমার বিক্রি কত?"}).json()["reply"]
 
 
