@@ -512,6 +512,17 @@ export type EconomyWhatIf = {
   } | null;
 };
 
+// ---------------------------------------------------------------- Government market prices (SUG-77)
+export type MarketPrice = { low: string; high: string; per_kg: boolean; unit_bn: string; unit_en: string; change_pct: string | null };
+export type MarketItem = { id: number; name_bn: string; name_en: string; group_id: number; scope: "district" | "national";
+                           wholesale: MarketPrice | null; retail: MarketPrice | null };
+export type MarketCrop = { season_id: string; crop_name: string; season_name: Season["season_name"]; season_label: string | null;
+                           items: MarketItem[];
+                           plan: { expected: string; market_low: string; market_high: string; position: "above" | "below" | "within" } | null };
+type MarketName = { id: number; name_bn: string; name_en: string };
+export type MarketPage = { price_date: string; scope: "district" | "national"; district_id: number; districts: MarketName[];
+                           groups: MarketName[]; items: MarketItem[]; crops: MarketCrop[]; source_url: string };
+
 export type Page<T> = { items: T[]; total: number };
 
 export type ApplicantDetailsOut = {

@@ -250,6 +250,6 @@ export function AddEntry() {
   );
 }
 
-export function seasonTitle(s: Season, t: TFunction): string {
+export function seasonTitle(s: Pick<Season, "crop_name" | "season_name" | "season_label">, t: TFunction): string {
   return [s.crop_name, t(`season.name.${s.season_name}`), s.season_label].filter(Boolean).join(" · ");
 }

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BarChart3, ChevronRight, Landmark, LogOut, Share2, TrendingUp, Truck, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BarChart3, ChevronRight, Landmark, LogOut, Share2, Tags, TrendingUp, Truck, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
@@ -24,6 +24,7 @@ export function More() {
       { to: `${base}/forecast`, icon: TrendingUp, label: t("forecast.title"), tone: "leaf" as const },
     ] : []),
     { to: `${base}/debts`, icon: Landmark, label: t("debt.title"), tone: "chili" },
+    { to: `${base}/market`, icon: Tags, label: t("market.title"), tone: "leaf" },
     { to: `${base}/suppliers`, icon: Truck, label: t("supplier.title"), tone: "sky" },
     { to: `${base}/sharing`, icon: Share2, label: t("share.title"), tone: "plum" },
   ];
