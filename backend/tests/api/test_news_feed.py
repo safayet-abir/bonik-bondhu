@@ -64,6 +64,15 @@ def test_classify_rules() -> None:
     ("কালিয়াকৈরে যাত্রীবাহী বাসে আগুন, নিয়ন্ত্রণে ফায়ার সার্ভিস", "market_fire", False),
     ("ঢাকা–চট্টগ্রাম মহাসড়কে কুমিল্লা উত্তর মহিলা দলের বিক্ষোভ", "hartal_road_blockade", False),
     ("No major road blockade by RMG workers in Mirpur: Police", "hartal_road_blockade", False),
+    # did not happen, or is over (first one seen live on 13 Dec; the rest made up)
+    ("Soybean oil price hike held back after talks with importers: Minister", "price_shock", False),
+    ("Govt rejects millers' proposal for soybean oil price hike", "price_shock", False),
+    ("Sugar shortage persists despite price hike", "price_shock", True),
+    ("Savar highway reopens after blockade withdrawn", "hartal_road_blockade", False),
+    ("Transport strike enters third day in Savar", "hartal_road_blockade", True),
+    ("Fire drill held at Savar market", "market_fire", False),
+    ("Closed Savar factory to reopen on Sunday", "factory_closure_layoffs", False),
+    ("30 Savar factories reopen, 20 still shut", "factory_closure_layoffs", True),
     ("১২ জেলায় বন্যার আশঙ্কা", "flood_waterlogging", True),             # floods not checked (cost > gain)
 ])
 def test_evidence_rule(title, event, ok) -> None:

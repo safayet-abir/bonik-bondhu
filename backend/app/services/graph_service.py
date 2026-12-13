@@ -38,8 +38,19 @@ def _build(db: Session, profile: BusinessProfile, as_of: date, outside: bool):
             share = Decimal(0)  # measured: no linked purchases in the window
         sups.append(eg.SupplierIn(str(sid), labels[sid], share, s.district, s.upazila, s.goods_supplied))
     matches = news_service.match(db, profile, as_of, conc.result.shares)
-    news = [eg.NewsIn(str(m.event.id), m.event.headline, tuple(m.event.districts or ()), tuple(m.event.upazilas or ()),
-                      tuple(m.event.commodities or ())) for m in matches]
+    # the graph compares plain text: add the owner's own spelling ("সাভার", "চাল") next to the event's English one
+    places = {x for x in (profile.district, profile.upazila, *(y for s in sups for y in (s.district, s.upazila))) if x}
+    goods = {w for s in sups for g in eg.goods(s.goods) for w in g.split()}
+
+    def spelled(names, typed, same) -> tuple[str, ...]:
+        return (*names, *(t for t in typed if any(same(t) == same(n) for n in names)))
+
+    news = [eg.NewsIn(str(m.event.id), m.event.headline,
+                      spelled(m.event.districts or (), places, news_service.canon),
+                      spelled(m.event.upazilas or (), places, news_service.canon),
+                      (*(m.event.commodities or ()),
+                       *(w for w in goods if any(news_service._words(w) & news_service._words(c)
+                                                 for c in m.event.commodities or ())))) for m in matches]
     crops = []
     if profile.activity_type == "crop_farm":
         crops = list(dict.fromkeys(db.scalars(select(FarmingSeason.crop_name).where(

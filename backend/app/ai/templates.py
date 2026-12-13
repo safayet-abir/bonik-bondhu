@@ -3,6 +3,7 @@ when no LLM is available, and when an LLM reply fails the grounding check.
 Built only from tool data, so every number is grounded by construction."""
 from __future__ import annotations
 
+import re
 from decimal import Decimal
 
 from .grounding import BN_DIGITS
@@ -14,6 +15,13 @@ TOOL_FOR = {"get_upcoming_installments": "next_week_installments", "get_money_su
             "get_latest_forecast": "forecast_status", "get_latest_assessment": "assessment_status",
             "get_scenarios": "assessment_status", "get_supplier_dependency": "supplier_dependency",
             "get_news_signals": "news_latest", "get_economy_context": "economy"}
+# The model answered without opening the records and failed the check: pick the fixed answer from the question's words.
+ASKED = [(key, re.compile(words, re.IGNORECASE)) for key, words in (
+    ("next_week_installments", r"কিস্তি|\bkisti\b|\binstal?lments?\b"),
+    ("supplier_dependency", r"সরবরাহকারী|মহাজন|\bsuppliers?\b"),
+    ("news_latest", r"খবর|\bkhobor\b|\bnews\b"),
+    ("money_this_month", r"বিক্রি|খরচ|\bbikri\b|\bkhoroch\b|\bsales\b|\bexpenses?\b"))]
+OTHER_PERIOD = re.compile(r"গত |আগের|\b(?:last|previous|goto|ager)\b", re.IGNORECASE)  # the fixed answers are about now
 TITLES = {
     "next_week_installments": ("আগামী ৭ দিনের কিস্তি", "Installments in the next 7 days"),
     "money_this_month": ("এই মাসের টাকার হিসাব", "Money this month"),
@@ -30,6 +38,13 @@ STATUS = {
                                  "in the careful case your proposed payments do not fit your cash"),
     "insufficient_information": ("কিছু তথ্য বাকি আছে", "some information is missing"),
 }
+
+
+def asked_about(question: str) -> str | None:
+    """The fixed answer that fits the question's own words, or None."""
+    if OTHER_PERIOD.search(question):
+        return None
+    return next((key for key, words in ASKED if words.search(question)), None)
 
 
 # Reply when the model's answer used a forbidden phrase (often by repeating "approved?/eligible?" from the question)

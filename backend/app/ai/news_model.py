@@ -29,13 +29,6 @@ _table: object = _UNSET
 
 BN = "ঀ-৿"
 _SPACES = re.compile(r"\s\s+")
-# Bangla names of the upazilas our owners and suppliers use (bd_geo has the districts).
-# shortcut: a short hand list; a Bangla headline about an unlisted upazila is skipped (fewer signals, never a
-# wrong place) — extend when owners add new upazilas.
-UPAZILAS_BN = {"Savar": "সাভার", "Ashulia": "আশুলিয়া", "Dhamrai": "ধামরাই", "Kaliakair": "কালিয়াকৈর",
-               "Keraniganj": "কেরানীগঞ্জ", "Mirpur": "মিরপুর", "Tejgaon": "তেজগাঁও", "Madhabdi": "মাধবদী",
-               "Trishal": "ত্রিশাল", "Sarail": "সরাইল", "Puthia": "পুঠিয়া", "Boalia": "বোয়ালিয়া",
-               "Birganj": "বীরগঞ্জ", "Tongi": "টঙ্গী"}
 COMMODITIES_BN = {"rice": "চাল", "edible oil": "ভোজ্য ?তেল", "soybean oil": "সয়াবিন", "onion": "পেঁয়াজ",
                   "potato": "আলু", "lentil": "ডাল", "sugar": "চিনি", "egg": "ডিম", "fertiliser": "সার",
                   "urea": "ইউরিয়া", "diesel": "ডিজেল"}
@@ -51,7 +44,7 @@ def _bn(word: str) -> re.Pattern:
 
 _DISTRICTS_BN = [(name, _bn(alias)) for name, (_, other) in bd_geo.DISTRICTS.items()
                  for alias in other.split() if re.match(rf"[{BN}]", alias)]
-_UPAZILAS_BN = [(name, _bn(w)) for name, w in UPAZILAS_BN.items()]
+_UPAZILAS_BN = [(name, _bn(w)) for name, w in bd_geo.UPAZILAS_BN.items()]
 _COMM_BN = [(name, _bn(w)) for name, w in COMMODITIES_BN.items()]
 _COMM_EN = [(name, re.compile(rf"\b{re.escape(name)}s?\b", re.IGNORECASE)) for name in COMMODITIES_EN]
 

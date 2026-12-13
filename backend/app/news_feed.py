@@ -31,7 +31,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import BusinessProfile, Supplier
-from .services import news_service
+from .services import bd_geo, news_service
 from .ai import news_classify, news_model
 from .services.news_service import AI_CURATOR, ALIASES, AUTO_CURATOR, ImportReport, canon
 
@@ -82,6 +82,10 @@ NO_RISE = _nfc(r"\bno\b[^.:;|]*\bhikes?\b|\bno reason\b|\bnot (?:be )?(?:raised|
                r"\bwon'?t (?:rise|increase|go up)\b|\bstable\b|\bstabili[sz]\w*|\bunchanged\b|\bsteady\b|"
                r"\bprices? (?:\w+ )?(?:falls?|fell|drops?|dropped|declin\w*|cut|lowered|eases?|eased)\b|"
                r"\b(?:cheaper|price cut)\b|"
+               r"\bhikes?\b[^.:;|]*\b(?:held back|on hold|deferred|postponed|shelved|suspended|scrapped|rejected|"
+               r"withdrawn|rolled back|ruled out|rumou?rs?)\b|"  # live, 13 Dec: "price hike held back after talks"
+               r"\b(?:defers?|postpones?|shelves?|suspends?|scraps?|rejects?|withdraws?|rules? out)\b[^.:;|]*\bhikes?\b|"
+               r"(?:দাম|মূল্য)[^,।:]*(?:বাড়ানো|বৃদ্ধি)[^,।:]*(?:স্থগিত|প্রত্যাহার|নাকচ)|"
                r"বাড়বে না|বাড়ছে না|বাড়েনি|বাড়ানো হবে না|বাড়ানো যাবে না|বাড়ার কোনো কারণ নেই|স্থিতিশীল|"
                r"(?<!অ)স্থির|অপরিবর্তিত|দাম[^,।:]*কম(?:েছে|ল|লো|ছে|বে|ানো)|নিম্নমুখী")
 CLOSED = _nfc(r"\b(?:clos(?:e|es|ed|ing|ure)|shut\w*|lay(?:s|ing)?[- ]?offs?|laid off|lockout|locked out|"
@@ -96,7 +100,11 @@ BLOCKED = _nfc(r"\b(?:block\w*|hartals?|strikes?|standstill|gridlock|siege|lockd
                r"অবরোধ|অবরুদ্ধ|ব্লকেড|হরতাল|ধর্মঘট|লকডাউন|শাটডাউন|চলাচল বন্ধ|সড়ক বন্ধ|যোগাযোগ বন্ধ|বন্ধ রেল|"
                r"সড়কে আটকা|যানজট|স্থবির|কারফিউ|মহাসড়ক|সড়কে নাম|সংঘর্ষ|শ্রমিক[^,।:]*বিক্ষোভ|বিক্ষোভ[^,।:]*শ্রমিক")
 # a party march "on the highway" (two rows in the 13 Dec run) is a blockade only if the headline says the road shut
-NO_BLOCKADE = _nfc(r"\bno (?:\w+ ){0,2}blockades?\b")  # "No major road blockade by RMG workers in Mirpur: Police"
+NO_BLOCKADE = _nfc(r"\bno (?:\w+ ){0,2}blockades?\b|"  # or it is over: the road is open again
+                   r"\b(?:blockades?|hartals?|strikes?)\b[^.:;|]*\b(?:withdrawn|called off|lifted|ends?|ended)\b|"
+                   r"\b(?:withdraws?|calls? off|lifts?|ends?)\b[^.:;|]*\b(?:blockades?|hartals?|strikes?)\b|"
+                   r"\b(?:highway|road|traffic)\b[^.:;|]*\b(?:reopens?|reopened|resumes?|resumed)\b|"
+                   r"(?:অবরোধ|হরতাল|ধর্মঘট)\s+(?:কর্মসূচি\s+)?(?:প্রত্যাহার|স্থগিত)")  # "No major road blockade by RMG workers in Mirpur: Police"
 RALLY = _nfc(r"মিছিল|যুবদল|ছাত্রদল|মহিলা দল|স্বেচ্ছাসেবক দল|যুবলীগ|ছাত্রলীগ|\brall(?:y|ies)\b|\bprocessions?\b")
 ROAD_SHUT = _nfc(r"\b(?:block\w*|hartals?|strikes?|standstill|gridlock|tailbacks?|halt\w*|clash\w*)\b|"
                  r"অবরোধ|অবরুদ্ধ|হরতাল|ধর্মঘট|চলাচল বন্ধ|সড়ক বন্ধ|যানজট|সংঘর্ষ")
@@ -104,13 +112,18 @@ FIRE = _nfc(r"\b(?:fire|blaze|gutted|burn\w*|ablaze|torch\w*)\b|আগুন|অ
 FIRE_PLACE = _nfc(r"\b(?:markets?|bazaa?rs?|shops?|stalls?|stores?|warehouses?|godowns?|haat|factory|"
                   r"factories|mills?|buildings?|branch)\b|বাজার|মার্কেট|দোকান|হাট|গুদাম|বিপণি|শপিং|কারখানা|"
                   r"ভবন|মিল")  # no "fire service" words: a bus fire at Kaliakair passed as a market fire (live, 13 Dec)
+NO_FIRE = _nfc(r"\bdrills?\b|\bfire safety\b|মহড়া")
+REOPEN = _nfc(r"\bre-?open\w*\b|খুলে দেওয়া|খুলেছে|খুলছে|খুলল|আবার চালু|পুনরায় চালু")
+STILL_SHUT = _nfc(r"\b(?:still|remain\w*|lay(?:s|ing)?[- ]?offs?|laid off)\b|এখনো|এখনও|ছাঁটাই")  # "30 reopen, 20 still shut"
 PRICE_FIRE = _nfc(r"(?<!গু)দাম[^,।:]*আগুন|আগুন[^,।:]*(?<!গু)দাম|\bprices? on fire\b")  # গুদাম = warehouse
 CHECKS = {
     "price_shock": lambda t: bool(RISE.search(t)) and not NO_RISE.search(t),
-    "factory_closure_layoffs": lambda t: bool(CLOSED.search(t)),
+    "factory_closure_layoffs": lambda t: (bool(CLOSED.search(t))
+                                          and not (REOPEN.search(t) and not STILL_SHUT.search(t))),
     "hartal_road_blockade": lambda t: (bool(BLOCKED.search(t)) and not NO_BLOCKADE.search(t)
                                        and not (RALLY.search(t) and not ROAD_SHUT.search(t))),
-    "market_fire": lambda t: bool(FIRE.search(t) and FIRE_PLACE.search(t)) and not PRICE_FIRE.search(t),
+    "market_fire": lambda t: (bool(FIRE.search(t) and FIRE_PLACE.search(t)) and not PRICE_FIRE.search(t)
+                             and not NO_FIRE.search(t)),
 }
 # a national price search keeps only Bangladesh prices: another country's or the world market's price is not ours
 FOREIGN = _nfc(r"\b(?-i:US|U\.S\.|USA|UK)\b|\b(?:American?|India\w*|China|Chinese|\w+istan\w*|Britain|Europe\w*|global|"
@@ -135,7 +148,7 @@ def foreign_price(title: str) -> bool:
 def classify(title: str) -> tuple[str, list[str], list[str]] | None:
     """Headline -> (event_type, sectors, commodities), or None if not one of ours."""
     for event_type, patterns in RULES:
-        if all(p.search(title) for p in patterns):
+        if all(p.search(title) for p in patterns) and evidence_ok(title, event_type):
             return event_type, [], []
     if PRICE.search(title) and PRICE_UP.search(title) and not PRICE_DOWN.search(title) and evidence_ok(title, "price_shock"):
         found = [c for c in COMMODITIES if _w(re.escape(c)).search(title)]
@@ -154,7 +167,8 @@ def watch_places(db: Session) -> list[tuple[str, str | None]]:
     seen: dict[tuple[str, str], tuple[str, str | None]] = {}
     for district, upazila in rows:
         if district and district.strip():
-            seen.setdefault((canon(district), canon(upazila)), (district.strip(), (upazila or "").strip() or None))
+            seen.setdefault((canon(district), canon(upazila)),
+                            (bd_geo.english(district), bd_geo.english(upazila or "") or None))
     with_upazila = {d for d, u in seen if u}
     return sorted(v for (d, u), v in seen.items() if u or d not in with_upazila)
 
@@ -250,7 +264,7 @@ def decide(c: dict, label, min_confidence: float = news_classify.MIN_CONFIDENCE)
     if c["district"] is None:
         if label.event_type != "price_shock":
             return None  # national search: price news only, as for the rules
-    elif c["lang"] != "en" and canon(c["upazila"] or c["district"]) not in {canon(p) for p in
+    elif c["lang"] != "en" and not c.get("named") and canon(c["upazila"] or c["district"]) not in {canon(p) for p in
                                                                            label.upazilas + label.districts}:
         return None  # a Bangla headline: the AI must name the place we searched for
     commodities = [x for x in dict.fromkeys(cm.casefold() for cm in label.commodities) if x in COMMODITIES]
@@ -294,7 +308,10 @@ def collect(db: Session, today: date, client: httpx.Client, classifier=None, fal
                     rule = None
                 if rule is None and not labeller:
                     continue
-                cands.append({"title": title, "link": link, "outlet": outlet, "published": published,
+                # an upazila typed in Bangla that is not on our list: the headline must carry that very word
+                named = lang == "bn" and place is not None and not (upazila or district).isascii() and bool(
+                    news_model._bn(re.escape(upazila or district)).search(unicodedata.normalize("NFC", title)))
+                cands.append({"title": title, "named": named, "link": link, "outlet": outlet, "published": published,
                               "district": district, "upazila": upazila, "lang": lang, "rule": rule})
     labels: dict[str, object] = {}
     if classifier and cands:

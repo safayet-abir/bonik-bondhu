@@ -6,6 +6,7 @@ national figures). Pure lookups, no I/O."""
 from __future__ import annotations
 
 import re
+import unicodedata
 
 DISTRICTS = {  # canonical: (division, other spellings)
     "Bagerhat": ("Khulna", "বাগেরহাট"),
@@ -74,6 +75,14 @@ DISTRICTS = {  # canonical: (division, other spellings)
     "Thakurgaon": ("Rangpur", "ঠাকুরগাঁও"),
 }
 
+# Upazilas our owners and suppliers use: English -> Bangla.
+# shortcut: a short hand list; an unlisted name still works in the script the owner typed (news_feed.collect), but
+# an English-typed one gets no Bangla headlines — extend when owners add new upazilas.
+UPAZILAS_BN = {"Savar": "সাভার", "Ashulia": "আশুলিয়া", "Dhamrai": "ধামরাই", "Kaliakair": "কালিয়াকৈর",
+               "Keraniganj": "কেরানীগঞ্জ", "Mirpur": "মিরপুর", "Tejgaon": "তেজগাঁও", "Madhabdi": "মাধবদী",
+               "Trishal": "ত্রিশাল", "Sarail": "সরাইল", "Puthia": "পুঠিয়া", "Boalia": "বোয়ালিয়া",
+               "Birganj": "বীরগঞ্জ", "Tongi": "টঙ্গী"}
+
 
 def _key(text: str) -> str:
     return re.sub(r"[\s'’.-]|district|জেলা", "", text.lower())
@@ -90,3 +99,14 @@ def district(text: str | None) -> str | None:
 def division_of(text: str | None) -> str | None:
     d = district(text)
     return DISTRICTS[d][0] if d else None
+
+
+_PLACES_EN = {unicodedata.normalize("NFC", bn): en for en, bn in
+              [(n, w) for n, (_, other) in DISTRICTS.items() for w in other.split() if not w.isascii()]
+              + list(UPAZILAS_BN.items())}
+
+
+def english(place: str) -> str:
+    """The English name of a district or upazila typed in Bangla ("সাভার উপজেলা" -> "Savar"); else the text itself."""
+    bare = re.sub(r"\s+(?:উপজেলা|জেলা|থানা|সদর)$", "", unicodedata.normalize("NFC", place).strip())
+    return _PLACES_EN.get(bare, place.strip())
