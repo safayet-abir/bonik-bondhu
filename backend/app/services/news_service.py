@@ -18,8 +18,9 @@ from __future__ import annotations
 
 import csv
 import re
+import unicodedata
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
@@ -96,10 +97,35 @@ def candidates(db: Session, as_of: date) -> list[NewsEvent]:
         .order_by(NewsEvent.published_date.desc(), NewsEvent.id)))
 
 
+def _title(e: NewsEvent) -> tuple[set[str], set[str]]:
+    words = {w for w in re.split(r"[\s.,;:|।?!'\"‘’“”()\-–—]+", unicodedata.normalize("NFC", e.headline).casefold()) if w}
+    return words, {w for w in words if any(ch.isdigit() for ch in w)}
+
+
+def same_story(a: NewsEvent, b: NewsEvent) -> bool:
+    """The same headline saved again on another day. Every number must agree: "over 50 factories shut" and "over
+    115 factories shut" share 82 % of their words but are two reports."""
+    if a.event_type != b.event_type or a.is_demo != b.is_demo or abs((a.published_date - b.published_date).days) > 7:
+        return False
+    (wa, na), (wb, nb) = _title(a), _title(b)
+    return na == nb and len(wa & wb) >= 0.8 * len(wa | wb)
+
+
+def _once(matches: list[Match], pinned: Collection[uuid.UUID]) -> list[Match]:
+    """One card per story: the one a what-if already points at, else a person-curated one, else the best-sourced,
+    else the newest. Nothing is deleted, and a row that names another supplier stays (it has its own what-if)."""
+    kept: list[Match] = []
+    for m in sorted(matches, key=lambda m: (m.event.id not in pinned, m.event.curated_by in AUTO_CURATORS,
+                                            -m.event.source_count)):
+        if m.event.id in pinned or not any(k.supplier is m.supplier and same_story(k.event, m.event) for k in kept):
+            kept.append(m)
+    return [m for m in matches if m in kept]
+
+
 def match(db: Session, profile: BusinessProfile, as_of: date,
-          supplier_shares: dict[uuid.UUID, object] | None = None) -> list[Match]:
-    """Events relevant to this profile with the reasons. With several
-    matching suppliers the one with the largest known share is named."""
+          supplier_shares: dict[uuid.UUID, object] | None = None, pinned: Collection[uuid.UUID] = ()) -> list[Match]:
+    """Events relevant to this profile with the reasons, each story once. With several
+    matching suppliers the one with the largest known share is named. `pinned` events are always kept."""
     events = candidates(db, as_of)
     if not events:
         return []
@@ -136,7 +162,7 @@ def match(db: Session, profile: BusinessProfile, as_of: date,
                 m.reasons.append("commodity")
         if m.reasons:
             out.append(m)
-    return out
+    return _once(out, pinned)
 
 
 def is_farm_input_shock(event: NewsEvent) -> bool:

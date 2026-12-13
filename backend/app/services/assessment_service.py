@@ -471,7 +471,7 @@ def news_signal_rows(db: Session, profile: BusinessProfile, as_of: date,
     DEMO label. Empty news table -> [] (FR-NEWS-06)."""
     conc = supplier_service.concentration(db, profile, as_of)
     out = []
-    for m in news_service.match(db, profile, as_of, conc.result.shares):
+    for m in news_service.match(db, profile, as_of, conc.result.shares, pinned=scenarios_by_event or ()):
         e = m.event
         sc = (scenarios_by_event or {}).get(e.id)
         out.append({
