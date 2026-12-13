@@ -9,6 +9,7 @@ import { SeasonForm } from "./pages/farm/SeasonForm";
 import { SeasonSummary } from "./pages/farm/SeasonSummary";
 import { CaseFile } from "./pages/lender/CaseFile";
 import { Cases } from "./pages/lender/Cases";
+import { LenderLogin } from "./pages/lender/LenderLogin";
 import { RequestAccess } from "./pages/lender/RequestAccess";
 import { NotFound } from "./pages/NotFound";
 import { AddEntry } from "./pages/owner/AddEntry";
@@ -68,6 +69,7 @@ export const router = createBrowserRouter([
       { path: "advisor", element: <Advisor /> },
     ],
   },
+  { path: "/lender/login", element: <LenderLogin /> },
   { path: "/lender/cases", element: <RequireRole role="lender_officer"><Cases /></RequireRole> },
   { path: "/lender/cases/:cid", element: <RequireRole role="lender_officer"><CaseFile /></RequireRole> },
   { path: "/lender/request", element: <RequireRole role="lender_officer"><RequestAccess /></RequireRole> },

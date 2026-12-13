@@ -1291,5 +1291,14 @@
   "check.note": "{{item}}: note",
   "check.note_hint": "Short note (optional)",
   "check.cib_open": "The CIB report is not checked yet",
-  "check.cib_problem": "A problem is noted at CIB"
+  "check.cib_problem": "A problem is noted at CIB",
+  "logbank.title": "What the owner agrees to show, on your desk",
+  "logbank.sub": "For officers of banks, MFIs and samities. Read the figures, try your own terms, talk with the owner. The decision is yours.",
+  "logbank.form": "Lender log in",
+  "logbank.way1": "Start with the owner's share code",
+  "logbank.way2": "A checklist for NID, CIB and papers",
+  "logbank.way3": "Meet at the branch, at the business or online",
+  "logbank.no_account": "No account? Our team checks each lender and opens the account.",
+  "logbank.to_owner": "Shop owner or farmer? Log in here",
+  "logbank.from_owner": "Officer of a bank or samity?"
 }

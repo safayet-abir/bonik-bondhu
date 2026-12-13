@@ -39,7 +39,7 @@ export function LenderShell({ title, kind, line, children }: {
           </nav>
           <LanguageSwitch tone="wall" />
           <Button variant="secondary" icon={<LogOut aria-hidden className="size-5" />}
-                  onClick={() => void logout().then(() => navigate("/login"))}>
+                  onClick={() => void logout().then(() => navigate("/lender/login"))}>
             {t("auth.logout")}
           </Button>
         </div>
