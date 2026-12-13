@@ -96,22 +96,24 @@ BLOCKED = _nfc(r"\b(?:block\w*|hartals?|strikes?|standstill|gridlock|siege|lockd
                r"অবরোধ|অবরুদ্ধ|ব্লকেড|হরতাল|ধর্মঘট|লকডাউন|শাটডাউন|চলাচল বন্ধ|সড়ক বন্ধ|যোগাযোগ বন্ধ|বন্ধ রেল|"
                r"সড়কে আটকা|যানজট|স্থবির|কারফিউ|মহাসড়ক|সড়কে নাম|সংঘর্ষ|শ্রমিক[^,।:]*বিক্ষোভ|বিক্ষোভ[^,।:]*শ্রমিক")
 # a party march "on the highway" (two rows in the 13 Dec run) is a blockade only if the headline says the road shut
-RALLY = _nfc(r"মিছিল|যুবদল|ছাত্রদল|যুবলীগ|ছাত্রলীগ|\brall(?:y|ies)\b|\bprocessions?\b")
+NO_BLOCKADE = _nfc(r"\bno (?:\w+ ){0,2}blockades?\b")  # "No major road blockade by RMG workers in Mirpur: Police"
+RALLY = _nfc(r"মিছিল|যুবদল|ছাত্রদল|মহিলা দল|স্বেচ্ছাসেবক দল|যুবলীগ|ছাত্রলীগ|\brall(?:y|ies)\b|\bprocessions?\b")
 ROAD_SHUT = _nfc(r"\b(?:block\w*|hartals?|strikes?|standstill|gridlock|tailbacks?|halt\w*|clash\w*)\b|"
                  r"অবরোধ|অবরুদ্ধ|হরতাল|ধর্মঘট|চলাচল বন্ধ|সড়ক বন্ধ|যানজট|সংঘর্ষ")
 FIRE = _nfc(r"\b(?:fire|blaze|gutted|burn\w*|ablaze|torch\w*)\b|আগুন|অগ্নি|পুড়|ভস্মীভূত")
 FIRE_PLACE = _nfc(r"\b(?:markets?|bazaa?rs?|shops?|stalls?|stores?|warehouses?|godowns?|haat|factory|"
                   r"factories|mills?|buildings?|branch)\b|বাজার|মার্কেট|দোকান|হাট|গুদাম|বিপণি|শপিং|কারখানা|"
-                  r"ভবন|মিল|ইঞ্জিন|দমকল|ফায়ার সার্ভিস")
+                  r"ভবন|মিল")  # no "fire service" words: a bus fire at Kaliakair passed as a market fire (live, 13 Dec)
 PRICE_FIRE = _nfc(r"(?<!গু)দাম[^,।:]*আগুন|আগুন[^,।:]*(?<!গু)দাম|\bprices? on fire\b")  # গুদাম = warehouse
 CHECKS = {
     "price_shock": lambda t: bool(RISE.search(t)) and not NO_RISE.search(t),
     "factory_closure_layoffs": lambda t: bool(CLOSED.search(t)),
-    "hartal_road_blockade": lambda t: bool(BLOCKED.search(t)) and not (RALLY.search(t) and not ROAD_SHUT.search(t)),
+    "hartal_road_blockade": lambda t: (bool(BLOCKED.search(t)) and not NO_BLOCKADE.search(t)
+                                       and not (RALLY.search(t) and not ROAD_SHUT.search(t))),
     "market_fire": lambda t: bool(FIRE.search(t) and FIRE_PLACE.search(t)) and not PRICE_FIRE.search(t),
 }
 # a national price search keeps only Bangladesh prices: another country's or the world market's price is not ours
-FOREIGN = _nfc(r"\b(?-i:US|U\.S\.|USA|UK)\b|\b(?:American?|India\w*|China|Chinese|Pakistan\w*|Britain|Europe\w*|global|"
+FOREIGN = _nfc(r"\b(?-i:US|U\.S\.|USA|UK)\b|\b(?:American?|India\w*|China|Chinese|\w+istan\w*|Britain|Europe\w*|global|"
                r"world market|international|gallon)\b|\$|ভারত|যুক্তরাষ্ট্র|চীন|পাকিস্তান|বিশ্ববাজার|আন্তর্জাতিক")
 
 
