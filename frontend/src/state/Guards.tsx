@@ -14,7 +14,7 @@ export function homeFor(role: Role): string {
 export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const { me, loading } = useAuth();
   if (loading) return <Loading />;
-  if (!me) return <Navigate to="/login" replace />;
+  if (!me) return <Navigate to={role === "lender_officer" ? "/lender/login" : "/login"} replace />;
   if (me.role !== role) return <Navigate to={homeFor(me.role)} replace />;
   return <>{children}</>;
 }

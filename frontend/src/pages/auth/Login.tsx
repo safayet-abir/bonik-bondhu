@@ -1,3 +1,4 @@
+import { Landmark } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -12,8 +13,9 @@ import { useAuth } from "../../state/Auth";
 
 type LoginState = { phone?: string; notice?: string; reason?: string; from?: string } | null;
 
-/** SCR-A03: phone + password; then route by role from /auth/me (App flow §1). */
-export function Login() {
+/** Phone + password, then the right home by role from /auth/me (App flow §1). Shared by the owner's and the
+ *  lender's sign-in pages: whoever signs in on the "wrong" page still lands in their own part. */
+export function LoginForm() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const state = useLocation().state as LoginState;
@@ -47,7 +49,7 @@ export function Login() {
   }
 
   return (
-    <PageShell title={t("auth.login")} aside={<LanguageSwitch tone="wall" />}>
+    <>
       {state?.notice ? <StatusBanner tone="success" title={t(state.notice)} /> : null}
       {state?.reason ? <StatusBanner tone="info" title={t(state.reason)} /> : null}
       <ErrorBanner error={error} />
@@ -61,9 +63,22 @@ export function Login() {
         </Button>
       </form>
       <p className="text-center text-small text-bb-muted">{t("auth.forgot")}</p>
+    </>
+  );
+}
+
+/** SCR-A03: owners sign in. */
+export function Login() {
+  const { t } = useTranslation();
+  return (
+    <PageShell title={t("auth.login")} aside={<LanguageSwitch tone="wall" />}>
+      <LoginForm />
       <p className="text-center">
-        <Link to="/register" className="font-semibold text-bb-primary underline">
-          {t("welcome.create_account")}
+        <Link to="/register" className="font-semibold text-bb-primary underline">{t("welcome.create_account")}</Link>
+      </p>
+      <p className="text-center text-small">
+        <Link to="/lender/login" className="inline-flex min-h-11 items-center gap-2 text-bb-primary underline">
+          <Landmark aria-hidden className="size-4" />{t("logbank.from_owner")}
         </Link>
       </p>
     </PageShell>

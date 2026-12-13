@@ -142,6 +142,9 @@ export function Welcome() {
                     <IconTile icon={icon} tone={tone} />{title}
                   </span>
                   <p className="flex-1 text-bb-muted">{text}</p>
+                  {icon === Landmark ? (
+                    <Link to="/lender/login" className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-bb-primary underline"><LogIn aria-hidden className="size-4" />{t("logbank.form")}</Link>
+                  ) : null}
                   <PhotoCredit slug={photo} className="text-bb-muted" />
                 </div>
               </li>
