@@ -308,6 +308,7 @@ def test_ut11_grounding() -> None:
     assert grounding.numbers("১৮,০০০ and 2,500.50") == {Decimal("18000"), Decimal("2500.50")}
     assert grounding.has_forbidden("Your loan is approved") and grounding.has_forbidden("আপনি ঋণের যোগ্য")
     assert not grounding.has_forbidden("The lender decides.")
+    assert not grounding.has_forbidden("পরিশোধযোগ্য কিস্তি Tk ১৮,০০০")  # payable, not eligible (live, 13 Dec)
 
 
 def test_advisor_no_llm_gives_help_menu(seeded, client, monkeypatch) -> None:  # noqa: F811
@@ -353,6 +354,17 @@ def test_advisor_grounded_reply_and_template_fallback(seeded, client, monkeypatc
     engine.dispose()
     assert [tuple(r) for r in rows] == [("ok", "passed"), ("ok", "failed"), ("ok", "failed"), ("error", "not_applicable"),
                                         ("ok", "passed")]
+
+
+def test_failed_answer_without_tools_uses_the_question(seeded, client, monkeypatch) -> None:  # noqa: F811
+    p = demo_profile(client, "01900000001", "Rahim Store")
+    url = f"/api/v1/profiles/{p['id']}/advisor/messages"
+    # live, 13 Dec: the model did not open the records -> the fixed answer still has the figure
+    use(monkeypatch, Fake("বিক্রি Tk ৯৯,৯৯৯।"))
+    r = client.post(url, json={"message": "এই মাসে আমার বিক্রি কত?"}).json()
+    assert r["mode"] == "template" and "৯৯,৯৯৯" not in r["reply"] and "এই মাসে" in r["reply"]
+    use(monkeypatch, Fake("বিক্রি Tk ৯৯,৯৯৯।"))  # last month: never answered with this month's figure
+    assert "নিচের বোতাম" in client.post(url, json={"message": "গত মাসে আমার বিক্রি কত?"}).json()["reply"]
 
 
 def test_sec19_tools_bound_to_session_profile(seeded, client, monkeypatch) -> None:  # noqa: F811

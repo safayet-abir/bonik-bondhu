@@ -15,6 +15,35 @@ broken, the app falls back to its earlier fixed assumption.
 method chosen on validation years by a rule fixed in advance → test years run once → shipped only if it beat the
 old fixed number. N is reported every time.
 
+## Every AI job in the app
+
+| Job | Who does it | What the person does | If the AI is off |
+|---|---|---|---|
+| Sort the day's news headlines | **Our own model**; a hosted LLM only when ours is unsure | Sees the news with its source and "not confirmed" | Keyword rules |
+| Size of a price-rise or price-fall what-if | **Our own model** | Reads it as "what if" | Fixed 15 % |
+| Size of a poor-harvest what-if: rice, potato, jute | **Our own models** | Same | Fixed 20 % |
+| Answer questions in the chat advisor | Hosted LLM, reading the owner's own records | Asks | Fixed templates with the same numbers |
+| Read a receipt photo into a draft entry | Hosted LLM | Checks and confirms the draft | Types the entry |
+| Turn "what is the loan for" into an item list | Hosted LLM; it never fills in a price | Adds prices and confirms | Types the items |
+
+Plain code, not AI, does all the money sums and decides the result of the Check.
+
+### How the news reaches the rest of the app
+
+Once a day the app searches the news for the places its owners and their suppliers are in. A headline that passes goes
+to the owner's news list, the supply graph, the advisor and, if the owner shares it, the lender's case file. A flood,
+fire or blockade at a supplier becomes a question: "test a 7-day delay?" Nothing is calculated until the owner says
+yes, and the result of the Check never changes.
+
+On 13 December 2026 we tested this on new shops and farms that are not in the demo data: 13 situations, all passing,
+with made-up headlines and every hosted LLM switched off (`backend/tests/api/test_news_new_scenarios.py`). They cover a
+flood at the main supplier, a fire at a small one, price news for the wrong kind of shop, an old story, the news site
+being down, an owner who says no, and records that changed after the Check. The work found two faults, now fixed:
+
+- **An owner who wrote in Bangla got no local news.** The app's own form suggests "সাভার" and "মুদি দোকান", but the
+  news matching knew only "Savar" and "grocery".
+- **News that did not happen was saved as if it had**, such as "price hike held back" or "highway reopens".
+
 ## Models in the app
 
 | Model | Used for | Data (licence) | Test (run once) | Result vs the old fixed number | Status |
@@ -43,7 +72,7 @@ depends far less on an outside vendor.
 After this test we added a check that drops a label the headline itself does not support. For example, "prices stable
 during Ramadan" is not a price rise. On the same 60 headlines the running setup went from 45 to 46 correct. Because
 the check was written from errors we had already seen, that is not a fresh test. The check also costs some real news:
-it drops 27 of 241 real price rises in our labelled set.
+it drops 27 of 241 real price rises and 8 of 142 real blockades in our labelled set.
 
 ## Trained and not shipped
 

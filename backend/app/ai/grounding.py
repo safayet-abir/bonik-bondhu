@@ -12,8 +12,9 @@ from decimal import Decimal, InvalidOperation
 BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SMALL = frozenset(Decimal(i) for i in range(1, 32))
+# পরিশোধযোগ্য = payable, উল্লেখযোগ্য = notable: not "eligible" (live, 13 Dec: an installment answer was thrown away)
 _FORBIDDEN = re.compile(r"\bapproved\b|\beligib\w*|credit score|probability of default|\bguaranteed?\b|"
-                        r"অনুমোদিত|যোগ্য|ক্রেডিট স্কোর", re.IGNORECASE)
+                        r"অনুমোদিত|(?<!পরিশোধ)(?<!উল্লেখ)যোগ্য|ক্রেডিট স্কোর", re.IGNORECASE)
 
 
 def numbers(text: str) -> set[Decimal]:

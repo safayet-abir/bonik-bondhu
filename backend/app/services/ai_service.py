@@ -240,7 +240,8 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
     if ok:
         return {"reply": ans.text, "language": lang, "tools_used": ans.tools_used, "grounded": True, "mode": "llm"}
     # SUG-23: discard the reply; answer from the tool the model used (numbers grounded by construction)
-    key = next((templates.TOOL_FOR[t] for t in ans.tools_used if t in templates.TOOL_FOR), None)
+    key = next((templates.TOOL_FOR[t] for t in ans.tools_used if t in templates.TOOL_FOR), None) \
+        or templates.asked_about(data.message)
     if has_forbidden(ans.text):
         reply = templates.LENDER_DECIDES[lang]
     elif key:

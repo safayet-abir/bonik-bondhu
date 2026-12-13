@@ -29,6 +29,8 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from ..models import BusinessProfile, FarmingSeason, NewsEvent, RiskScenario, Supplier
+from . import bd_geo
+from .price_risk_service import SHOP_WORDS
 
 EVENT_TYPES = ("flood_waterlogging", "market_fire", "hartal_road_blockade", "disease_outbreak", "price_shock",
                "policy_change", "factory_closure_layoffs", "market_eviction_relocation")
@@ -46,11 +48,18 @@ ALIASES = {
 FARM_INPUT_WORDS = ("fertilizer", "fertiliser", "urea", "seed", "pesticide", "diesel", "fuel", "irrigation", "tsp",
                     "dap", "mop", "সার", "বীজ", "কীটনাশক", "ডিজেল")
 
+# Goods and crops as owners write them -> the commodity word used on news rows.
+GOODS = {unicodedata.normalize("NFC", w): en for en, ws in {
+    "rice": "চাল ধান paddy dhan", "oil": "তেল", "soybean": "সয়াবিন", "onion": "পেঁয়াজ পিঁয়াজ onions",
+    "potato": "আলু potatoes", "lentil": "ডাল মসুর lentils dal", "sugar": "চিনি", "egg": "ডিম eggs",
+    "fertilizer": "সার fertiliser", "urea": "ইউরিয়া", "diesel": "ডিজেল"}.items() for w in ws.split()}
+
 
 def canon(value: str | None) -> str:
+    """One spelling per place, whether the owner typed it in Bangla (the form's own example) or in English."""
     if not value:
         return ""
-    v = re.sub(r"\s+", " ", value).strip().casefold()
+    v = re.sub(r"\s+", " ", bd_geo.english(value)).strip().casefold()
     v = re.sub(r"\s+(upazila|district|zila|sadar)$", "", v)
     return ALIASES.get(v, v)
 
@@ -60,7 +69,14 @@ def _canon_set(values: Iterable[str] | None) -> set[str]:
 
 
 def _words(text: str | None) -> set[str]:
-    return {w for w in re.split(r"[,;/|]+|\s+and\s+|\s+", (text or "").casefold()) if w}
+    text = unicodedata.normalize("NFC", text or "").casefold()
+    return {GOODS.get(w, w) for w in re.split(r"[,;/|]+|\s+and\s+|\s+", text) if w}
+
+
+def _shop_sectors(category: str | None) -> set[str]:
+    """The shop's own words, plus `grocery` for any food shop ("মুদি দোকান", "Rice shop"): the price model's rule."""
+    c = unicodedata.normalize("NFC", category or "").casefold()
+    return {s for s in (canon(category), "grocery" if any(w in c for w in SHOP_WORDS) else "") if s}
 
 
 # --------------------------------------------------------------------------- matching
@@ -81,9 +97,9 @@ def _in_area(event: NewsEvent, district: str | None, upazila: str | None) -> boo
     return bool(district) and canon(district) in _canon_set(event.districts)
 
 
-def _relevant_to_supplier(event: NewsEvent, category: str, supplier: Supplier) -> bool:
+def _relevant_to_supplier(event: NewsEvent, own: set[str], supplier: Supplier) -> bool:
     sectors = _canon_set(event.sectors)
-    if not sectors or category in sectors:
+    if not sectors or own & sectors:
         return True
     goods = _words(supplier.goods_supplied)
     return any(_words(c) & goods for c in event.commodities or ())
@@ -129,7 +145,7 @@ def match(db: Session, profile: BusinessProfile, as_of: date,
     events = candidates(db, as_of)
     if not events:
         return []
-    category = canon(profile.business_category)
+    own = _shop_sectors(profile.business_category)
     suppliers = list(db.scalars(select(Supplier).where(Supplier.profile_id == profile.id,
                                                        Supplier.is_active.is_(True))
                                 .order_by(Supplier.created_at)))
@@ -137,8 +153,8 @@ def match(db: Session, profile: BusinessProfile, as_of: date,
     suppliers.sort(key=lambda s: -(shares.get(s.id) or 0))
     crops: set[str] = set()
     if profile.activity_type == "crop_farm":
-        crops = _canon_set(db.scalars(select(FarmingSeason.crop_name).where(
-            FarmingSeason.profile_id == profile.id, FarmingSeason.status != "closed")))
+        crops = set().union(*(_words(c) for c in db.scalars(select(FarmingSeason.crop_name).where(
+            FarmingSeason.profile_id == profile.id, FarmingSeason.status != "closed"))))
     out: list[Match] = []
     for e in events:
         m = Match(e)
@@ -147,13 +163,13 @@ def match(db: Session, profile: BusinessProfile, as_of: date,
             m.reasons.append("location")
         if local:
             for s in suppliers:
-                if _in_area(e, s.district, s.upazila) and _relevant_to_supplier(e, category, s):
+                if _in_area(e, s.district, s.upazila) and _relevant_to_supplier(e, own, s):
                     m.reasons.append("supplier_location")
                     m.supplier = s
                     break
-        sector = bool(category) and category in _canon_set(e.sectors)
+        sector = bool(own & _canon_set(e.sectors))
         # A farm buys inputs: a fertiliser/diesel price shock is relevant even though it is not its crop.
-        commodity = bool(crops & _canon_set(e.commodities)) or (
+        commodity = any(crops & _words(c) for c in e.commodities or ()) or (
             profile.activity_type == "crop_farm" and e.event_type == "price_shock" and is_farm_input_shock(e))
         if not local or m.reasons:
             if sector:
