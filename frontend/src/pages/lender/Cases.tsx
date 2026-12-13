@@ -81,7 +81,8 @@ export function Cases() {
             {c.applicant?.is_demo ? <DemoBadge /> : null}
           </p>
           <p className="text-small text-bb-muted">
-            {[c.applicant ? t(`profile.type.${c.applicant.activity_type}`) : null, c.assessment_status ? t(STATUS_KEY[c.assessment_status]) : null].filter(Boolean).join(" · ")}
+            {[c.applicant ? t(`profile.type.${c.applicant.activity_type}`) : null, c.assessment_status ? t(STATUS_KEY[c.assessment_status]) : null,
+              open(c) && c.checked ? t("desk.checked", { done: n(c.checked), all: n(c.checks_total) }) : null].filter(Boolean).join(" · ")}
           </p>
           <p className={`mt-0.5 text-small font-semibold ${open(c) && (c.owner_replied || !c.last_read_at) ? "text-bb-info" : open(c) && c.meeting?.status === "confirmed" && !c.meeting.is_past ? "text-bb-success" : ""}`}>{next}</p>
         </div>

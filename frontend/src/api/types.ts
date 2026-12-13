@@ -416,6 +416,8 @@ export type LenderCase = {
   last_read_at: string | null;
   /** The owner answered and nobody at this lender has opened it yet. */
   owner_replied: boolean;
+  checked: number;
+  checks_total: number;
   meeting: { status: Meeting["status"]; at: string | null; is_past: boolean } | null;
 };
 
@@ -455,6 +457,9 @@ export type Meeting = {
   owner_note: string | null; officer: string | null; created_at: string;
 };
 
+/** One line of the lender's private checklist; state null = not looked at yet. */
+export type CaseCheck = { item: string; state: "ok" | "problem" | null; note: string | null; officer: string | null; at: string | null };
+
 export type ConsentActivity = {
   thread: TalkMessage[];
   meeting: Meeting | null;
@@ -486,6 +491,7 @@ export type CaseFile = {
             decided_at: string | null; events: ReviewEvent[] } | null;
   thread: TalkMessage[];
   meeting: Meeting | null;
+  checks: CaseCheck[];
   cib_notice_key: string;
   banner_key: string | null;
   /** Public World Bank figures shown next to the snapshot (not part of it). Absent before SUG-58. */

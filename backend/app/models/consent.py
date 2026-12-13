@@ -104,3 +104,16 @@ class CaseMeeting(Base):
     status: Mapped[str] = mapped_column(default="proposed")
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = created_at_col()
+
+
+class CaseCheck(Base):
+    """One line of the lender's private checklist (SUG-76). No row = not looked at yet. Never shown to the owner."""
+
+    __tablename__ = "case_checks"
+
+    consent_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("consents.id"), primary_key=True)
+    item: Mapped[str] = mapped_column(primary_key=True)
+    state: Mapped[str]
+    note: Mapped[str | None]
+    officer_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("lender_officers.user_id"))
+    updated_at: Mapped[datetime] = created_at_col()

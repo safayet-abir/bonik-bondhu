@@ -2,7 +2,7 @@
 import {
   AlertTriangle, CheckCircle2, ChevronDown, Copy, ExternalLink, FileCheck2, Fingerprint as FingerprintIcon, Globe, HandCoins, HelpCircle, IdCard,
   Landmark, ListChecks, Lock, MessageSquare, MinusCircle, Newspaper, NotebookPen, NotebookText, ShieldCheck, Sprout, Store, TrendingUp, Truck,
-  Umbrella, Wallet, XCircle, type LucideIcon,
+  SlidersHorizontal, Umbrella, Wallet, XCircle, type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +27,7 @@ import { formatNumber, formatTaka } from "../../lib/format";
 import { benchmarkText } from "../../lib/sharing";
 import { CaseBrief, whatIfs } from "./CaseBrief";
 import { LenderShell } from "./LenderShell";
+import { Checklist, TermsTrial } from "./LenderTools";
 
 type S = Record<string, any>;
 
@@ -205,7 +206,7 @@ function FinancingSection({ fr }: { fr: S }) {
 }
 
 /** Places in the file, in reading order; an empty one gets no tab. */
-const PLACES = ["brief", "cash", "request", "money", "risks", "news", "papers"] as const;
+const PLACES = ["brief", "cash", "terms", "request", "money", "risks", "news", "papers"] as const;
 type Place = (typeof PLACES)[number];
 
 function Group({ id, two, children }: { id: Place; two?: boolean; children: ReactNode }) {
@@ -237,20 +238,24 @@ function Index({ places }: { places: Place[] }) {
   );
 }
 
+/** Own terms need a finished check in the shared copy. */
+const canTry = (s: S) => ["shop_due_dates", "crop_harvest"].includes(s.financing_request?.assessment?.base_result?.kind);
+
 function placesOf(s: S): Place[] {
   const has: Record<Place, boolean> = {
-    brief: !!s.financing_request, cash: !!s.financing_request, request: !!s.financing_request || !!s.season_summary,
+    brief: !!s.financing_request, cash: !!s.financing_request, terms: canTry(s), request: !!s.financing_request || !!s.season_summary,
     money: !!(s.money_summary || s.forecast || s.obligations), risks: !!(s.financing_request || s.supplier_risk), news: !!s.news_signals, papers: true,
   };
   return PLACES.filter((p) => has[p]);
 }
 
-function Sections({ c }: { c: CaseFileT }) {
+function Sections({ c, onWrite }: { c: CaseFileT; onWrite: (text: string) => void }) {
   const { t, tk, num, day } = useFmt();
   const s = c.snapshot.sections as S;
   return (
     <>
       {s.financing_request ? <Group id="cash"><CashSection fr={s.financing_request} /></Group> : null}
+      {canTry(s) ? <Group id="terms"><Section title={t("terms.title")} icon={SlidersHorizontal} tone="turmeric"><TermsTrial c={c} onWrite={onWrite} /></Section></Group> : null}
       <Group id="request">
       {s.financing_request ? <FinancingSection fr={s.financing_request} /> : null}
       {s.season_summary ? (
@@ -384,7 +389,7 @@ function Fingerprint({ c }: { c: CaseFileT }) {
   );
 }
 
-function ReviewPanel({ c, onSaved }: { c: CaseFileT; onSaved: () => void }) {
+function ReviewPanel({ c, draft, onSaved }: { c: CaseFileT; draft: { text: string; n: number }; onSaved: () => void }) {
   const { t, day } = useFmt();
   const [note, setNote] = useState("");
   const [decision, setDecision] = useState<Decision>("refer");
@@ -393,7 +398,10 @@ function ReviewPanel({ c, onSaved }: { c: CaseFileT; onSaved: () => void }) {
   const [error, setError] = useState<unknown>(null);
   const [fields, setFields] = useState<FieldErrors>({});
   const rv = c.review;
-  const [act, setAct] = useState<"ask" | "note" | "decide">("ask");
+  const [act, setAct] = useState<"ask" | "check" | "note" | "decide">("ask");
+  const [checks, setChecks] = useState(c.checks);
+  useEffect(() => { if (draft.n) setAct("ask"); }, [draft.n]);
+  const cib = checks.find((k) => k.item === "cib");
 
   async function send(kind: string, body: Record<string, unknown>, reset: () => void) {
     setBusy(kind);
@@ -436,18 +444,19 @@ function ReviewPanel({ c, onSaved }: { c: CaseFileT; onSaved: () => void }) {
         <MeetingOffer lastDay={c.consent.valid_until}
                       onOffer={(body) => api(`/lender/cases/${c.consent.id}/meetings`, { method: "POST", body }).then(onSaved)} />
       ) : null}
-      <div role="group" aria-label={t("lender.review_panel")} className="grid grid-cols-3 gap-1 rounded-xl border-2 border-bb-iron bg-bb-bg p-1">
-        {([["ask", MessageSquare], ["note", Lock], ["decide", FileCheck2]] as const).map(([k, Icon]) => (
+      <div role="group" aria-label={t("lender.review_panel")} className="grid grid-cols-4 gap-1 rounded-xl border-2 border-bb-iron bg-bb-bg p-1">
+        {([["ask", MessageSquare], ["check", ListChecks], ["note", Lock], ["decide", FileCheck2]] as const).map(([k, Icon]) => (
           <button key={k} type="button" aria-pressed={act === k} onClick={() => setAct(k)}
-                  className={`flex min-h-12 items-center justify-center gap-1.5 rounded-lg px-1 font-semibold ${act === k ? "bg-bb-wall text-white" : "hover:bg-bb-primary-soft"}`}>
+                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-small font-semibold ${act === k ? "bg-bb-wall text-white" : "hover:bg-bb-primary-soft"}`}>
             <Icon aria-hidden className="size-4 shrink-0" />{t(`review.act.${k}`)}
           </button>
         ))}
       </div>
       {act === "ask" ? (
-        <Talk items={c.thread} side="lender" them={t("talk.owner")} open
+        <Talk key={draft.n} draft={draft.text} items={c.thread} side="lender" them={t("talk.owner")} open
               onSend={(body) => api(`/lender/cases/${c.consent.id}/events`, { method: "POST", body: { event_type: "info_request", body } }).then(onSaved)} />
       ) : null}
+      {act === "check" ? <Checklist cid={c.consent.id} checks={checks} onChange={setChecks} /> : null}
       {act === "note" ? (
         <div className="flex flex-col gap-3">
           {area("note", note, setNote, t("lender.note"), t("lender.note_hint"))}
@@ -457,6 +466,10 @@ function ReviewPanel({ c, onSaved }: { c: CaseFileT; onSaved: () => void }) {
       ) : null}
       {act === "decide" ? (
         <div className="flex flex-col gap-3">
+          {cib?.state !== "ok" ? (
+            <button type="button" onClick={() => setAct("check")} className="flex gap-2 rounded-lg bg-tile-turmeric p-2.5 text-left text-small font-semibold">
+              <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />{t(cib?.state === "problem" ? "check.cib_problem" : "check.cib_open")}</button>
+          ) : null}
           <p className="font-semibold">{t("lender.decision")}</p>
           <Chips label={t("lender.decision")} value={decision} onChange={setDecision}
                  options={(["proceed", "refer", "decline"] as Decision[]).map((d) => ({ value: d, label: t(`decision.${d}`) }))} />
@@ -491,6 +504,7 @@ export function CaseFile() {
   const { cid } = useParams();
   const [c, setC] = useState<CaseFileT | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [draft, setDraft] = useState({ text: "", n: 0 });
 
   const load = useCallback(() => {
     api<CaseFileT>(`/lender/cases/${cid}`).then(setC).catch(setError);
@@ -512,9 +526,12 @@ export function CaseFile() {
             <div className="flex min-w-0 flex-col gap-5">
               <Index places={placesOf(c.snapshot.sections as S)} />
               <CaseBrief c={c} />
-              <Sections c={c} />
+              <Sections c={c} onWrite={(text) => {
+                setDraft((d) => ({ text, n: d.n + 1 }));
+                document.getElementById("review")?.scrollIntoView({ block: "start" });
+              }} />
             </div>
-            <div id="review" className="scroll-mt-20 lg:sticky lg:top-2 lg:max-h-[calc(100dvh-1rem)] lg:self-start lg:overflow-y-auto lg:pb-1 lg:pr-1"><ReviewPanel c={c} onSaved={load} /></div>
+            <div id="review" className="scroll-mt-20 lg:sticky lg:top-2 lg:max-h-[calc(100dvh-1rem)] lg:self-start lg:overflow-y-auto lg:pb-1 lg:pr-1"><ReviewPanel c={c} draft={draft} onSaved={load} /></div>
           </div>
         </>
       ) : null}
