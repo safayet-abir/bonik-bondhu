@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     HIGH_DEPENDENCY_SHARE: Decimal = Decimal("0.50")  # SUG-10
     # Daily automatic news collection inside the app (SUG-45); 0 = off (CLI `fetch-news` still works)
     NEWS_FETCH_HOURS: int = 0
+    # Who labels the collected headlines: "own" = our own model first, a vendor only for the ones it is unsure of;
+    # "llm" = vendors first, our model when they are off or fail (F7). Model file missing -> "llm" behaviour.
+    NEWS_CLASSIFIER: Literal["own", "llm"] = "own"
     DEMO_PASSWORD: str = ""
     LOG_LEVEL: str = "INFO"
     # Built React app served by FastAPI (TRD §3 "Build"); empty = default path

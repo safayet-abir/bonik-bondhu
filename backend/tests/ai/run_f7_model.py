@@ -27,7 +27,7 @@ def main() -> None:
         lb = news_model.label(it["title"])
         rule = rules_of(it)
         picked = news_feed.decide({"rule": rule, "lang": it["lang"], "district": it["district"],
-                                   "upazila": it["upazila"]}, lb, 0.0)
+                                   "upazila": it["upazila"], "title": it["title"]}, lb, 0.0)
         rows.append({**it, "rules": rule[0] if rule else "none", "model": lb.event_type, "conf": lb.confidence,
                      "places": lb.upazilas + lb.districts, "combined": picked[0][0] if picked else "none",
                      "flagged": bool(picked and picked[1] == news_service.AI_CURATOR)})

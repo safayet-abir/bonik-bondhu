@@ -9,8 +9,9 @@ import json
 import pytest
 
 from app import news_feed
-from app.ai import news_model
-from app.services import news_service
+from app.ai import news_classify, news_model
+from app.config import get_settings
+from app.services import ai_service, news_service
 from tests.api.test_news_ai_f7 import (BN_ELSEWHERE, BN_FIRE, FIRE_AGREE, FIRE_DISAGREE, INJECT, RAIN, collect,
                                        good_model, use_ai)
 from tests.api.test_risk_p4 import seeded  # noqa: F401  (fixture)
@@ -72,6 +73,21 @@ def test_broken_model_is_refused(broken, tmp_path, monkeypatch) -> None:
     news_model._table = news_model._UNSET
     assert news_model.table() is None  # unusable file -> keyword rules only, never a crash
     news_model.set_table(None)
+
+
+def test_own_first_asks_the_vendor_only_when_unsure(seeded, monkeypatch) -> None:  # noqa: F811
+    use_model()
+    sent = use_ai(monkeypatch, good_model)
+    monkeypatch.setattr(get_settings(), "NEWS_CLASSIFIER", "own")
+    assert news_feed.classifier() is None and news_feed.fallback() is ai_service.classify_headlines
+    rows = collect(seeded, news_feed.classifier(), news_feed.fallback())
+    asked = [s["title"] for s in sent[0]]
+    confidence = {t: news_model.label(t).confidence for t in (FIRE_AGREE, FIRE_DISAGREE, RAIN, BN_FIRE, INJECT)}
+    assert asked and all(news_model.label(t).confidence < news_classify.MIN_CONFIDENCE for t in asked)
+    assert any(c >= news_classify.MIN_CONFIDENCE for c in confidence.values())  # the sure ones were not sent
+    assert all("our own trained model" not in r["summary"] for r in rows if r["headline"] in asked)
+    news_model.set_table(None)
+    assert news_feed.fallback() is None  # no model file -> vendors first as before, no extra fallback call
 
 
 def key(rows):

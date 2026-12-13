@@ -3,14 +3,17 @@ news search. Covers keyword rules, headline-place rule, corroboration,
 never overwriting a person's curation, the farm-input match and labels."""
 from __future__ import annotations
 
+import unicodedata
 from datetime import timedelta
 from email.utils import format_datetime
 
 import httpx
+import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from app import news_feed
+from app.ai import news_classify
 from app.core.clock import today, utcnow
 from app.services import news_service
 from tests.api.test_risk_p4 import demo_profile, seeded  # noqa: F401  (fixture)
@@ -24,6 +27,54 @@ def test_classify_rules() -> None:
     assert c("Chickpea, rice, sugar prices rise") == ("price_shock", ["grocery"], ["rice", "sugar"])
     assert c("Govt cuts Aman rice buying prices despite rising farm costs") is None  # falling price
     assert c("Ceasefire talks continue") is None and c("Savar team wins cricket final") is None
+    # live run 9 Dec 2026: a minister saying prices will NOT rise is not a price rise
+    assert c("No reason for soybean oil price hike during Ramadan: Commerce minister") is None
+    assert c("Soybean oil price up Tk 3 a litre")[0] == "price_shock"
+
+
+@pytest.mark.parametrize("title,event,ok", [
+    # real wrong labels from the 9 Dec 2026 local run (our model / rules)
+    ("Soybean oil prices to remain stable during Ramadan", "price_shock", False),
+    ("No more soybean oil hikes before Ramadan: Minister", "price_shock", False),
+    ("White Sugar Price in Bangladesh 2026: Weekly Prices", "price_shock", False),
+    ("রমজানে তেলের দাম বাড়বে না: বাণিজ্যমন্ত্রী", "price_shock", False),
+    ("ডিম, ব্রয়লার মুরগি ও মাছের দাম স্থিতিশীল", "price_shock", False),
+    ("কালিয়াকৈরে শতাধিক কারখানায় উৎপাদন সচল", "factory_closure_layoffs", False),
+    ("Bangladesh garment factories reopen after Sheikh Hasina's flight", "factory_closure_layoffs", False),
+    # real events stay
+    ("ফুলবাড়ীতে চার দিনের ব্যবধানে পেঁয়াজের দাম বাড়ল ১৪ টাকা", "price_shock", True),
+    ("কুষ্টিয়ায় চালের দাম বেড়েছে কেজিতে ২-৪ টাকা", "price_shock", True),
+    ("ভরা মৌসুমেও কেন অস্থির চাল বাজার", "price_shock", True),          # অস্থির ≠ স্থির
+    ("Bangladesh raises soybean oil prices by Tk 8 a litre", "price_shock", True),
+    ("কালিয়াকৈরে আবার ৩ কারখানা অনির্দিষ্টকালের জন্য বন্ধ ঘোষণা", "factory_closure_layoffs", True),
+    ("Keya Group lays off 613 workers at four Gazipur factories", "factory_closure_layoffs", True),
+    ("Savar fire guts 30 shops", "market_fire", True),
+    # 13 Dec local run + test C person check
+    ("কালিয়াকৈর যুবদলের নেতৃত্বে রাজপথ কাঁপালো, বিক্ষোভ মিছিল", "hartal_road_blockade", False),  # a party rally
+    ("কালিয়াকৈরে ঢাকা-টাঙ্গাইল মহাসড়কে-অগ্নিসন্ত্রাস ও নৈরাজ্যের প্রতিবাদে যুবদলের বিশাল বিক্ষোভ মিছিল",
+     "hartal_road_blockade", False),
+    ("ছাত্রদলের মিছিলে মহাসড়ক অবরোধ", "hartal_road_blockade", True),
+    ("সবজির সঙ্গে ডিম-মাছ-চালেও আগুন", "market_fire", False),           # "prices on fire"
+    ("গাজীপুরে তিন কারখানায় শ্রমিকদের বিক্ষোভ", "hartal_road_blockade", True),
+    ("Garment protest halts Dhaka–Chittagong highway in Sonargaon", "hartal_road_blockade", True),
+    ("মিরপু‌রে সড়ক অব‌রোধ", "hartal_road_blockade", True),       # zero-width joiners ignored
+    ("গাজীপুরে ঝুটগুদামে আগুন, নিয়ন্ত্রণে কাজ করছে ফায়ার সার্ভিসের চারটি ইউনিট", "market_fire", True),
+    ("১২ জেলায় বন্যার আশঙ্কা", "flood_waterlogging", True),             # floods not checked (cost > gain)
+])
+def test_evidence_rule(title, event, ok) -> None:
+    assert news_feed.evidence_ok(title, event) is ok
+    # the same headline in NFD (ড + nukta) gives the same answer
+    assert news_feed.evidence_ok(unicodedata.normalize("NFD", title), event) is ok
+
+
+def test_decide_drops_a_label_the_headline_does_not_carry() -> None:
+    L = news_classify.Label
+    c = {"rule": None, "lang": "en", "district": None, "upazila": None,
+         "title": "Soybean oil prices to remain stable during Ramadan"}
+    stable = L(i=0, event_type="price_shock", districts=[], upazilas=[], commodities=["soybean oil"], confidence=0.9)
+    assert news_feed.decide(c, stable, 0.0) is None
+    up = {**c, "title": "Soybean oil price up Tk 3 a litre"}
+    assert news_feed.decide(up, stable, 0.0)[0] == ("price_shock", ["grocery"], ["soybean oil"])
 
 
 def _rss(*items: tuple[str, str, int]) -> str:
@@ -88,6 +139,34 @@ def test_collect_import_and_owner_view(seeded, client) -> None:  # noqa: F811
     items = client.get(f"/api/v1/profiles/{farm['id']}/news-signals").json()["items"]
     fert = next(i for i in items if i["event_type"] == "price_shock")
     assert fert["match_reasons"] == ["commodity"]  # a farm-input price rise reaches the farm
+
+
+def test_foreign_price_filter() -> None:
+    assert news_feed.foreign_price("US average diesel price rises to record $5.90 a gallon: AAA")
+    assert news_feed.foreign_price("ভোজ্যতেলের দাম বিশ্বে কমছে, আন্তর্জাতিক বাজারে") is True
+    assert not news_feed.foreign_price("Give us cheaper rice: Dhaka shoppers")  # "us" is not the US
+    assert not news_feed.foreign_price("India onion export ban pushes Bangladesh prices up")  # names Bangladesh
+
+
+def test_old_auto_rows_the_rules_now_reject_are_removed(seeded) -> None:  # noqa: F811
+    d1 = (today() - timedelta(days=1)).isoformat()
+    rows = [("Soybean oil prices to remain stable during Ramadan", news_service.AI_CURATOR, "a"),
+            ("US average diesel price rises to record $5.90 a gallon: AAA", news_service.AUTO_CURATOR, "b"),
+            ("Soybean oil price up Tk 3 a litre", news_service.AI_CURATOR, "c"),
+            ("Rice prices stable (a person kept this)", "person", "d")]
+    engine = create_engine(seeded)
+    with engine.begin() as conn:
+        for h, by, k in rows:
+            conn.execute(text(
+                "INSERT INTO news_events (headline, headline_lang, source_name, source_url, published_date, event_type, "
+                "source_count, dedup_key, is_demo, curated_by) VALUES (:h, 'en', 'Paper', 'https://p.example/' || :k, "
+                ":d, 'price_shock', 1, :k, false, :by)"), {"h": h, "d": d1, "k": f"old-{k}", "by": by})
+    with Session(engine) as db, db.begin():
+        report = news_service.drop_unsupported(db, news_feed.still_supported, news_service.ImportReport())
+    with engine.connect() as conn:
+        left = set(conn.execute(text("SELECT dedup_key FROM news_events WHERE dedup_key LIKE 'old-%'")).scalars())
+    engine.dispose()
+    assert report.removed == 2 and left == {"old-c", "old-d"}
 
 
 def test_watch_places_skip_whole_district_when_upazilas_known(seeded) -> None:  # noqa: F811

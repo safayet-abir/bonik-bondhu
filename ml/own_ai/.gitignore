@@ -1,0 +1,6 @@
+# model files go to the HF Space / model repo, not git; training data is rebuilt by make_data.py
+news/out/
+llm/out/
+llm/data/*.jsonl
+*.gguf
+*.onnx

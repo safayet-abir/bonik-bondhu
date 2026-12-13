@@ -19,15 +19,15 @@ from __future__ import annotations
 import csv
 import re
 import uuid
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
-from sqlalchemy import or_, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
-from ..models import BusinessProfile, FarmingSeason, NewsEvent, Supplier
+from ..models import BusinessProfile, FarmingSeason, NewsEvent, RiskScenario, Supplier
 
 EVENT_TYPES = ("flood_waterlogging", "market_fire", "hartal_road_blockade", "disease_outbreak", "price_shock",
                "policy_change", "factory_closure_layoffs", "market_eviction_relocation")
@@ -154,6 +154,7 @@ class ImportReport:
     inserted: int = 0
     updated: int = 0
     skipped: int = 0
+    removed: int = 0
     rejected: list[tuple[int, str]] = field(default_factory=list)
 
 
@@ -254,5 +255,21 @@ def import_rows(db: Session, clean_rows: list[dict], report: ImportReport | None
                 setattr(existing, k, v)
             existing.source_count = max(existing.source_count, len(sources))
             report.updated += 1
+    db.flush()
+    return report
+
+
+def drop_unsupported(db: Session, keep: Callable[[NewsEvent], bool], report: ImportReport) -> ImportReport:
+    """Delete automatically collected events that today's rules reject (e.g. a 'prices stable' row saved before the
+    evidence rule), with the what-ifs we proposed from them that no owner answered. Never touches a person-curated
+    row or one whose what-if an owner confirmed or dismissed."""
+    answered = select(RiskScenario.news_event_id).where(RiskScenario.news_event_id.is_not(None),
+                                                        RiskScenario.status != "proposed")
+    for e in db.scalars(select(NewsEvent).where(NewsEvent.curated_by.in_(AUTO_CURATORS),
+                                                NewsEvent.id.not_in(answered))).all():
+        if not keep(e):
+            db.execute(delete(RiskScenario).where(RiskScenario.news_event_id == e.id))
+            db.delete(e)
+            report.removed += 1
     db.flush()
     return report
