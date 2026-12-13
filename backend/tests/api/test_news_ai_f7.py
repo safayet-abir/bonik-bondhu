@@ -10,7 +10,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app import news_feed
-from app.ai import news_classify
+from app.ai import news_classify, news_model
+from app.config import get_settings
 from app.ai.provider import Reply
 from app.core.clock import today
 from app.models import NewsEvent
@@ -110,13 +111,20 @@ def use_ai(monkeypatch, reply_fn) -> list:
             return Reply(text=reply_fn(items), tool_calls=[], provider="gemini", model="fake")
 
     monkeypatch.setattr(ai_service, "providers", lambda feature: [P()])
+    monkeypatch.setattr(get_settings(), "NEWS_CLASSIFIER", "llm")  # vendors first (F7); the default is own-only
     return sent
 
 
-def collect(db_url, classifier):
+def test_own_only_never_calls_a_vendor(monkeypatch) -> None:
+    use_ai(monkeypatch, good_model)
+    monkeypatch.setattr(get_settings(), "NEWS_CLASSIFIER", "own")
+    assert news_feed.classifier() is (None if news_model.table() is not None else ai_service.classify_headlines)
+
+
+def collect(db_url, classifier, fallback=None):
     engine = create_engine(db_url)
     with Session(engine) as db, httpx.Client(transport=httpx.MockTransport(_handler)) as fake:
-        rows = news_feed.collect(db, today(), fake, classifier)
+        rows = news_feed.collect(db, today(), fake, classifier, fallback)
     engine.dispose()
     return rows
 

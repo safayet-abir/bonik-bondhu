@@ -1,22 +1,26 @@
 """Daily news collector (SUG-45). Never real-time; never runs inside a request.
 
 Google News RSS search (free, no key) for the areas our owners and their
-suppliers are in, plus national price searches -> headlines classified by
-fixed keyword rules -> the same validation, dedup and corroboration as the
-curated CSV (news_service.import_rows). We store headline, outlet, link and
-date only; the summary is our own sentence, never article text. Rows are
-marked `curated_by = auto-news-search` and the UI says "collected
-automatically, not checked by a person"; any scenario they propose still
-waits for the owner. A person's curated event is never overwritten.
-
-shortcut: English-language headlines only (Bangla place names would need a
-gazetteer); add one to also search Bangla outlets."""
+suppliers are in (English and Bangla editions), plus national price searches
+-> headlines labelled by our own trained model (app/ai/news_model.py;
+NEWS_CLASSIFIER=own, a vendor is asked only for headlines the model is unsure
+of) or by fixed keyword rules when the model file is missing -> an evidence
+rule drops labels the headline itself does not carry (CHECKS) and foreign
+prices are skipped -> the same validation, dedup and corroboration as the
+curated CSV (news_service.import_rows). Each run also removes older auto rows
+the current rules reject, unless a what-if scenario points at them. We store
+headline, outlet, link and date only; the summary is our own sentence, never
+article text. Rows are `curated_by = auto-news-search | auto-news-ai` and the
+UI says "collected automatically, not checked by a person"; any scenario they
+propose still waits for the owner. A person's curated event is never
+overwritten."""
 from __future__ import annotations
 
 import logging
 import re
 import threading
 import time
+import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 from email.utils import parsedate_to_datetime
@@ -60,12 +64,78 @@ COMMODITIES = {"rice": ["grocery"], "edible oil": ["grocery"], "soybean oil": ["
                "fertiliser": [], "fertilizer": [], "urea": [], "diesel": []}
 
 
+# Evidence the headline itself must carry for a price rise or a closure, whoever labelled it (keyword rules, our
+# model or the LLM). Real errors in the 9 Dec 2026 local run: "Soybean oil prices to remain stable during Ramadan",
+# "No reason for soybean oil price hike during Ramadan", "কালিয়াকৈরে শতাধিক কারখানায় উৎপাদন সচল" were saved
+# as a price rise / a closure. Bangla words match inside a word on purpose (বাড়ল, বাড়ছে, বন্ধের ...).
+def _nfc(pattern: str) -> re.Pattern:
+    # ড়/ঢ়/য় come precomposed or as letter + nukta; compare both sides in NFC (as news_model does)
+    return re.compile(unicodedata.normalize("NFC", pattern), re.IGNORECASE)
+
+
+RISE = _nfc(r"\b(?:rises?|rising|rose|hikes?|hiked|soar\w*|jump\w*|surg\w*|spik\w*|spiral\w*|increase[sd]?|up|"
+            r"higher|costlier|dearer|pricey|pricier|tops?|cross(?:es|ed)?|climb\w*|skyrocket\w*|raises?|raised|"
+            r"record high|all-time high|out of reach|through the roof)\b|"
+            r"বাড়|বেড়|বৃদ্ধি|ঊর্ধ্বমুখী|চড়া|চড়েছে|লাগামহীন|লাগামছাড়া|(?<!গু)দাম[^,।:]*আগুন|বেশি দাম|বাজার গরম|অস্থির|"
+            r"ছাড়িয়ে|ছাড়াল")
+NO_RISE = _nfc(r"\bno\b[^.:;|]*\bhikes?\b|\bno reason\b|\bnot (?:be )?(?:raised|increased|hiked)\b|"
+               r"\bwon'?t (?:rise|increase|go up)\b|\bstable\b|\bstabili[sz]\w*|\bunchanged\b|\bsteady\b|"
+               r"\bprices? (?:\w+ )?(?:falls?|fell|drops?|dropped|declin\w*|cut|lowered|eases?|eased)\b|"
+               r"\b(?:cheaper|price cut)\b|"
+               r"বাড়বে না|বাড়ছে না|বাড়েনি|বাড়ানো হবে না|বাড়ানো যাবে না|বাড়ার কোনো কারণ নেই|স্থিতিশীল|"
+               r"(?<!অ)স্থির|অপরিবর্তিত|দাম[^,।:]*কম(?:েছে|ল|লো|ছে|বে|ানো)|নিম্নমুখী")
+CLOSED = _nfc(r"\b(?:clos(?:e|es|ed|ing|ure)|shut\w*|lay(?:s|ing)?[- ]?offs?|laid off|lockout|locked out|"
+              r"halt\w*|liquidat\w*)\b|বন্ধ|ছাঁটাই|লে-?অফ|লে অফ|সাধারণ ছুটি|ছুটি ঘোষণা|চাকরি হারা")
+
+
+# 13 Dec local run: a party rally ("রাজপথ কাঁপালো, বিক্ষোভ মিছিল") saved as a road blockade. Worker protests stay
+# (the two-LLM labels count them, and wage unrest near suppliers is what P4 is for); "দামে আগুন" is not a fire.
+# No flood check: on the 3,358 labelled headlines it lost 31/125 real floods to remove 1/34 false alarms.
+BLOCKED = _nfc(r"\b(?:block\w*|hartals?|strikes?|standstill|gridlock|siege|lockdown|shutdown|disrupt\w*|"
+               r"tailbacks?|suspend\w*|halt\w*|protest\w*|unrest|clash\w*|curfew|vandali[sz]\w*|violen\w*)\b|"
+               r"অবরোধ|অবরুদ্ধ|ব্লকেড|হরতাল|ধর্মঘট|লকডাউন|শাটডাউন|চলাচল বন্ধ|সড়ক বন্ধ|যোগাযোগ বন্ধ|বন্ধ রেল|"
+               r"সড়কে আটকা|যানজট|স্থবির|কারফিউ|মহাসড়ক|সড়কে নাম|সংঘর্ষ|শ্রমিক[^,।:]*বিক্ষোভ|বিক্ষোভ[^,।:]*শ্রমিক")
+# a party march "on the highway" (two rows in the 13 Dec run) is a blockade only if the headline says the road shut
+RALLY = _nfc(r"মিছিল|যুবদল|ছাত্রদল|যুবলীগ|ছাত্রলীগ|\brall(?:y|ies)\b|\bprocessions?\b")
+ROAD_SHUT = _nfc(r"\b(?:block\w*|hartals?|strikes?|standstill|gridlock|tailbacks?|halt\w*|clash\w*)\b|"
+                 r"অবরোধ|অবরুদ্ধ|হরতাল|ধর্মঘট|চলাচল বন্ধ|সড়ক বন্ধ|যানজট|সংঘর্ষ")
+FIRE = _nfc(r"\b(?:fire|blaze|gutted|burn\w*|ablaze|torch\w*)\b|আগুন|অগ্নি|পুড়|ভস্মীভূত")
+FIRE_PLACE = _nfc(r"\b(?:markets?|bazaa?rs?|shops?|stalls?|stores?|warehouses?|godowns?|haat|factory|"
+                  r"factories|mills?|buildings?|branch)\b|বাজার|মার্কেট|দোকান|হাট|গুদাম|বিপণি|শপিং|কারখানা|"
+                  r"ভবন|মিল|ইঞ্জিন|দমকল|ফায়ার সার্ভিস")
+PRICE_FIRE = _nfc(r"(?<!গু)দাম[^,।:]*আগুন|আগুন[^,।:]*(?<!গু)দাম|\bprices? on fire\b")  # গুদাম = warehouse
+CHECKS = {
+    "price_shock": lambda t: bool(RISE.search(t)) and not NO_RISE.search(t),
+    "factory_closure_layoffs": lambda t: bool(CLOSED.search(t)),
+    "hartal_road_blockade": lambda t: bool(BLOCKED.search(t)) and not (RALLY.search(t) and not ROAD_SHUT.search(t)),
+    "market_fire": lambda t: bool(FIRE.search(t) and FIRE_PLACE.search(t)) and not PRICE_FIRE.search(t),
+}
+# a national price search keeps only Bangladesh prices: another country's or the world market's price is not ours
+FOREIGN = _nfc(r"\b(?-i:US|U\.S\.|USA|UK)\b|\b(?:American?|India\w*|China|Chinese|Pakistan\w*|Britain|Europe\w*|global|"
+               r"world market|international|gallon)\b|\$|ভারত|যুক্তরাষ্ট্র|চীন|পাকিস্তান|বিশ্ববাজার|আন্তর্জাতিক")
+
+
+def evidence_ok(title: str, event_type: str) -> bool:
+    """False when the headline cannot carry this event (CHECKS above: a price rise needs a rise word and no 'stable
+    / no hike / price fell' wording, a closure a closure word, a blockade a blockade/hartal/worker-protest word,
+    a market fire a fire word and a place word but not 'prices on fire').
+    Flood, disease, policy and eviction are not checked here."""
+    check = CHECKS.get(event_type)
+    return check is None or check(unicodedata.normalize("NFC", title).replace("‌", "").replace("‍", ""))
+
+
+def foreign_price(title: str) -> bool:
+    """A national price headline about another country or the world market (and not naming Bangladesh)."""
+    t = unicodedata.normalize("NFC", title)
+    return bool(FOREIGN.search(t)) and not BD_WORDS.search(t) and not re.search("বাংলাদেশ|দেশে", t)
+
+
 def classify(title: str) -> tuple[str, list[str], list[str]] | None:
     """Headline -> (event_type, sectors, commodities), or None if not one of ours."""
     for event_type, patterns in RULES:
         if all(p.search(title) for p in patterns):
             return event_type, [], []
-    if PRICE.search(title) and PRICE_UP.search(title) and not PRICE_DOWN.search(title):
+    if PRICE.search(title) and PRICE_UP.search(title) and not PRICE_DOWN.search(title) and evidence_ok(title, "price_shock"):
         found = [c for c in COMMODITIES if _w(re.escape(c)).search(title)]
         if found:
             return "price_shock", sorted({s for c in found for s in COMMODITIES[c]}), found
@@ -169,6 +239,8 @@ def decide(c: dict, label, min_confidence: float = news_classify.MIN_CONFIDENCE)
     use it when confident, the place is named and (for price news) a known commodity is named.
     Our own model (SUG-69) plays the AI's part with min_confidence=0: its own threshold already applied."""
     rule = c["rule"]
+    if label is not None and c.get("title") and not evidence_ok(c["title"], label.event_type):
+        label = label.model_copy(update={"event_type": "none"})  # the headline does not carry that event
     if rule:
         return (rule, AUTO_CURATOR) if label is None or label.event_type == rule[0] else (rule, AI_CURATOR)
     if label is None or label.event_type == "none" or label.confidence < min_confidence:
@@ -187,11 +259,13 @@ def decide(c: dict, label, min_confidence: float = news_classify.MIN_CONFIDENCE)
     return (label.event_type, sorted({s for x in commodities for s in COMMODITIES[x]}), commodities), AI_CURATOR
 
 
-def collect(db: Session, today: date, client: httpx.Client, classifier=None) -> list[dict]:
+def collect(db: Session, today: date, client: httpx.Client, classifier=None, fallback=None) -> list[dict]:
     """Validated rows ready for news_service.import_rows. A failed search is
     logged and skipped; the rest still count. classifier = ai_service.classify_headlines (AI on) or None.
     AI off or failed -> our own model (SUG-69) takes the AI's part; no model either -> keyword rules only, exactly
-    the SUG-45 behaviour. With AI or the model, the Bangla edition is searched too."""
+    the SUG-45 behaviour. With AI or the model, the Bangla edition is searched too.
+    fallback (own-first mode, owner 9 Dec 2026): asked only for headlines our model is unsure of
+    (confidence < MIN_CONFIDENCE); its answers are used as the AI's, the rest stay our model's."""
     searches: list[tuple[str, str | None, str | None]] = [
         (u or d, d, u) for d, u in watch_places(db)] + [(f'"{c}" price Bangladesh', None, None) for c in COMMODITIES]
     labeller = classifier is not None or news_model.table() is not None
@@ -209,6 +283,8 @@ def collect(db: Session, today: date, client: httpx.Client, classifier=None) -> 
                     continue
                 if district is None and not (_bd_outlet(host) or BD_WORDS.search(title)):
                     continue  # national search: Bangladesh stories only
+                if district is None and foreign_price(title):
+                    continue  # e.g. "US average diesel price rises to record $5.90 a gallon" (13 Dec local run)
                 if lang == "en" and place is not None and not place.search(title):
                     continue  # the place must be in the headline itself (Bangla: the AI must name it)
                 rule = classify(title) if lang == "en" else None
@@ -228,17 +304,30 @@ def collect(db: Session, today: date, client: httpx.Client, classifier=None) -> 
                            "lang": first[t]["lang"]} for t in titles])
         labels = {t: lb for t, lb in zip(titles, got or []) if lb is not None}
     by_model = not labels and news_model.table() is not None  # AI off or failed: our model, every headline
+    asked: set[str] = set()  # headlines the fallback vendor labelled
     if by_model:
         labels = {c["title"]: news_model.label(c["title"]) for c in cands}
+        unsure = [t for t, lb in labels.items() if lb.confidence < news_classify.MIN_CONFIDENCE]
+        if fallback and unsure:
+            # within the cap, the unsure ones our model calls an event first: those would become rows
+            unsure = sorted(unsure, key=lambda t: labels[t].event_type == "none")[:news_classify.MAX_HEADLINES]
+            first = {c["title"]: c for c in reversed(cands)}
+            got = fallback([{"title": t, "outlet": first[t]["outlet"], "date": first[t]["published"].isoformat(),
+                             "lang": first[t]["lang"]} for t in unsure])
+            for t, lb in zip(unsure, got or []):
+                if lb is not None:
+                    labels[t] = lb
+                    asked.add(t)
     rows: list[dict] = []
     for c in cands:
-        picked = decide(c, labels.get(c["title"]), 0.0 if by_model else news_classify.MIN_CONFIDENCE)
+        ours = by_model and c["title"] not in asked
+        picked = decide(c, labels.get(c["title"]), 0.0 if ours else news_classify.MIN_CONFIDENCE)
         if picked is None:
             continue
         kind, curator = picked
         try:
             rows.append(news_service.validate_row(_row(c["title"], c["link"], c["outlet"], c["published"], kind,
-                                                       c["district"], c["upazila"], curator, c["lang"], by_model),
+                                                       c["district"], c["upazila"], curator, c["lang"], ours),
                                                   today))
         except ValueError:
             continue
@@ -246,14 +335,32 @@ def collect(db: Session, today: date, client: httpx.Client, classifier=None) -> 
 
 
 def classifier():
-    """The AI headline classifier when AI is on, else None (keyword rules only)."""
+    """The vendor headline classifier when NEWS_CLASSIFIER=llm and AI is on, else None (our own model, or keyword
+    rules only when the model file is missing)."""
+    from .config import get_settings
     from .services import ai_service
+    if get_settings().NEWS_CLASSIFIER == "own" and news_model.table() is not None:
+        return None
     return ai_service.classify_headlines if ai_service.news_ai_on() else None
+
+
+def fallback():
+    """Own-first mode: the vendor classifier for the headlines our model is unsure of (None if AI is off)."""
+    from .services import ai_service
+    own = classifier() is None and news_model.table() is not None
+    return ai_service.classify_headlines if own and ai_service.news_ai_on() else None
 
 
 def fetch(db: Session, today: date) -> ImportReport:
     with httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": "BonikBondhu-news/1.0"}) as client:
-        return news_service.import_rows(db, collect(db, today, client, classifier()))
+        report = news_service.import_rows(db, collect(db, today, client, classifier(), fallback()))
+    return news_service.drop_unsupported(db, still_supported, report)
+
+
+def still_supported(e) -> bool:
+    """An auto-saved event the current rules would still save (used to clear rows saved before a rule existed)."""
+    return evidence_ok(e.headline, e.event_type) and not (
+        not e.districts and e.event_type == "price_shock" and foreign_price(e.headline))
 
 
 def start_daily(hours: int) -> None:
@@ -268,7 +375,8 @@ def start_daily(hours: int) -> None:
             try:
                 with get_sessionmaker()() as db, db.begin():
                     r = fetch(db, today())
-                log.info("news fetch done", extra={"inserted": r.inserted, "updated": r.updated, "skipped": r.skipped})
+                log.info("news fetch done", extra={"inserted": r.inserted, "updated": r.updated, "skipped": r.skipped,
+                                                   "removed": r.removed})
             except Exception:  # never kill the thread; the next run retries
                 log.exception("news fetch failed")
             try:  # SUG-58: yearly World Bank figures; a failure keeps the last values

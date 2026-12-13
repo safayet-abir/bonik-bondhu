@@ -41,7 +41,7 @@ def main() -> None:
     for it, lb in zip(items, labels):
         rule = rules_of(it)
         picked = news_feed.decide({"rule": rule, "lang": it["lang"], "district": it["district"],
-                                   "upazila": it["upazila"]}, lb)
+                                   "upazila": it["upazila"], "title": it["title"]}, lb)
         ai = lb.event_type if lb and lb.confidence >= news_classify.MIN_CONFIDENCE else "none"
         row = {**it, "rules": rule[0] if rule else "none", "ai": ai,
                "ai_conf": lb.confidence if lb else None, "ai_places": (lb.upazilas + lb.districts) if lb else [],

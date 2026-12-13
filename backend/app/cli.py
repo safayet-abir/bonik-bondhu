@@ -165,7 +165,7 @@ def fetch_news_cmd(args: argparse.Namespace) -> int:
     with get_sessionmaker()() as db, db.begin():
         if args.dry_run:
             with httpx.Client(timeout=20, follow_redirects=True) as client:
-                rows = news_feed.collect(db, today(), client, news_feed.classifier())
+                rows = news_feed.collect(db, today(), client, news_feed.classifier(), news_feed.fallback())
             for r in rows:
                 print(f"{r['published_date']} {r['event_type']:<28} {r['curated_by']:<17} {r['dedup_key']:<50} {r['source_name']}: "
                       f"{r['headline']}")
@@ -174,7 +174,7 @@ def fetch_news_cmd(args: argparse.Namespace) -> int:
             return 0
         report = news_feed.fetch(db, today())
     print(f"News fetch: {report.inserted} inserted, {report.updated} updated, "
-          f"{report.skipped} skipped (curated by a person).")
+          f"{report.skipped} skipped (curated by a person), {report.removed} old auto rows removed.")
     return 0
 
 
