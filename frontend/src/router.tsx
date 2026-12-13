@@ -21,6 +21,7 @@ import { Financing } from "./pages/owner/Financing";
 import { FinancingWizard } from "./pages/owner/FinancingWizard";
 import { Forecast } from "./pages/owner/Forecast";
 import { ProfileHome, ShopOnly } from "./pages/owner/Home";
+import { Market } from "./pages/owner/Market";
 import { More } from "./pages/owner/More";
 import { Photo } from "./pages/owner/Photo";
 import { Advisor } from "./pages/owner/Advisor";
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
       { path: "financing/:rid/step/:n", element: <FinancingWizard /> },
       { path: "assessment/:aid", element: <Assessment /> },
       { path: "sharing", element: <Sharing /> },
+      { path: "market", element: <Market /> },
       { path: "more", element: <More /> },
       { path: "photo", element: <Photo /> },
       { path: "advisor", element: <Advisor /> },

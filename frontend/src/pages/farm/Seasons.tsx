@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { CalendarDays, PlusCircle, Sprout } from "lucide-react";
+import { CalendarDays, PlusCircle, Sprout, Tags } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -54,6 +54,9 @@ export function Seasons() {
       {notice ? <StatusBanner tone="success" title={t(notice)} /> : null}
       <Button full icon={<PlusCircle aria-hidden className="size-5" />} onClick={() => navigate(`/p/${p.id}/seasons/new`)}>
         {t("season.new")}
+      </Button>
+      <Button full variant="secondary" icon={<Tags aria-hidden className="size-5" />} onClick={() => navigate(`/p/${p.id}/market`)}>
+        {t("market.open")}
       </Button>
       <ErrorBanner error={error} />
       {!items && !error ? <Loading /> : null}

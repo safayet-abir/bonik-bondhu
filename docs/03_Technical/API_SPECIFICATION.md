@@ -79,6 +79,7 @@
 | 44 | POST | `/profiles/{pid}/scenarios/{scid}/confirm` | owner | FR-NEWS-04 |
 | 45 | POST | `/profiles/{pid}/scenarios/{scid}/dismiss` | owner | FR-NEWS-04 |
 | 46 | GET | `/profiles/{pid}/news-signals` | owner | FR-NEWS-02/03/06 |
+| SUG-77 | GET | `/profiles/{pid}/market-prices?district_id=` (none = own district, 0 = whole country) | owner | GAP-03, BL-15; 503 `market.err.down` when the government site does not answer |
 | 47 | POST | `/profiles/{pid}/advisor/messages` | owner | FR-ADV |
 | 48 | GET | `/profiles/{pid}/advisor/help-topics` | owner | FR-ADV-07 |
 | 49 | GET | `/profiles/{pid}/consents` | owner | FR-CON-02 |
