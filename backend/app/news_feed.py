@@ -45,14 +45,14 @@ def _w(pattern: str) -> re.Pattern:
     return re.compile(rf"\b(?:{pattern})\b", re.IGNORECASE)
 
 
-MARKET = r"markets?|bazaa?rs?|kitchen market|wholesale|shops?|stalls?"
+MARKET = r"markets?|bazaa?rs?|kitchen market|wholesale|shops?|stalls?|(?:shopping )?malls?|shopping (?:cent(?:re|er)|complex|city)"
 RULES: list[tuple[str, list[re.Pattern]]] = [  # first rule whose patterns ALL occur in the headline wins
     ("market_fire", [_w(r"fire|blaze|gutted|burnt|burned"), _w(MARKET)]),
     ("flood_waterlogging", [_w(r"floods?|flooding|flooded|waterlog\w*|inundat\w*|submerged")]),
     ("hartal_road_blockade", [_w(r"blockades?|blockaded|hartal|(?:block|blocked|blocking)\s+(?:the\s+)?"
                                  r"(?:[\w-]+\s+)?(?:highway|road|rail\w*)")]),  # "block Dhaka-Aricha highway"
     ("market_eviction_relocation", [_w(r"evict\w*|demolish\w*|relocat\w*"), _w(MARKET)]),
-    ("factory_closure_layoffs", [_w(r"factor(?:y|ies)|mills?"), _w(r"closed?|closure|shut\w*|layoffs?|laid off")]),
+    ("factory_closure_layoffs", [_w(r"factor(?:y|ies)|mills?"), _w(r"closed?|closure|shut\w*|layoffs?|laid[- ]off")]),
     ("disease_outbreak", [_w(r"outbreak|anthrax|cholera|bird flu|avian influenza")]),
 ]
 PRICE = _w(r"prices?")
@@ -88,7 +88,7 @@ NO_RISE = _nfc(r"\bno\b[^.:;|]*\bhikes?\b|\bno reason\b|\bnot (?:be )?(?:raised|
                r"(?:দাম|মূল্য)[^,।:]*(?:বাড়ানো|বৃদ্ধি)[^,।:]*(?:স্থগিত|প্রত্যাহার|নাকচ)|"
                r"বাড়বে না|বাড়ছে না|বাড়েনি|বাড়ানো হবে না|বাড়ানো যাবে না|বাড়ার কোনো কারণ নেই|স্থিতিশীল|"
                r"(?<!অ)স্থির|অপরিবর্তিত|দাম[^,।:]*কম(?:েছে|ল|লো|ছে|বে|ানো)|নিম্নমুখী")
-CLOSED = _nfc(r"\b(?:clos(?:e|es|ed|ing|ure)|shut\w*|lay(?:s|ing)?[- ]?offs?|laid off|lockout|locked out|"
+CLOSED = _nfc(r"\b(?:clos(?:e|es|ed|ing|ure)|shut\w*|lay(?:s|ing)?[- ]?offs?|laid[- ]off|lockout|locked out|"
               r"halt\w*|liquidat\w*)\b|বন্ধ|ছাঁটাই|লে-?অফ|লে অফ|সাধারণ ছুটি|ছুটি ঘোষণা|চাকরি হারা")
 
 
@@ -109,14 +109,22 @@ RALLY = _nfc(r"মিছিল|যুবদল|ছাত্রদল|মহি�
 ROAD_SHUT = _nfc(r"\b(?:block\w*|hartals?|strikes?|standstill|gridlock|tailbacks?|halt\w*|clash\w*)\b|"
                  r"অবরোধ|অবরুদ্ধ|হরতাল|ধর্মঘট|চলাচল বন্ধ|সড়ক বন্ধ|যানজট|সংঘর্ষ")
 FIRE = _nfc(r"\b(?:fire|blaze|gutted|burn\w*|ablaze|torch\w*)\b|আগুন|অগ্নি|পুড়|ভস্মীভূত")
-FIRE_PLACE = _nfc(r"\b(?:markets?|bazaa?rs?|shops?|stalls?|stores?|warehouses?|godowns?|haat|factory|"
-                  r"factories|mills?|buildings?|branch)\b|বাজার|মার্কেট|দোকান|হাট|গুদাম|বিপণি|শপিং|কারখানা|"
-                  r"ভবন|মিল")  # no "fire service" words: a bus fire at Kaliakair passed as a market fire (live, 13 Dec)
+FIRE_PLACE = _nfc(r"\b(?:malls?|markets?|bazaa?rs?|shops?|stalls?|stores?|warehouses?|godowns?|haat|factory|"
+                  r"factories|mills?|buildings?|branch)\b|বাজার|মার্কেট|দোকান|হাট|গুদাম|গোডাউন|বিপণি|শপিং|কারখানা|"
+                  r"ভবন|(?<!কু)মিল(?!্ল)")  # no "fire service" words: a bus fire at Kaliakair passed as a market fire (live, 13 Dec)
 NO_FIRE = _nfc(r"\bdrills?\b|\bfire safety\b|মহড়া")
 REOPEN = _nfc(r"\bre-?open\w*\b|খুলে দেওয়া|খুলেছে|খুলছে|খুলল|আবার চালু|পুনরায় চালু")
-STILL_SHUT = _nfc(r"\b(?:still|remain\w*|lay(?:s|ing)?[- ]?offs?|laid off)\b|এখনো|এখনও|ছাঁটাই")  # "30 reopen, 20 still shut"
+STILL_SHUT = _nfc(r"\b(?:still|remain\w*|lay(?:s|ing)?[- ]?offs?|laid[- ]off)\b|এখনো|এখনও|ছাঁটাই")  # "30 reopen, 20 still shut"
 PRICE_FIRE = _nfc(r"(?<!গু)দাম[^,।:]*আগুন|আগুন[^,।:]*(?<!গু)দাম|\bprices? on fire\b")  # গুদাম = warehouse
+# 14 Dec, this week's real headlines: winter drizzle was saved as a flood, a slum and a police station as a market eviction
+COLD_RAIN = _nfc(r"বৃষ্টি|\brain\w*\b|drizzl")
+WATER = _nfc(r"বন্যা|জলাবদ্ধ|জলজট|প্লাবিত|পানিবন্দি|পানির নিচে|তলিয়ে|ডুব|হাঁটুপানি|ভাঙন|\b(?:flood\w*|waterlog\w*|inundat\w*|submerg\w*|"
+             r"under water|knee-deep|erosion)\b")
+SLUM = _nfc(r"বস্তি|\bslums?\b")
+TRADE_PLACE = _nfc(r"বাজার|মার্কেট|দোকান|হাট|হকার|ফুটপাত|স্থাপনা|\b(?:markets?|bazaa?rs?|shops?|stalls?|hawkers?|vendors?)\b")
 CHECKS = {
+    "flood_waterlogging": lambda t: bool(WATER.search(t)) or not COLD_RAIN.search(t),
+    "market_eviction_relocation": lambda t: bool(TRADE_PLACE.search(t)) or not SLUM.search(t),
     "price_shock": lambda t: bool(RISE.search(t)) and not NO_RISE.search(t),
     "factory_closure_layoffs": lambda t: (bool(CLOSED.search(t))
                                           and not (REOPEN.search(t) and not STILL_SHUT.search(t))),
@@ -134,9 +142,24 @@ def evidence_ok(title: str, event_type: str) -> bool:
     """False when the headline cannot carry this event (CHECKS above: a price rise needs a rise word and no 'stable
     / no hike / price fell' wording, a closure a closure word, a blockade a blockade/hartal/worker-protest word,
     a market fire a fire word and a place word but not 'prices on fire').
-    Flood, disease, policy and eviction are not checked here."""
+    A flood is refused only for rain without a water word, an eviction only for a slum; disease and policy are not checked."""
     check = CHECKS.get(event_type)
     return check is None or check(unicodedata.normalize("NFC", title).replace("‌", "").replace("‍", ""))
+
+
+# Plain Bangla statements our model was unsure of (14 Dec). "বাজারে আগুন" alone is left out: it means high prices.
+RULES_BN = [(event, _nfc(pattern)) for event, pattern in (
+    ("market_fire", r"(?:মার্কেট|শপিং ?মল|শপিং ?সেন্টার|দোকান)[^,।]*(?:আগুন|অগ্নিকাণ্ড)"),
+    ("hartal_road_blockade", r"(?:বাস|পরিবহন|ট্রাক|নৌযান|লঞ্চ)[^,।:]*ধর্মঘট"),
+    ("disease_outbreak", r"(?<![ঀ-৿])(?:ডেঙ্গু|হাম|কলেরা|অ্যানথ্রাক্স|ডিপথেরিয়া)(?:ে|ের|র|তে)?(?![ঀ-৿]).*(?:মৃত্যু|শনাক্ত|আক্রান্ত|প্রাণ)"))]
+
+
+def classify_bn(title: str, district: str, upazila: str | None) -> tuple[str, list[str], list[str]] | None:
+    """classify() for a Bangla headline that itself names the place we searched for."""
+    if canon(upazila or district) not in {canon(p) for found in news_model.places(title) for p in found}:
+        return None
+    text = unicodedata.normalize("NFC", title)
+    return next(((event, [], []) for event, rx in RULES_BN if rx.search(text) and evidence_ok(title, event)), None)
 
 
 def foreign_price(title: str) -> bool:
@@ -303,7 +326,7 @@ def collect(db: Session, today: date, client: httpx.Client, classifier=None, fal
                     continue  # e.g. "US average diesel price rises to record $5.90 a gallon" (13 Dec local run)
                 if lang == "en" and place is not None and not place.search(title):
                     continue  # the place must be in the headline itself (Bangla: the AI must name it)
-                rule = classify(title) if lang == "en" else None
+                rule = classify(title) if lang == "en" else classify_bn(title, district, upazila) if district else None
                 if rule and district is None and rule[0] != "price_shock":
                     rule = None
                 if rule is None and not labeller:

@@ -331,3 +331,37 @@ def test_supply_graph_advisor_and_lender_get_the_same_news(shipped, make_client)
         "approved_sections": sections, "financing_request_id": rid, "valid_days": 7}))
     case = lender.get(f"{V1}/lender/cases/{cid}").text
     assert flood in case and "Supplier 1" in case and "Secret" not in case
+
+
+# 14 Dec: found by running one real week of headlines through the job
+@pytest.mark.parametrize("title,districts,upazilas", [
+    ("খুলনায় বাস ধর্মঘট", ["Khulna"], []), ("ঢাকায় হরতাল", ["Dhaka"], []), ("বগুড়ায় মার্কেটে আগুন", ["Bogra"], []),
+    ("কুমিল্লায় ডেঙ্গু", ["Comilla"], []), ("আশুলিয়ায় কারখানা বন্ধ", [], ["Ashulia"]), ("ধামরাইয়ে বন্যা", [], ["Dhamrai"]),
+    ("রংপুরকে জলাবদ্ধতামুক্ত করতে পরিকল্পনা", ["Rangpur"], []), ("সাভারসহ তিন এলাকায় আগুন", [], ["Savar"]),
+    ("ইসরাইলের নতুন সরকার", [], []), ("কেরালায় বন্যা", [], [])])
+def test_bangla_place_endings(title, districts, upazilas):
+    assert news_model.places(title) == (districts, upazilas)
+
+
+@pytest.mark.parametrize("title,event,ok", [
+    ("Sylhet shopping mall fire death toll rises to 3", "market_fire", True),
+    ("কুমিল্লায় চলন্ত বাসে আগুন", "market_fire", False),  # কুমিল্লা holds the letters of মিল (mill)
+    ("Laid-off Ashulia factory workers demand reopening, due wages", "factory_closure_layoffs", True),
+    ("গুঁড়ি গুঁড়ি বৃষ্টি আর হিমেল হাওয়া, রাজশাহীতে বেড়েছে শীতের দাপট", "flood_waterlogging", False),
+    ("টানা বৃষ্টিতে সিলেটে জলাবদ্ধতা", "flood_waterlogging", True),
+    ("হাজী মাজার বস্তি উচ্ছেদ করে হবে থানা", "market_eviction_relocation", False),
+    ("টঙ্গী বাজারে অবৈধ দোকান উচ্ছেদ", "market_eviction_relocation", True)])
+def test_headline_evidence(title, event, ok):
+    assert news_feed.evidence_ok(title, event) is ok
+
+
+@pytest.mark.parametrize("title,district,event", [
+    ("সিলেটে শপিংমলে আগুন: আইসিইউতে চিকিৎসাধীন বুশরার মৃত্যু", "Sylhet", "market_fire"),
+    ("খুলনা-কয়রা রুটে অনির্দিষ্টকালের বাস ধর্মঘট", "Khulna", "hartal_road_blockade"),
+    ("সিলেটে ২৪ ঘণ্টায় ১৫ জনের হাম শনাক্ত", "Sylhet", "disease_outbreak"),
+    ("সিলেটে শপিংমলে আগুন", "Khulna", None),  # names another place than the one searched for
+    ("রংপুরে সবজির বাজারে আগুন", "Rangpur", None),  # = prices are high
+    ("সিলেটে পুলিশের ওপর হামলা, আহত ২", "Sylhet", None)])  # হামলা is not হাম
+def test_plain_bangla_statements(title, district, event):
+    got = news_feed.classify_bn(title, district, None)
+    assert (got and got[0]) == event
