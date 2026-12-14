@@ -102,7 +102,7 @@ try {
 
   // 3. Advisor with the real profile tools
   await page.getByRole("link", { name: "Advisor" }).click();
-  if (await page.getByText("AI chat is off").count()) throw new Error("advisor says AI is off");
+  if (await page.getByText("The outside AI is off").count()) throw new Error("advisor says AI is off");
   for (const q of ["Which supplier do I depend on most?", "এই মাসে আমার বিক্রি কত?"]) {
     const n = await page.locator("ol > li").count();
     await page.getByLabel(/Your question|আপনার প্রশ্ন/).fill(q);

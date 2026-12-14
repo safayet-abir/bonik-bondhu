@@ -137,6 +137,10 @@ def _latest(lists: dict, did: int, start: date, today: date, back: int) -> tuple
     return None, {}
 
 
+def _half_empty(new: Prices, before: Prices) -> bool:
+    return len(before) > len(new) * 5 // 4
+
+
 def _national() -> tuple[date, Prices]:
     def load() -> tuple[date, Prices]:
         body = _get(REPORTS + "daily-price-scroll")
@@ -147,7 +151,7 @@ def _national() -> tuple[date, Prices]:
         older = body.get("prevPrice") or []
         before = _rows(older, ("retail", "wholesale"))
         rows = body["data"]
-        if len(before) > len(prices) * 5 // 4:
+        if _half_empty(prices, before):
             prices, rows = before, older
         return max(date.fromisoformat(r["price_date"]) for r in rows), prices
     return _cached("national", 1_800, load)
@@ -327,6 +331,10 @@ def page(db: Session, profile: BusinessProfile, district_id: int | None, today: 
             district_id = next((i for i, d in lists["districts"].items()
                                 if mine and mine in (bd_geo.district(d["text_en"]), bd_geo.district(d["text_bn"]))), 0)
         day, prices = _latest(lists, district_id, today, today, LOOK_BACK) if district_id else (None, {})
+        if day == today:  # a district's markets also report through the day
+            full_day, full = _latest(lists, district_id, today - timedelta(days=1), today, 3)
+            if _half_empty(prices, full):
+                day, prices = full_day, full
         before: Prices = {}
         if day:
             before = _latest(lists, district_id, day - timedelta(days=7), today, 3)[1]

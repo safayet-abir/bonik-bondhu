@@ -7,24 +7,39 @@ repayment fits their cash, and share a consent-scoped case with a lender officer
 
 The full development blueprint is in [`docs/`](docs/README.md). Start there.
 
-## Status
+## What works today (14 December 2026)
 
-| Phase | State |
+Live: <https://bonik-bondhu.onrender.com> (free hosting; the first page can take a minute to wake up). Every demo person,
+shop and lender is fictional and marked DEMO.
+
+| For | What they can do |
 |---|---|
-| P0 Foundation & approvals | Done — all SUG items approved (14 Nov 2026), schema migrated, `/health` OK, golden tests green |
-| P1 Auth, profiles, first vertical slice | Done — register/login/lockout/logout, profiles, cash sale + expense, money summary, lender role routing; 74 backend tests + browser E2E (`frontend/e2e/p1-slice.mjs`) |
-| P2 Financial data engine | Done — all 12 entry types with supplier/loan/season links, duplicate warning, void, E1 golden summary, debts + "no current loans", suppliers, crop seasons (acre/decimal/sq ft/bigha), cost items, harvest, season summary; shop + farm screens; 143 backend tests + browser walkthrough (`frontend/e2e/p2-walkthrough.mjs`) |
-| P3 First working financial assessment | Done — forecast baseline (shop), financing requests + items + live gap preview, 5-step wizard with autosave, deterministic assessment (3 statuses, missing items, flags, "how calculated", inputs hash, stale detection), farm harvest check + loan-cover price, `seed-demo` / `reset-demo` CLI; D1–D4 golden through the API; 190 backend tests + browser walkthrough (`frontend/e2e/p3-walkthrough.mjs`). New suggestions SUG-30..36 await team approval (DECISIONS §2.1) |
-| P4 Deterministic risk signals (L1/L2) | Done — supplier concentration + dependency bars, auto what-ifs (shop delay 7/14 d, price +15%; farm price −15%, yield −20%, inputs +15%) that never change the status, curated news import (`import-news`) + matching + proposed scenarios with confirm/dismiss, Risks and News tabs; 7 real news events (10 sources, pending second-person review) in `data/news/`; 208 backend tests + browser walkthrough (`frontend/e2e/p4-walkthrough.mjs`). SUG-30..40 approved (DECISIONS §2.1) |
-| P5 Consent & lender review | Done — lender access request by share code (identical 202, rate limit), owner approves chosen sections for 7/14/30 days, immutable snapshot + SHA-256 (supplier names → Supplier 1/2/3), lender case file with read audit, private notes, information requests, demo decision with reason, reshare (new version), revoke/expiry block access, other organisations get 404; owner Sharing screen + lender portal (case list, request access, case file); 221 backend tests + browser E2E-3 (`frontend/e2e/p5-walkthrough.mjs`) |
-| P7 Integration, security, deployment | In progress — tested locally: 248 backend tests (SEC-01..20, 18-case DB constraint script, route-guard audit, FS-01/03), E2E-1..4 + AI on/off walkthroughs; P7 bugs fixed; deploy prepared for Render + Neon (`render.yaml`, [`docs/06_Handoff/DEPLOY.md`](docs/06_Handoff/DEPLOY.md)). Open: deploy, Bangla review, accessibility audit, rehearsal. Status: [`docs/06_Handoff/P7_STATUS.md`](docs/06_Handoff/P7_STATUS.md) |
-| P6 AI (receipt draft, purpose parse, grounded advisor) | Built — Gemini + Groq through one OpenAI-compatible adapter with automatic fallback (SUG-47; since 6 Dec 2026 Groq → NVIDIA NIM → Gemini, SUG-66); receipt photo → draft → owner confirms (photo kept as evidence, EXIF stripped); purpose text → item list without prices; advisor with 10 read-only tools, grounding check and fixed answers from the records when AI is off; daily caps; Advisor in the nav. 241 backend tests (fake provider) + browser walkthroughs with AI off (`frontend/e2e/p6-walkthrough.mjs`) and AI on (`frontend/e2e/p6-ai-on.mjs`, real Gemini). Measured with real providers (P6-T08, reports in `backend/tests/ai/reports/`): E2 = 20 **synthetic** receipts, 19/20 fully correct after tuning on the same set (17/20 before); E10 = 20 gold questions (10 bn + 10 en), 16/20 passed, expected fact in 19/20, 0 forbidden phrases, 0 cross-profile leaks |
+| **Shop owner** | Record 12 kinds of entries (by hand or from a receipt photo they check), see money in and out, a cash forecast, loans, suppliers and how much depends on each |
+| **Farmer** | Plan a crop season, see costs, break-even price and expected income, and the government's daily market prices next to their own planned price |
+| **Both** | Describe a loan need, test the repayment against their own cash, see "what if" (late supplier, price change, poor harvest, local news), ask questions in Bangla, English or Bangla in Latin letters, and choose exactly what a lender sees, for how long |
+| **Lender officer** | Ask for access, read only what the owner approved, try other terms on that copy, ask questions, record their own decision and agree a meeting |
+
+**The result of the Check comes from tested code, never from AI.** There are three results: information missing, payments do
+not fit in the careful case, or ready for a lender to review.
+
+**Five small models we trained ourselves** run inside the app: one understands the owner's question (code then writes the
+answer), one sorts local news, and three set the size of a "what if". The models that did not pass our own marks were not
+shipped. Numbers, tests and limits: [`docs/07_Submission/OWN_MODELS.md`](docs/07_Submission/OWN_MODELS.md).
+The app also works with every outside AI service switched off.
+
+**Checks:** about 600 backend tests, 18 browser walkthroughs on phone and desktop sizes, golden numbers for four worked
+examples, and security tests for access, consent and privacy. What is real and what is simulated:
+[`docs/06_Handoff/HACKATHON_DEMO_AND_HANDOFF.md`](docs/06_Handoff/HACKATHON_DEMO_AND_HANDOFF.md).
+
+**Known limits:** not yet tested with real owners or lenders; the forecast has not been checked against real Bangladeshi
+businesses; repayment terms are the owner's own proposal; no link to the credit bureau (CIB); news and government prices
+are shown as published, with their date, and are not checked by us.
 
 ## Stack
 
 React + Vite + Tailwind + TypeScript · Python FastAPI (modular monolith) · PostgreSQL 16 ·
-LLMs behind one OpenAI-compatible adapter, tried in turn — Groq → NVIDIA NIM → Gemini (SUG-66) — with a
-non-LLM fallback when all are off (`LLM_PROVIDER=none`).
+our own small models in plain Python · outside LLMs behind one OpenAI-compatible adapter, tried in turn (Groq → NVIDIA
+NIM → Gemini), for receipt photos and for questions our own model is unsure of. `LLM_PROVIDER=none` turns them off.
 
 ## Local setup
 
@@ -86,6 +101,7 @@ cd frontend && node e2e/p3-walkthrough.mjs http://localhost:8000 e2e-shots-p3
 cd frontend && node e2e/p4-walkthrough.mjs http://localhost:8000 e2e-shots-p4
 cd frontend && node e2e/p5-walkthrough.mjs http://localhost:8000 e2e-shots-p5   # owner + lender (E2E-3)
 cd frontend && node e2e/p6-walkthrough.mjs http://localhost:8000 e2e-shots-p6   # AI features with LLM_PROVIDER=none
+cd frontend && node e2e/own-reader.mjs http://localhost:8000 e2e-shots-reader   # our own AI in the advisor
 ```
 
 ## Admin CLI

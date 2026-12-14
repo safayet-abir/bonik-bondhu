@@ -62,7 +62,8 @@ class Provider:
         start = time.monotonic()
         try:
             r = httpx.post(f"{self.url}/chat/completions", json=body, timeout=self.timeout,
-                           headers={"Authorization": f"Bearer {self.key}"})
+                           # a local own-model server has no key; httpx refuses an empty "Bearer "
+                           headers={"Authorization": f"Bearer {self.key}"} if self.key else {})
         except httpx.HTTPError as exc:
             log.warning("ai provider failed", extra={"provider": self.name, "model": self.model,
                                                      "status": type(exc).__name__})
@@ -126,7 +127,11 @@ def providers(feature: str) -> list[Provider]:
         if s.NVIDIA_API_KEY else None
     by_name = {"groq": groq, "nvidia": nvidia, "gemini": gemini}
     order = [s.LLM_PROVIDER] + [n for n in ("groq", "nvidia", "gemini") if n != s.LLM_PROVIDER]
-    return [by_name[n] for n in order if by_name[n] is not None]
+    # Our own model (SUG-73/74) answers the advisor first; the vendors stay behind it. A sleeping Space may be slow.
+    own = [Provider("own", s.OWN_AI_URL.rstrip("/"), s.OWN_AI_KEY, s.OWN_AI_MODEL, max(s.LLM_TIMEOUT_SECONDS, 45),
+                    {"chat_template_kwargs": {"enable_thinking": False}})] \
+        if feature == "advisor" and s.OWN_AI_URL else []
+    return own + [by_name[n] for n in order if by_name[n] is not None]
 
 
 def image_part(data: bytes, mime: str) -> dict:

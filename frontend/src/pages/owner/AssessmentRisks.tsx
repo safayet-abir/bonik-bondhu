@@ -178,7 +178,8 @@ function NewsCard({ n, a, lang, profileId, onChanged }: {
       <p lang={n.headline_lang} className="flex items-start gap-2 font-semibold">
         <Newspaper aria-hidden className="mt-1 size-5 shrink-0 text-bb-primary" />{n.headline}
       </p>
-      {n.summary ? <p className="text-small">{n.summary}</p> : null}
+      {/* an automatic row's summary only repeats the labels above, in English */}
+      {n.summary && !n.auto_collected ? <p className="text-small">{n.summary}</p> : null}
       <p className="text-small text-bb-muted">
         {t("news.reported_by", { source: n.source_name, date: formatDate(n.published_date, lang) })}
         {n.event_date && n.event_date !== n.published_date ? ` · ${t("news.event_on", { date: formatDate(n.event_date, lang) })}` : ""}
@@ -226,15 +227,24 @@ export function NewsTab({ a, lang, profileId, onChanged }: {
   a: Assessment; lang: Lang; profileId: string; onChanged: () => void;
 }) {
   const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  // what the owner can test or has answered comes first; a busy week held 33 headlines (live, 14 Dec)
+  const sorted = [...a.news_signals].sort((x, y) => Number(!x.proposed_scenario_id) - Number(!y.proposed_scenario_id));
+  const shown = all ? sorted : sorted.slice(0, Math.max(5, sorted.filter((n) => n.proposed_scenario_id).length));
   if (a.news_signals.length === 0) {
     return <EmptyState icon={<Newspaper className="size-10" />} message={t("news.none")} />;
   }
   return (
     <>
       <p className="text-small text-bb-muted">{t("news.curated_note")}</p>
-      {a.news_signals.map((n) => (
+      {shown.map((n) => (
         <NewsCard key={n.id} n={n} a={a} lang={lang} profileId={profileId} onChanged={onChanged} />
       ))}
+      {shown.length < sorted.length ? (
+        <Button variant="secondary" full onClick={() => setAll(true)}>
+          {t("news.more", { n: formatNumber(String(sorted.length - shown.length), lang) })}
+        </Button>
+      ) : null}
     </>
   );
 }

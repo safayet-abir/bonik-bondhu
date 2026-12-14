@@ -12,12 +12,13 @@ import logging
 import re
 import uuid
 from datetime import datetime, time
+from functools import partial
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..ai import advisor, extraction, news_classify, purpose, templates
-from ..ai.grounding import grounded, has_forbidden, has_raw_code
+from ..ai import advisor, extraction, news_classify, own_view, purpose, reader, templates
+from ..ai.grounding import broken_script, grounded, has_forbidden, has_raw_code, tidy
 from ..ai.provider import AIUnavailable, Provider, image_part, json_object, providers
 from ..ai.tools import HELP, Toolbox
 from ..config import get_settings
@@ -35,6 +36,9 @@ CAP_SETTING = {"advisor": "AI_DAILY_LIMIT_ADVISOR", "receipt_extraction": "AI_DA
                "purpose_parse": "AI_DAILY_LIMIT_PURPOSE"}
 _BANGLA = re.compile(r"[ঀ-৿]")
 _LATIN = re.compile(r"[A-Za-z]")
+# Bangla typed in Latin letters ("aj amar bikri koto"): the owner reads Bangla
+_BANGLISH = re.compile(r"\b(?:koto|amar|amr|bikri|khoroch|kisti\w*|kobe|kemon|keno|kivabe|kothay|hobe|korbo|korle|bechbo|bechle|"
+                       r"dekhao|bolo|bolen|ajke|shoptah\w*|soptah\w*|hoptay|dokan\w*|taile|jodi|nei|lagbe|parbo)\b", re.IGNORECASE)
 
 
 # --------------------------------------------------------------------------- caps + logging
@@ -200,7 +204,7 @@ def parse_purpose(db: Session, user: User, profile: BusinessProfile, rid: uuid.U
 
 # --------------------------------------------------------------------------- advisor
 def language(message: str, user: User) -> str:
-    if _BANGLA.search(message):
+    if _BANGLA.search(message) or _BANGLISH.search(message):
         return "bn"
     if _LATIN.search(message):
         return "en"
@@ -229,32 +233,54 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
         found = tb.data("get_market_prices", {"item": data.message})
         if found.get("goods") or found.get("error"):
             return _from_list(found, lang, data.message)
+    ours = reader.answer(tb, data.message, lang)  # SUG-81: our own model reads the question, code writes the answer
+    if ours:
+        record(db, user, profile, "advisor", "fallback", tools=ours[1])
+        return {"reply": ours[0], "language": lang, "tools_used": ours[1], "grounded": True, "mode": "own"}
     plist = providers("advisor")
     if not plist:
         record(db, user, profile, "advisor", "fallback")
         raise _unavailable(extra={"help_topics": help_payload(tb, lang)})
     _limit_check(db, user, profile, "advisor", extra={"help_topics": help_payload(tb, lang)})
-    system = advisor.PROMPT.format(activity="shop" if tb.shop else "crop farm",
-                                   language="Bangla" if lang == "bn" else "English", today=tb.today.isoformat())
-    history = [t.model_dump() for t in data.history][-12:]
-    for p in plist:
+    for p in [] if reader.names_a_supplier(tb, data.message) else plist:  # a hosted model says what is asked, code writes
         try:
-            ans = advisor.run(p, system, history, data.message, tb.specs(), tb.run)
-            break
+            base, got = reader.pick(p, data.message, tb.shop, [t.text for t in data.history if t.role == "user"])
         except AIUnavailable:
             record(db, user, profile, "advisor", "error", p)
-    else:
+            continue
+        made = reader.write(tb, base, data.message, lang) if base else None
+        if made:
+            record(db, user, profile, "advisor", "ok", p, input_tokens=got.input_tokens, output_tokens=got.output_tokens,
+                   latency_ms=got.latency_ms, tools=made[1])
+            return {"reply": made[0], "language": lang, "tools_used": made[1], "grounded": True, "mode": "read"}
+        break  # nothing on our list: the hosted model answers with the tools, as before
+    fill = {"activity": "shop" if tb.shop else "crop farm", "language": "Bangla" if lang == "bn" else "English",
+            "today": tb.today.isoformat()}
+    history = [t.model_dump() for t in data.history][-12:]
+    ans = ok = None
+    for p in plist:
+        system = (advisor.PROMPT_OWN if p.name == "own" else advisor.PROMPT).format(**fill)
+        try:
+            specs, run = (own_view.specs(tb), partial(own_view.run, tb)) if p.name == "own" else (tb.specs(), tb.run)
+            got = advisor.run(p, system, history, data.message, specs, run)
+        except AIUnavailable:
+            record(db, user, profile, "advisor", "error", p)
+            continue
+        ans = got
+        ok = bool(ans.text) and grounded(ans.text, [*ans.tool_outputs, data.message, tb.today.isoformat()]) \
+            and not has_forbidden(ans.text) and not has_raw_code(ans.text) and not broken_script(ans.text)
+        record(db, user, profile, "advisor", "ok", p, input_tokens=ans.input_tokens,
+               output_tokens=ans.output_tokens, latency_ms=ans.latency_ms, tools=ans.tools_used,
+               grounding="passed" if ok else "failed")
+        if ok or p.name != "own" and not broken_script(ans.text):
+            break  # our own model's unchecked reply, or broken letters -> the next one tries; else -> template
+    if ans is None:
         raise _unavailable(extra={"help_topics": help_payload(tb, lang)})
-    sources = [*ans.tool_outputs, data.message, tb.today.isoformat()]
-    ok = bool(ans.text) and grounded(ans.text, sources) and not has_forbidden(ans.text) \
-        and not has_raw_code(ans.text)
-    record(db, user, profile, "advisor", "ok", p, input_tokens=ans.input_tokens, output_tokens=ans.output_tokens,
-           latency_ms=ans.latency_ms, tools=ans.tools_used, grounding="passed" if ok else "failed")
     if set(ans.tools_used) == {"get_market_prices"}:  # the model understood what was asked; code writes the prices
         outs = [json.loads(o) for o in ans.tool_outputs]
         return _from_list(next((o for o in reversed(outs) if o.get("goods")), outs[-1]), lang, data.message)
     if ok:
-        return {"reply": ans.text, "language": lang, "tools_used": ans.tools_used, "grounded": True, "mode": "llm"}
+        return {"reply": tidy(ans.text, lang), "language": lang, "tools_used": ans.tools_used, "grounded": True, "mode": "llm"}
     # SUG-23: discard the reply; answer from the tool the model used (numbers grounded by construction)
     key = next((templates.TOOL_FOR[t] for t in ans.tools_used if t in templates.TOOL_FOR), None) \
         or templates.asked_about(data.message)

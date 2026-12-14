@@ -26,11 +26,13 @@ Fill the "Status on demo day" column only with what the team has verified in P7.
 | Economy context (F2, SUG-58) | Working: World Bank Open Data, yearly Bangladesh figures with year and source; committed fallback copy. **Not live prices**; never changes the result | ✔ local · deployed ✔ |
 | Applicant details (F5, SUG-63) | Working: asked at sharing time, NID masked, shared only by consent; "declared by the owner — not verified" | ✔ local (f5-applicant) · deployed ✔ |
 | Benchmark proofs (F6, SUG-64) | Working: lender's yes/no questions answered by code + Merkle **commitment** over the entries; no ledger shared. **Not zero-knowledge** | ✔ local + live 6 Dec (f6-benchmark) |
-| News signals | Working rule matching on a **curated** list + a daily automatic news search (labelled "collected automatically — not checked by a person", SUG-45); when AI is on, an LLM cross-checks English and Bangla headlines and AI-found rows say "AI-classified — not confirmed" (F7, SUG-65; measured on 40 real headlines, gold labels checked by a person: 32/40 vs rules 26/40, see `backend/tests/ai/reports/F7_report.md`); DEMO events **fictional** | ✔ local · deployed ✔ |
+| News signals | Working rule matching on a **curated** list + a daily automatic news search (labelled "collected automatically — not checked by a person", SUG-45); when AI is on, an LLM cross-checks English and Bangla headlines and AI-found rows say "AI-classified — not confirmed" (F7, SUG-65; measured on 40 real headlines, gold labels checked by a person: 32/40 vs rules 26/40, see `backend/tests/ai/reports/F7_report.md`); DEMO events **fictional** | ✔ local · deployed ✔. One whole unseen week (14 Dec): 63/77 real events, 11 false alarms in 563 headlines, labels by AI and not yet checked by a person |
+| Government market prices (SUG-77/78) | Working: the Department of Agricultural Marketing's public daily list, with its own date and district; a crop next to the owner's planned price. Display only: never fills a price, never changes a result. **Not live prices**; not checked by us; no written permission from the department yet | ✔ local + ✔ live 14 Dec (`e2e/market-prices.mjs`) |
 | Consent, snapshot hash, lender review, revoke/expiry | Working | ✔ local (E2E-3 = p5 walkthrough, SEC-08..13) · deployed ✔ |
+| Lender desk, questions and answers, meeting, "own terms", checklist (SUG-75/76) | Working. "Own terms" run the same tested check on the shared copy only; not an offer. No SMS or email is sent | ✔ local + ✔ live 13 Dec (lender-talk, lender-terms, lender-login) |
 | Receipt photo → draft → confirm | Working if AI on; accuracy = measured E2 numbers only | ✔ local + ✔ live (p6-ai-on). Live order Groq → NVIDIA → Gemini (Gemini answers 400 from the Render region). E2 on **20 synthetic receipts**: Gemini 19/20 fully correct after tuning on the same set; Groq Qwen 19/20 amounts; NVIDIA 16/20 amounts — no real receipts measured |
 | Purpose text → item list | Working if AI on | ✔ local + ✔ live (Groq; NVIDIA checked live as fallback) |
-| Advisor (bn/en, grounded) | Working if AI on; template fallback otherwise | ✔ local. E10: 16/20 passed (10 bn + 10 en), fact present 19/20, 0 forbidden phrases, 0 cross-profile leaks; varies run to run |
+| Advisor (bn/en/Banglish) | Working with AI on or off: our own question reader + answers written by code (SUG-81); a hosted LLM only for what the reader is unsure of | ✔ local. 14 Dec: E10 20/20, O30 30/30, N40 31/40; two fresh tests 210/237; with every hosted LLM off 19/20, 30/30, 19/40. 0 forbidden phrases, 0 leaks. Questions are ours, not real owners' |
 | Demo users, lender organisations, news events | **Simulated (DEMO)** | — |
 | Voice, statements import, Monte Carlo, optimizer, Business Health card, GNN, ZK proof, poultry/fish/cattle, Buy/Sell | **Not built** (backlog) — mention only as roadmap | — |
 
@@ -76,7 +78,7 @@ Demo accounts (fictional; password = `DEMO_PASSWORD`, never shown on screen):
 | 2:00 | A | How-calculated tab | Formula, inputs, sources | "Every number is explainable." |
 | 2:15 | A | Risks tab | 65% Supplier A; 7-day delay → shortfall on day 7 (Tk 9,376.90 below reserve); "what-if only" | "Supplier dependency becomes a concrete date-level risk." |
 | 2:35 | A | News tab → DEMO road blockade → Test this risk | Single-source, DEMO label; scenario computed; status unchanged | "News suggests a test; it never judges the borrower." |
-| 2:55 | A | (optional, AI on) Advisor: "আগামী সপ্তাহে কিস্তি কত?" | Grounded Bangla answer | "The advisor reads tool results; it cannot invent numbers." |
+| 2:55 | A | (optional, AI on) Advisor: "আগামী সপ্তাহে কিস্তি কত?" | Grounded Bangla answer | "Our own AI reads the question; code writes the answer, so it cannot invent numbers." |
 | 3:15 | A | Sharing → show share code | Code + explanation | Hand over to lender part (§6). |
 
 ## 5. Farmer demo (≈ 2.5 minutes)
@@ -112,7 +114,7 @@ Optional contrast (30 s): log in as Karim (D2) → **These terms may cause a cas
 
 | Not working | Show instead | Say |
 |---|---|---|
-| AI provider | `LLM_PROVIDER=none`: manual entry, help-menu advisor | "AI is optional; the core works without it." |
+| AI provider | `LLM_PROVIDER=none`: manual entry; our own question reader still answers in the advisor | "AI is optional; the core works without it." |
 | News tab | Skip; show supplier scenario only | "News signals come from a small curated list." |
 | Deployment | Local run with same seed, or backup recording | "This is a recording of the same build." |
 | Lender browser | Show case file via owner's shared snapshot hash + recording | — |

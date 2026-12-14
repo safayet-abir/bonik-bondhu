@@ -78,7 +78,8 @@ def _spec(name: str, description: str, props: dict | None = None) -> dict:
 
 SPECS = {
     "get_money_summary": _spec("get_money_summary", "Money in and out for a period: sales, costs, net, baki.",
-                               {"period": {"type": "string", "enum": ["this_week", "this_month", "last_8_weeks"]}}),
+                               {"period": {"type": "string", "enum": ["today", "yesterday", "this_week", "this_month", "last_month",
+                                                                       "last_8_weeks"]}}),
     "get_recent_entries": _spec("get_recent_entries", "The latest recorded entries (type, amount, date).",
                                 {"limit": {"type": "integer", "minimum": 1, "maximum": 10}}),
     "get_upcoming_installments": _spec("get_upcoming_installments",
@@ -137,7 +138,9 @@ class Toolbox:
     # ------------------------------------------------------------------ tools
     def _get_money_summary(self, period: str = "this_month") -> dict:
         t = self.today
-        ranges = {"this_week": (t - timedelta(days=6), t), "last_8_weeks": (t - timedelta(days=56), t - timedelta(days=1))}
+        month_end = t.replace(day=1) - timedelta(days=1)
+        ranges = {"today": (t, t), "yesterday": (t - timedelta(days=1),) * 2, "last_month": (month_end.replace(day=1), month_end),
+                  "this_week": (t - timedelta(days=6), t), "last_8_weeks": (t - timedelta(days=56), t - timedelta(days=1))}
         period = period if period in ranges else "this_month"
         frm, to = ranges.get(period, (t.replace(day=1), t))
         s = summary_service.summary(self.db, self.p, frm, to).model_dump(mode="json", by_alias=True)
@@ -164,6 +167,7 @@ class Toolbox:
             "days": days, "from": self.today.isoformat(), "to": until.isoformat(),
             "debts_declared": debt_service.debts_declared(self.db, self.p),
             "existing_installments": existing, "existing_count": len(existing),
+            "active_loans": len(active), "still_to_repay_on_all_loans": _m(sum((d.outstanding_balance for d in active), ZERO)),
             "existing_total": _m(sum((Decimal(r["amount"]) for r in existing), ZERO)),
             "proposed_new_loan_installments": proposed, "proposed_count": len(proposed),
             "proposed_total": _m(sum((Decimal(r["amount"]) for r in proposed), ZERO)),
@@ -248,19 +252,6 @@ class Toolbox:
         if not seasons:
             return {"status": "no_season", "screen": "Seasons"}
         return season_service.summary(self.db, self.p, seasons[0].id).model_dump(mode="json")
-
-    def _get_economy_context(self) -> dict:
-        ctx = economy_service.context()
-        out = {"source": ctx["source"]["name"], "country": ctx["country"],
-               "figures": [{"name": i["label"], "year": i["year"], "value_pct": i["value"]} for i in ctx["indicators"]],
-               "label": "yearly national figures, not live and not about this business"}
-        r, _ = self._latest()
-        w = economy_service.inflation_whatif(self.db, self.p, r, self.today) if r is not None else None
-        if w is not None:
-            out["inflation_whatif"] = {"price_rise_pct": w["price_rise_pct"], "days": w["days"],
-                                       "covered": w["result"]["covered"],
-                                       "label": "what-if only, does not change the result"}
-        return out
 
     def _get_economy_context(self) -> dict:
         ctx = economy_service.context()

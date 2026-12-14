@@ -11,7 +11,7 @@ import { StatusBanner } from "../../components/StatusBanner";
 import type { Lang } from "../../i18n";
 import { useActiveProfile } from "../../state/ActiveProfile";
 
-type Msg = { role: "user" | "assistant"; text: string; mode?: "llm" | "template" | "list" | "help" };
+type Msg = { role: "user" | "assistant"; text: string; mode?: "llm" | "template" | "list" | "help" | "own" | "read" };
 const MAX_HISTORY = 12; // ≤ 6 turns, kept only in this page (the server stores no chat text)
 
 /** SCR-O15 Advisor (FR-ADV-01..08). Answers come only from this profile's
@@ -52,7 +52,7 @@ export function Advisor() {
         const h = err.details.help_topics as HelpPayload | undefined;
         if (h) setHelp(h);
         if (err.status === 503) setAiOn(false);
-        setMsgs((m) => [...m, { role: "assistant", text: t(err.messageKey), mode: "help" }]);
+        setMsgs((m) => [...m, { role: "assistant", text: t(err.status === 503 ? "advisor.unsure" : err.messageKey) }]);
       } else {
         setError(err);
       }
@@ -94,15 +94,13 @@ export function Advisor() {
         </ol>
       ) : null}
 
-      {aiOn ? (
-        <form onSubmit={send} className="flex flex-col gap-2">
-          <Field label={t("advisor.ask")} value={input} maxLength={500} onChange={(e) => setInput(e.target.value)}
-                 hint={t("advisor.ask_hint")} />
-          <Button type="submit" busy={busy} disabled={!input.trim()} icon={<Send aria-hidden className="size-5" />}>
-            {t("advisor.send")}
-          </Button>
-        </form>
-      ) : null}
+      <form onSubmit={send} className="flex flex-col gap-2">
+        <Field label={t("advisor.ask")} value={input} maxLength={500} onChange={(e) => setInput(e.target.value)}
+               hint={t("advisor.ask_hint")} />
+        <Button type="submit" busy={busy} disabled={!input.trim()} icon={<Send aria-hidden className="size-5" />}>
+          {t("advisor.send")}
+        </Button>
+      </form>
 
       {help ? (
         <section className="flex flex-col gap-2">

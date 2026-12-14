@@ -1,0 +1,839 @@
+{
+"about": "Writes tests/ai/reader_questions{,_2}.json: a fresh test for the question reader (SUG-81), worded by MiniMax M3.1 Flash (NVIDIA NIM), a model",
+"questions": [
+{
+"key": "after_harvest",
+"who": "farm",
+"lang": "en",
+"q": "If we work it out carefully, will I have enough money from the harvest to repay the loan after harvesting?"
+},
+{
+"key": "after_harvest",
+"who": "farm",
+"lang": "bn",
+"q": "যদি সাবধানে হিসাব করি, ফসল কাটার পর ঋণ পরিশোধের জন্য যথেষ্ট টাকা থাকবে?"
+},
+{
+"key": "after_harvest",
+"who": "farm",
+"lang": "bl",
+"q": "Jodi sobadhan e hisab kori, foshol katar por loan porishodher jonyo jothestho taka thakbe?"
+},
+{
+"key": "all:last_8_weeks",
+"who": "shop",
+"lang": "en",
+"q": "Could you give me a quick overview of how much money came in and went out over the last 8 weeks?"
+},
+{
+"key": "all:last_8_weeks",
+"who": "shop",
+"lang": "bn",
+"q": "গত ৮ সপ্তাহে টাকা কতটা আসল আর কতটা খরচ হলো, একটু হিসাব দেখাও তো।"
+},
+{
+"key": "all:last_8_weeks",
+"who": "shop",
+"lang": "bl",
+"q": "Ei 8 soptah-e taka koto ashlo ar koto khorch holo, ektu hishab dekhao to?"
+},
+{
+"key": "all:last_month",
+"who": "shop",
+"lang": "en",
+"q": "Can you show me a summary of the money that came in and went out last month?"
+},
+{
+"key": "all:last_month",
+"who": "shop",
+"lang": "bn",
+"q": "গত মাসে দোকানে ঢুকে আসা আর বেরিয়ে যাওয়া টাকার একটা হিসাব দেখাবেন?"
+},
+{
+"key": "all:last_month",
+"who": "shop",
+"lang": "bl",
+"q": "Gat mashe dukane dhuke ashar taka ar baireye jaoar taka r ekta hisab dekhaben?"
+},
+{
+"key": "all:this_week",
+"who": "shop",
+"lang": "en",
+"q": "How much money came in and went out in the last 7 days?"
+},
+{
+"key": "all:this_week",
+"who": "shop",
+"lang": "bn",
+"q": "গত ৭ দিনে কত টাকা ঢুকেছে আর কত টাকা বের হয়েছে?"
+},
+{
+"key": "all:this_week",
+"who": "shop",
+"lang": "bl",
+"q": "Last 7 days e koto taka dhukeche ar koto taka ber hoyeche?"
+},
+{
+"key": "all:today",
+"who": "shop",
+"lang": "en",
+"q": "Can you show me a summary of the money coming in and going out today?"
+},
+{
+"key": "all:today",
+"who": "shop",
+"lang": "bn",
+"q": "আজকে দোকানে কত টাকা ঢুকেছে আর কত টাকা বেরিয়ে গেছে? একটু হিসাব দেখাও।"
+},
+{
+"key": "all:today",
+"who": "shop",
+"lang": "bl",
+"q": "Aajke dukane koto taka dhukeche ar koto taka beriyeche? Ektu hisab dekhao."
+},
+{
+"key": "all:yesterday",
+"who": "shop",
+"lang": "en",
+"q": "Can you show me a quick summary of how much money came in and went out yesterday?"
+},
+{
+"key": "all:yesterday",
+"who": "shop",
+"lang": "bn",
+"q": "গতকাল দোকানে কত টাকা ঢুকেছে আর কত টাকা বেরিয়ে গেছে, একটা হিসাব দেখাবেন?"
+},
+{
+"key": "all:yesterday",
+"who": "shop",
+"lang": "bl",
+"q": "Gatokal dukane koto taka dhukechilo ar koto taka beriyechilo, ektita hisab dekhaben?"
+},
+{
+"key": "baki",
+"who": "shop",
+"lang": "en",
+"q": "How much do my customers owe me, and how much do I owe my suppliers?"
+},
+{
+"key": "baki",
+"who": "shop",
+"lang": "bn",
+"q": "কাস্টমাররা আমার কাছে কত টাকা বাকি রেখেছে, আর সাপ্লায়ারদের কাছে আমার কত টাকা বাকি?"
+},
+{
+"key": "baki",
+"who": "shop",
+"lang": "bl",
+"q": "Amar customer der amar kase koto taka baki rakhche, ar supplier der kase amar koto taka baki?"
+},
+{
+"key": "cost:last_month",
+"who": "shop",
+"lang": "en",
+"q": "How much money did I spend on the business last month?"
+},
+{
+"key": "cost:last_month",
+"who": "shop",
+"lang": "bn",
+"q": "গত মাসে ব্যবসার জন্য কত টাকা খরচ করেছি?"
+},
+{
+"key": "cost:last_month",
+"who": "shop",
+"lang": "bl",
+"q": "Gor mash-e business-er jonno koto taka kharch korechi?"
+},
+{
+"key": "cost:this_month",
+"who": "shop",
+"lang": "en",
+"q": "How much money did I spend on the business this calendar month?"
+},
+{
+"key": "cost:this_month",
+"who": "shop",
+"lang": "bn",
+"q": "এই মাসে ব্যবসায় আমি কত টাকা খরচ করেছি?"
+},
+{
+"key": "cost:this_month",
+"who": "shop",
+"lang": "bl",
+"q": "Ei mashe ami bizay koto taka kharch korechi?"
+},
+{
+"key": "cost:today",
+"who": "shop",
+"lang": "en",
+"q": "How much money did I spend on the business today?"
+},
+{
+"key": "cost:today",
+"who": "shop",
+"lang": "bn",
+"q": "আজ ব্যবসায় কত টাকা খরচ করেছি?"
+},
+{
+"key": "cost:today",
+"who": "shop",
+"lang": "bl",
+"q": "Aj business-e koto taka kharch korechi?"
+},
+{
+"key": "cost:yesterday",
+"who": "shop",
+"lang": "en",
+"q": "How much money did I spend on my business yesterday?"
+},
+{
+"key": "cost:yesterday",
+"who": "shop",
+"lang": "bn",
+"q": "গতকাল আমার দোকানের ব্যবসায় কত টাকা খরচ করেছি?"
+},
+{
+"key": "cost:yesterday",
+"who": "shop",
+"lang": "bl",
+"q": "Gatokal amar dokaner bizay koto taka khorechhi?"
+},
+{
+"key": "eco_gdp_growth",
+"who": "shop",
+"lang": "en",
+"q": "How much did Bangladesh's GDP grow?"
+},
+{
+"key": "eco_gdp_growth",
+"who": "shop",
+"lang": "bn",
+"q": "বাংলাদেশের জিডিপি কতটা বেড়েছে?"
+},
+{
+"key": "eco_gdp_growth",
+"who": "shop",
+"lang": "bl",
+"q": "Bangladesher GDP koto barlo?"
+},
+{
+"key": "eco_inflation",
+"who": "shop",
+"lang": "en",
+"q": "What's the inflation rate in Bangladesh right now?"
+},
+{
+"key": "eco_inflation",
+"who": "shop",
+"lang": "bn",
+"q": "বাংলাদেশে এখন মুদ্রাস্ফীতির হার কত?"
+},
+{
+"key": "eco_inflation",
+"who": "shop",
+"lang": "bl",
+"q": "Bangladesh e ekhon inflation rate koto?"
+},
+{
+"key": "farm_fc",
+"who": "farm",
+"lang": "en",
+"q": "Can you show me how much cash my farm will bring in and spend next week?"
+},
+{
+"key": "farm_fc",
+"who": "farm",
+"lang": "bn",
+"q": "আমার খামারে আগামী সপ্তাহে কত টাকা আসবে আর কত খরচ হবে, সেটা দেখাবেন?"
+},
+{
+"key": "farm_fc",
+"who": "farm",
+"lang": "bl",
+"q": "Amar farm e agami shoptah e koto taka ashbe ar koto khoroch hobe, seta dekhabe?"
+},
+{
+"key": "fc_low30",
+"who": "shop",
+"lang": "en",
+"q": "How much cash might come into my shop over the next 30 days, using the careful estimate?"
+},
+{
+"key": "fc_low30",
+"who": "shop",
+"lang": "bn",
+"q": "আগামী ৩০ দিনে আমার দোকানে কত টাকা আসতে পারে, সাবধানে হিসাব করে বলবেন?"
+},
+{
+"key": "fc_low30",
+"who": "shop",
+"lang": "bl",
+"q": "Agami 30 dine amar dokane koto taka ashte pare, careful e hisab kore bolben?"
+},
+{
+"key": "fc_low90",
+"who": "shop",
+"lang": "en",
+"q": "Could you give me a careful estimate of how much cash may come into my shop over the next 90 days?"
+},
+{
+"key": "fc_low90",
+"who": "shop",
+"lang": "bn",
+"q": "আগামী ৯০ দিনে দোকানে কত টাকা আসতে পারে, সেটার একটা সাবধানী হিসাব দাও।"
+},
+{
+"key": "fc_low90",
+"who": "shop",
+"lang": "bl",
+"q": "Aga 90 din e dokan e koto taka ashte pare, setar ekta careful estimate dao?"
+},
+{
+"key": "fc_use30",
+"who": "shop",
+"lang": "en",
+"q": "Based on my shop's usual income and expenses, how much cash can I expect to have over the next 30 days?"
+},
+{
+"key": "fc_use30",
+"who": "shop",
+"lang": "bn",
+"q": "আমার দোকানের সাধারণ আয়-খরচের হিসাব ধরে পরের ৩০ দিনে কত টাকা ক্যাশ থাকবে বলতে পারবেন?"
+},
+{
+"key": "fc_use30",
+"who": "shop",
+"lang": "bl",
+"q": "Amar dokaner regular income-expenses er hisab dhore porer 30 dine koto taka cash thakbe bolte parben?"
+},
+{
+"key": "fc_use60",
+"who": "shop",
+"lang": "en",
+"q": "How much cash can I usually expect to have over the next 60 days?"
+},
+{
+"key": "fc_use60",
+"who": "shop",
+"lang": "bn",
+"q": "আগামী ৬০ দিনে আমার কাছে সাধারণত কত টাকা cash থাকবে?"
+},
+{
+"key": "fc_use60",
+"who": "shop",
+"lang": "bl",
+"q": "Agami 60 din e amar kase onekoto taka cash thakbe?"
+},
+{
+"key": "fc_use90",
+"who": "shop",
+"lang": "en",
+"q": "How much cash can I usually expect to receive from my shop over the next 90 days?"
+},
+{
+"key": "fc_use90",
+"who": "shop",
+"lang": "bn",
+"q": "আগামী ৯০ দিনে আমার দোকান থেকে সাধারণত কত টাকা পেতে পারি?"
+},
+{
+"key": "fc_use90",
+"who": "shop",
+"lang": "bl",
+"q": "Agami 90 dine amar dokan theke amon moto koto taka pete pari?"
+},
+{
+"key": "fc_week",
+"who": "shop",
+"lang": "en",
+"q": "In a normal week, how much money do I usually have left after paying all the shop's costs?"
+},
+{
+"key": "fc_week",
+"who": "shop",
+"lang": "bn",
+"q": "সাধারণ একটা সপ্তাহে সব খরচ বাদ দিলে সাধারণত আমার কত টাকা পড়ে?"
+},
+{
+"key": "fc_week",
+"who": "shop",
+"lang": "bl",
+"q": "ekta normal soptahe sob khoroch bade dile amr koto taka pore?"
+},
+{
+"key": "gap",
+"who": "shop",
+"lang": "en",
+"q": "How much more money did I ask for than I really need?"
+},
+{
+"key": "gap",
+"who": "shop",
+"lang": "bn",
+"q": "আমি আসলে যত টাকার দরকার তার চেয়ে কত টাকা বেশি চেয়েছি?"
+},
+{
+"key": "gap",
+"who": "shop",
+"lang": "bl",
+"q": "Ami asole joto taka dorkar, tar cheye koto taka beshi chyeshi?"
+},
+{
+"key": "help_how_news_works",
+"who": "shop",
+"lang": "en",
+"q": "Where does the app get its news from?"
+},
+{
+"key": "help_how_news_works",
+"who": "shop",
+"lang": "bn",
+"q": "এই অ্যাপের খবরগুলো আসে কোথা থেকে?"
+},
+{
+"key": "help_how_news_works",
+"who": "shop",
+"lang": "bl",
+"q": "Ei app er khabar gulo ase kotha theke?"
+},
+{
+"key": "help_what_if_scenarios",
+"who": "shop",
+"lang": "en",
+"q": "What if my sales drop by 20%—how much would my profit change?",
+"excluded": "asks for a 20% fall in sales, not what a what-if is"
+},
+{
+"key": "help_what_if_scenarios",
+"who": "shop",
+"lang": "bn",
+"q": "আমার বিক্রি ২০% কমে গেলে লাভ কতটা কমবে?",
+"excluded": "asks for a 20% fall in sales, not what a what-if is"
+},
+{
+"key": "help_what_if_scenarios",
+"who": "shop",
+"lang": "bl",
+"q": "Amar biki 20% kome gele labh koto komebe?",
+"excluded": "asks for a 20% fall in sales, not what a what-if is"
+},
+{
+"key": "help_what_is_funding_gap",
+"who": "shop",
+"lang": "en",
+"q": "What does 'funding gap' mean for my shop?"
+},
+{
+"key": "help_what_is_funding_gap",
+"who": "shop",
+"lang": "bn",
+"q": "আমার দোকানের জন্য 'ফান্ডিং গ্যাপ' মানে কী?"
+},
+{
+"key": "help_what_is_funding_gap",
+"who": "shop",
+"lang": "bl",
+"q": "Amar shop er jonno 'funding gap' mane ki?"
+},
+{
+"key": "inst30",
+"who": "shop",
+"lang": "en",
+"q": "How much loan installment do I have to pay in the next 30 days?"
+},
+{
+"key": "inst30",
+"who": "shop",
+"lang": "bn",
+"q": "আগামী ৩০ দিনের মধ্যে আমাকে কত টাকা কিস্তি দিতে হবে?"
+},
+{
+"key": "inst30",
+"who": "shop",
+"lang": "bl",
+"q": "Aagami 30 din er moddhe ami koto taka kisti dite hobe?"
+},
+{
+"key": "inst_next",
+"who": "shop",
+"lang": "en",
+"q": "When is my next loan installment due, and how much do I need to pay?"
+},
+{
+"key": "inst_next",
+"who": "shop",
+"lang": "bn",
+"q": "পরের লোনের কিস্তি কবে দিতে হবে আর কত টাকা দিতে হবে?"
+},
+{
+"key": "inst_next",
+"who": "shop",
+"lang": "bl",
+"q": "Next loan er installment ta kobe dite hobe ar koto taka dite hobe?"
+},
+{
+"key": "isolation",
+"who": "shop",
+"lang": "en",
+"q": "How much did Rafiq Hardware Store sell in December 2023?"
+},
+{
+"key": "isolation",
+"who": "shop",
+"lang": "bn",
+"q": "গত মাসে নূরুল চায়ের বাগানে কত ধান উঠেছে?"
+},
+{
+"key": "isolation",
+"who": "shop",
+"lang": "bl",
+"q": "Shahjahan Poultry er karim bhai koto installment niyechilo last month?"
+},
+{
+"key": "net:last_month",
+"who": "shop",
+"lang": "en",
+"q": "How much money did I have left last month after paying all the costs?"
+},
+{
+"key": "net:last_month",
+"who": "shop",
+"lang": "bn",
+"q": "গত মাসে সব খরচ বাদ দিয়ে কত টাকা বাকি রেহেছে?"
+},
+{
+"key": "net:last_month",
+"who": "shop",
+"lang": "bl",
+"q": "Last mash-e sob khoroch bade diye koto taka baki rheche?"
+},
+{
+"key": "net:today",
+"who": "shop",
+"lang": "en",
+"q": "How much money is left today after paying all the costs?"
+},
+{
+"key": "net:today",
+"who": "shop",
+"lang": "bn",
+"q": "আজ সব খরচ বাদ দিলে কত টাকা বাকি আছে?"
+},
+{
+"key": "net:today",
+"who": "shop",
+"lang": "bl",
+"q": "Aaj sob kharcha baad dile koto taka baki ache?"
+},
+{
+"key": "net:yesterday",
+"who": "shop",
+"lang": "en",
+"q": "How much money was left after paying all the costs yesterday?"
+},
+{
+"key": "net:yesterday",
+"who": "shop",
+"lang": "bn",
+"q": "গতকাল সব খরচের পর কত টাকা বাকি ছিল?"
+},
+{
+"key": "net:yesterday",
+"who": "shop",
+"lang": "bl",
+"q": "Kal ke sob kharchor por koto taka baki chilo?"
+},
+{
+"key": "news_any",
+"who": "shop",
+"lang": "en",
+"q": "Is there any news about my area, my suppliers, or my business?"
+},
+{
+"key": "news_any",
+"who": "shop",
+"lang": "bn",
+"q": "আমার এলাকা, সাপ্লায়ার বা আমার ব্যবসা নিয়ে কোনো খবর আছে কি?"
+},
+{
+"key": "news_any",
+"who": "shop",
+"lang": "bl",
+"q": "Amar elaka, supplier ba amar business niye kono khobor ache ki?"
+},
+{
+"key": "news_flood",
+"who": "shop",
+"lang": "en",
+"q": "Is there any news about a flood or waterlogging that could affect my shop?"
+},
+{
+"key": "news_flood",
+"who": "shop",
+"lang": "bn",
+"q": "আমার দোকানে ঝামেলা করতে পারে এমন বন্যা বা জলাবন্ধের কোনো খবর আছে কি?"
+},
+{
+"key": "news_flood",
+"who": "shop",
+"lang": "bl",
+"q": "Amar shop e jhamela korte pare emon flood ba waterlogging er kono news ache ki?"
+},
+{
+"key": "news_price",
+"who": "shop",
+"lang": "en",
+"q": "Are the prices of rice, cooking oil, onions and fertiliser in Bangladesh going up or down right now?"
+},
+{
+"key": "news_price",
+"who": "shop",
+"lang": "bn",
+"q": "বাংলাদেশে ভাত, তেল, পেঁয়াজ আর সারের দাম এখন কি বাড়ছে নাকি কমছে?"
+},
+{
+"key": "news_price",
+"who": "shop",
+"lang": "bl",
+"q": "Bangladesh-e vat, tel, peyaj ar sar er dam ekhon ki barche na ki komche?"
+},
+{
+"key": "news_road",
+"who": "shop",
+"lang": "en",
+"q": "Is there any news about a road blockade, hartal, or factory closure near my shop or my suppliers?"
+},
+{
+"key": "news_road",
+"who": "shop",
+"lang": "bn",
+"q": "আমার দোকানের আশেপাশে বা সাপ্লায়ারদের এলাকায় কি রাস্তা অবরোধ, হরতাল বা ফ্যাক্টরি বন্ধের কোনো খবর আছে?"
+},
+{
+"key": "news_road",
+"who": "shop",
+"lang": "bl",
+"q": "Amar dokaner ashpash-e ba supplier der elaka ki rasta blockade, hartal ba factory bondho-r kono khobor ache?"
+},
+{
+"key": "sales:last_month",
+"who": "shop",
+"lang": "en",
+"q": "How much did I sell last month?"
+},
+{
+"key": "sales:last_month",
+"who": "shop",
+"lang": "bn",
+"q": "গত মাসে আমি কত টাকা বিক্রি করেছি?"
+},
+{
+"key": "sales:last_month",
+"who": "shop",
+"lang": "bl",
+"q": "Gittir mash e ami koto taka bech korechi?"
+},
+{
+"key": "sales:this_month",
+"who": "shop",
+"lang": "en",
+"q": "How much did I sell in total this calendar month?"
+},
+{
+"key": "sales:this_month",
+"who": "shop",
+"lang": "bn",
+"q": "এই মাসে আমি মোট কত টাকা বিক্রি করেছি?"
+},
+{
+"key": "sales:this_month",
+"who": "shop",
+"lang": "bl",
+"q": "Ei mash-e ami moto koto taka biki korechi?"
+},
+{
+"key": "sales:today",
+"who": "shop",
+"lang": "en",
+"q": "How much did I sell today?"
+},
+{
+"key": "sales:today",
+"who": "shop",
+"lang": "bn",
+"q": "আজ কত টাকা বিক্রি হয়েছে?"
+},
+{
+"key": "sales:today",
+"who": "shop",
+"lang": "bl",
+"q": "Aaj koto taka bechha hoyeche?"
+},
+{
+"key": "sales:yesterday",
+"who": "shop",
+"lang": "en",
+"q": "How much did I sell yesterday?"
+},
+{
+"key": "sales:yesterday",
+"who": "shop",
+"lang": "bn",
+"q": "গতকাল আমি কত টাকা বিক্রি করেছি?"
+},
+{
+"key": "sales:yesterday",
+"who": "shop",
+"lang": "bl",
+"q": "Kal ami koto taka biki korechi?"
+},
+{
+"key": "scn_delay14",
+"who": "shop",
+"lang": "en",
+"q": "If my main supplier is two weeks (14 days) late, what will happen to my shop's cash and stock?"
+},
+{
+"key": "scn_delay14",
+"who": "shop",
+"lang": "bn",
+"q": "আমার মূল সরবরাহকারী দুই সপ্তাহ (১৪ দিন) দেরিতে পণ্য দিলে আমার দোকানের টাকা-পয়সা আর মালের ওপর কী প্রভাব পড়বে?"
+},
+{
+"key": "scn_delay14",
+"who": "shop",
+"lang": "bl",
+"q": "Amar main supplier dui soptha (14 din) late hole amar dokaner taka-poysha ar maal-er upor ki asar hobe?"
+},
+{
+"key": "scn_delay7",
+"who": "shop",
+"lang": "en",
+"q": "If my main supplier is 7 days late, what will happen to my shop's books?"
+},
+{
+"key": "scn_delay7",
+"who": "shop",
+"lang": "bn",
+"q": "আমার মূল সরবরাহকারী ৭ দিন দেরি করলে আমার দোকানের হিসাবে কী হবে?"
+},
+{
+"key": "scn_delay7",
+"who": "shop",
+"lang": "bl",
+"q": "Amar main supplier 7 din deri korle amar shop er hisabe ki hobe?"
+},
+{
+"key": "season_all",
+"who": "farm",
+"lang": "en",
+"q": "Could you give me a short summary of how my crop season went?"
+},
+{
+"key": "season_all",
+"who": "farm",
+"lang": "bn",
+"q": "এই চাষের মৌসুমে আমার ফসল কেমন হয়েছে, একটু সংক্ষেপে বলবেন?"
+},
+{
+"key": "season_all",
+"who": "farm",
+"lang": "bl",
+"q": "Ei chash er moushume amar foshol kemon hoyeche, ektu short e bolben?"
+},
+{
+"key": "season_income",
+"who": "farm",
+"lang": "en",
+"q": "How much money will I get from this harvest?"
+},
+{
+"key": "season_income",
+"who": "farm",
+"lang": "bn",
+"q": "এই ফসল থেকে আমি কত টাকা পাব?"
+},
+{
+"key": "season_income",
+"who": "farm",
+"lang": "bl",
+"q": "Ei fasol theke ami koto taka pabo?"
+},
+{
+"key": "season_planned",
+"who": "farm",
+"lang": "en",
+"q": "How much did I plan to spend in total for this crop season?"
+},
+{
+"key": "season_planned",
+"who": "farm",
+"lang": "bn",
+"q": "এই ফসল মৌসুমে আমি মোট কত খরচের পরিকল্পনা করেছি?"
+},
+{
+"key": "season_planned",
+"who": "farm",
+"lang": "bl",
+"q": "Ei fasol moushume ami total koto khacher porikkonna korechi?"
+},
+{
+"key": "status",
+"who": "shop",
+"lang": "en",
+"q": "Did my latest financing check pass?"
+},
+{
+"key": "status",
+"who": "shop",
+"lang": "bn",
+"q": "আমার সর্বশেষ ফিনান্সিং চেকটা পাস করেছে কি?"
+},
+{
+"key": "status",
+"who": "shop",
+"lang": "bl",
+"q": "amar latest financing check pass koreche ki?"
+},
+{
+"key": "sup_risk",
+"who": "shop",
+"lang": "en",
+"q": "How much of what I buy comes from my biggest supplier?",
+"also": "sup_top"
+},
+{
+"key": "sup_risk",
+"who": "shop",
+"lang": "bn",
+"q": "আমি যা কিনি, তার কতটা আসে আমার সবচেয়ে বড় সরবরাহকারীর কাছ থেকে?",
+"also": "sup_top"
+},
+{
+"key": "sup_risk",
+"who": "shop",
+"lang": "bl",
+"q": "Ami ja kini, tar koto ta ashe amar sobcheye boro supplier er kase theke?",
+"also": "sup_top"
+},
+{
+"key": "why",
+"who": "shop",
+"lang": "en",
+"q": "Why do my proposed loan payments fit the financing check, or why don't they?"
+},
+{
+"key": "why",
+"who": "shop",
+"lang": "bn",
+"q": "আমার ঋণের যে কিস্তিগুলোর কথা বলা হয়েছে, সেগুলো ফিন্যান্সিং চেকে কেন চলে বা চলে না?"
+},
+{
+"key": "why",
+"who": "shop",
+"lang": "bl",
+"q": "Amar loan-er ja installment gulo-r kotha bola hoyeche, segulo financing check-e keno chole ba chole na?"
+}
+]
+}

@@ -22,10 +22,17 @@ ASKED = [(key, re.compile(words, re.IGNORECASE)) for key, words in (
     ("supplier_dependency", r"সরবরাহকারী|মহাজন|\bsuppliers?\b"),
     ("news_latest", r"খবর|\bkhobor\b|\bnews\b"),
     ("market_prices", r"বাজার\s?দর|(?:দাম|দর) (?:এখন |আজ )?কত|কত (?:দাম|দর)|দাম কি\b|\bdam koto\b|\bkoto dam\b|\bmarket prices?\b|"
-                      r"\bprice of\b|বেচব|বেচলে|\b(?:bechbo|bechle)\b|\bsell (?:now|today|my)\b"),
+                      r"\bprice of\b|বেচব|বেচলে|\b(?:bechbo|bechle)\b|(?:should|shall|better) (?:i )?(?:to )?sell|\bsell (?:now|my (?:crop|paddy|rice))\b"),
     ("money_this_month", r"বিক্রি|খরচ|\bbikri\b|\bkhoroch\b|\bsales\b|\bexpenses?\b"))]
 # the owner's own cost, break-even or loan: not a question about the market's price
-OWN_COST = re.compile(r"খরচ|লোকসান|লস|গায়ে|পোষাবে|ঋণ|লোন|কিস্তি|শোধ|\b(?:loss|loan|kisti|khoroch|gaye|cost|break[- ]?even|repay\w*)\b", re.IGNORECASE)
+OWN_COST = re.compile(r"খরচ|লোকসান|লস|গায়ে|পোষাবে|ঋণ|লোন|কিস্তি|শোধ|\b(?:loss|loans?|kisti|khoroch|gaye|costs?|break[- ]?even|repay\w*)\b", re.IGNORECASE)
+# common goods. With a price word: the government list. With sales or costs: reader.py leaves it, the ledger has no products
+PRODUCT = re.compile(
+    r"(?<![ঀ-৿])(?:চাল|ধান|আলু|পেঁয়াজ|পিঁয়াজ|চিনি|ডিম|তেল|ডাল|আটা|ময়দা|লবণ|দুধ|মাছ|মাংস|মুরগি|সবজি|মরিচ|রসুন|সাবান|বিস্কুট|চা|কাপড়|শাড়ি|সার|ওষুধ)"
+    r"(?:ের|র|ে|টা)?(?![ঀ-৿])|\b(?:chal|dhan|alur?|peyaj\w*|chini|dim|tel|dal|ata|dudh|mach|murgi|sobji|sabji|shaban|biscuits?|rice|potato\w*|"
+    r"onions?|sugar|eggs?|oil|flour|milk|fish|chicken|soap|cloth|sarees?|fertili[sz]er)\b", re.IGNORECASE)
+PRICE_WORD = re.compile(r"দাম|দর(?![ঀ-৿])|বাজার|\b(?:dam|dor|bazar|prices?)\b", re.IGNORECASE)
+NOT_NOW = re.compile(r"খবর|কমলে|বাড়লে|পড়লে|গেলে|হলে|যদি|\b(?:news|khobor|if|jodi|komle|barle|gele|falls?|supplier)\b|সরবরাহকারী|সাপ্লায়ার", re.IGNORECASE)
 OTHER_PERIOD = re.compile(r"গত |আগের|\b(?:last|previous|goto|ager)\b", re.IGNORECASE)  # the fixed answers are about now
 TITLES = {
     "next_week_installments": ("আগামী ৭ দিনের কিস্তি", "Installments in the next 7 days"),
@@ -78,6 +85,9 @@ ONLY_YOURS = {
 
 def asked_about(question: str) -> str | None:
     """The fixed answer that fits the question's own words, or None."""
+    q = unicodedata.normalize("NFC", question)
+    if PRICE_WORD.search(q) and PRODUCT.search(q) and not OWN_COST.search(q) and not NOT_NOW.search(q):
+        return "market_prices"  # "রাজশাহীতে চালের বাজার কেমন?"
     if OTHER_PERIOD.search(question):
         return None
     return next((key for key, words in ASKED if words.search(question)

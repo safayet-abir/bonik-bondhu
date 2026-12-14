@@ -27,6 +27,25 @@ def numbers(text: str) -> set[Decimal]:
     return out
 
 
+# Hosted models sometimes slip Hindi letters or half-Latin words into Bangla ("পिछले", "জoles", 14 Dec): not for an owner
+_BROKEN = re.compile(r"[\u0900-\u0963\u0966-\u097F\u0A00-\u0DFF\u0600-\u06FF\u3040-\u9FFF]|[ঀ-৿][A-Za-z]|[A-Za-z][ঀ-৿]")
+_TAKA = re.compile(r"((?:Tk|৳)\s*)([0-9০-৯](?:[0-9০-৯,]*[0-9০-৯])?)|(?<![0-9০-৯,])([0-9০-৯]{1,3}(?:,[0-9০-৯]{2,3})*,[0-9০-৯]{3,4})(?![0-9০-৯])")
+
+
+def broken_script(text: str) -> bool:
+    return bool(_BROKEN.search(text or ""))
+
+
+def tidy(reply: str, lang: str) -> str:
+    """Plain text with South-Asian commas (৬,০০০০ -> ৬০,০০০); no digit changes."""
+    def regroup(m: re.Match) -> str:
+        digits = (m[2] or m[3]).translate(BN_DIGITS).replace(",", "")
+        head, tail = digits[:-3], digits[-3:]
+        text = (re.sub(r"(?<=\d)(?=(?:\d\d)+$)", ",", head) + "," if head else "") + tail
+        return (m[1] or "") + (text.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")) if lang == "bn" else text)
+    return _TAKA.sub(regroup, re.sub(r"\*\*|__|^#+ *", "", reply, flags=re.MULTILINE)).strip()
+
+
 def grounded(reply: str, sources: list[str]) -> bool:
     allowed = set(SMALL).union(*(numbers(s) for s in sources))
     return numbers(reply) <= allowed

@@ -308,6 +308,7 @@ Template: **Purpose · Auth/Role · Request · Example · Success · Validation 
 
 **POST `/profiles/{pid}/advisor/messages`** — `{"message":"আগামী সপ্তাহে আমার কত কিস্তি?","history":[{"role":"user","text":"…"},{"role":"assistant","text":"…"}]}` (history ≤ 6 turns, client-held; server does not store chat text).
 - Success `200 {"reply":"আগামী ৭ দিনে আপনার জানা কিস্তি Tk 2,500 (DEMO NGO weekly loan)।","language":"bn","tools_used":["get_upcoming_installments"],"grounded":true,"mode":"llm"}`; fallback `mode:"template"`.
+- `mode` (14 Dec 2026): `own` our reader understood, code answered · `read` a hosted LLM picked the question, code answered · `list` government price list · `help` question about another business · `llm` hosted LLM, numbers checked · `template` fixed answer. `own`, `list` and `help` also work with `LLM_PROVIDER=none`.
 - Errors: 429 `AI_DAILY_LIMIT` (body includes `help_topics`); 503 `AI_UNAVAILABLE` (body includes `help_topics`).
 - DB: read-only via tools; INSERT `ai_interactions`.
 
