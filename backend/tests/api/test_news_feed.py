@@ -4,7 +4,7 @@ never overwriting a person's curation, the farm-input match and labels."""
 from __future__ import annotations
 
 import unicodedata
-from datetime import timedelta
+from datetime import date, timedelta
 from email.utils import format_datetime
 
 import httpx
@@ -240,3 +240,26 @@ def test_watch_places_skip_whole_district_when_upazilas_known(seeded) -> None:  
     engine.dispose()
     assert ("Dhaka", "Savar") in places and ("Gazipur", "Kaliakair") in places
     assert ("Dhaka", None) not in places
+
+
+def test_goods_an_ai_names_must_be_in_the_headline() -> None:
+    """14 Dec, live: a wage headline was filed as a rise in diesel prices and shown to a farmer."""
+    from app.news_feed import goods_named
+
+    assert goods_named("Garment wage rises to 17,000 taka, Dhaka prices still bite", ["diesel"]) == []
+    assert goods_named("Onion prices soar as supplies tighten", ["onion", "sugar"]) == ["onion"]
+    assert goods_named("সারের দাম বাড়ল, বিপাকে কৃষক", ["fertiliser", "urea"]) == ["fertiliser", "urea"]
+    assert goods_named("Fuel price hiked by Tk 5 a litre", ["diesel"]) == ["diesel"]
+
+
+def test_the_very_same_headline_under_two_kinds_is_one_story() -> None:
+    a = NewsEvent(headline="Govt pledges support to reopen relocated Savar tanneries", event_type="policy_change", is_demo=False,
+                  published_date=date(2026, 12, 12))
+    b = NewsEvent(headline=a.headline, event_type="market_eviction_relocation", is_demo=False, published_date=date(2026, 12, 12))
+    assert news_service.same_story(a, b)
+
+
+def test_a_dear_market_is_not_a_burning_one() -> None:
+    for h, fire in (("বাজারে আগুন, নাভিশ্বাস ক্রেতার", False), ("সবজির বাজারে আগুন", False), ("মাছের বাজারে আগুন, পুড়ল ১০ দোকান", True),
+                    ("নারায়ণগঞ্জে ইলেকট্রনিক্স মার্কেটে ভয়াবহ আগুন", True)):
+        assert news_feed.evidence_ok(h, "market_fire") is fire, h

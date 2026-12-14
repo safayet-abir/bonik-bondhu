@@ -163,14 +163,21 @@ class Toolbox:
         reqs = financing_service.list_requests(self.db, self.p)
         proposed = [{"date": d.isoformat(), "amount": _m(a)} for d, a in
                     (financing_service.new_schedule(reqs[0]) if reqs else []) if self.today <= d <= until]
+        later = [] if existing else sorted((d, a) for _, rows in debt_service.obligation_rows(
+            self.db, self.p, self.today, self.today + timedelta(days=730)) for d, a in rows)[:1]
+        later_new = [] if proposed or not reqs else [(d, a) for d, a in financing_service.new_schedule(reqs[0]) if d > until][:1]
         return {
             "days": days, "from": self.today.isoformat(), "to": until.isoformat(),
             "debts_declared": debt_service.debts_declared(self.db, self.p),
             "existing_installments": existing, "existing_count": len(existing),
             "active_loans": len(active), "still_to_repay_on_all_loans": _m(sum((d.outstanding_balance for d in active), ZERO)),
+            **({"overdue_total": _m(late)} if (late := sum((d.overdue_amount for d in active if d.is_overdue), ZERO)) else {}),
             "existing_total": _m(sum((Decimal(r["amount"]) for r in existing), ZERO)),
             "proposed_new_loan_installments": proposed, "proposed_count": len(proposed),
             "proposed_total": _m(sum((Decimal(r["amount"]) for r in proposed), ZERO)),
+            # nothing in this window, but "when do I pay?" still has an answer
+            **{key: {"date": d.isoformat(), "amount": _m(a)} for key, rows in (("next_after_these_days", later),
+               ("proposed_next_after_these_days", later_new)) for d, a in rows},
             "proposed_label": "the owner's own proposal, not a lender offer",
         }
 
@@ -239,7 +246,9 @@ class Toolbox:
                 "few_records": c.note_key is not None}
 
     def _get_news_signals(self) -> dict:
-        rows = assessment_service.news_signal_rows(self.db, self.p, self.today)
+        rows, kinds = assessment_service.news_signal_rows(self.db, self.p, self.today), set()
+        # the newest of each kind first: "any news of the fire?" must not lose to eight newer price stories
+        rows = sorted(rows, key=lambda n: n["event_type"] in kinds or kinds.add(n["event_type"]) or False)
         return {"signals": [{"headline": n["headline"], "source": n["source_name"], "published": n["published_date"],
                              "event_type": n["event_type"], "corroboration": n["corroboration"],
                              "is_demo": n["is_demo"], "collected_automatically": n["auto_collected"],

@@ -95,12 +95,21 @@ def undeclared(d, L):
                                             " You have not told us about your current loans yet (More → Loans I owe).")
 
 
+def proposed(v, L):
+    """Nothing due in these days: the next payment after them, or the planned new loan's when there is no loan yet."""
+    d = v["get_upcoming_installments"]
+    if f := d.get("later"):
+        return b(L, f" পরের কিস্তি {day(f['date'], L)} তারিখে, {tk(f['amount'], L)}।",
+                 f" The next one is {tk(f['amount'], L)} on {day(f['date'], L)}.")
+    return " " + inst_new(v, L)[0] if not d["loans"] and (d["new_loan_count"] or d.get("new_loan_later")) else ""
+
+
 def inst_total(v, L):
     d = v["get_upcoming_installments"]
     n = d["days"]
     if not d["count"]:
         return b(L, f"আগামী {_n(n, L)} দিনে চলতি ঋণের কোনো কিস্তি নেই।",
-                 f"No installments on current loans in the next {n} days.") + undeclared(d, L), []
+                 f"No installments on current loans in the next {n} days.") + undeclared(d, L) + proposed(v, L), []
     f = d["next"][0]
     return b(L, f"আগামী {_n(n, L)} দিনে আপনার কিস্তি {tk(d['total'], L)} ({_n(d['count'], L)}টি)। প্রথমটি {day(f['date'], L)} তারিখে।",
              f"You have {tk(d['total'], L)} in installments in the next {n} days ({d['count']}). The first is on {day(f['date'], L)}."), [d["total"]]
@@ -110,7 +119,7 @@ def inst_next(v, L):
     d = v["get_upcoming_installments"]
     if not d["count"]:
         return b(L, "আগামী ৩০ দিনে চলতি ঋণের কোনো কিস্তি নেই।",
-                 "No installment on current loans in the next 30 days.") + undeclared(d, L), []
+                 "No installment on current loans in the next 30 days.") + undeclared(d, L) + proposed(v, L), []
     f = d["next"][0]
     return b(L, f"পরের কিস্তি {day(f['date'], L)} তারিখে, {tk(f['amount'], L)}।",
              f"Your next installment is {tk(f['amount'], L)} on {day(f['date'], L)}."), [f["amount"]]
@@ -120,13 +129,19 @@ def debt_total(v, L):
     d = v["get_upcoming_installments"]
     if not d["loans"]:
         return (b(L, "আপনার কোনো চলতি ঋণ লেখা নেই।", "You have no current loan recorded.") + undeclared(d, L)), []
+    late = b(L, f" এর মধ্যে {tk(d['overdue'], L)} বকেয়া, মানে দেওয়ার তারিখ পেরিয়ে গেছে।", f" {tk(d['overdue'], L)} of it is overdue.") \
+        if d.get("overdue") else ""
     return b(L, f"আপনার চলতি ঋণ {_n(d['loans'], L)}টি, মোট শোধ বাকি {tk(d['owed'], L)} (আপনার লেখা হিসাব অনুযায়ী)।",
              f"You have {d['loans']} current loan{'s' if d['loans'] > 1 else ''} with {tk(d['owed'], L)} still to repay, by your own "
-             "records."), [d["owed"]]
+             "records.") + late, [d["owed"]]
 
 
 def inst_new(v, L):
     d = v["get_upcoming_installments"]
+    if not d["new_loan_count"] and (f := d.get("new_loan_later")):
+        return b(L, f"প্রস্তাবিত নতুন ঋণের প্রথম কিস্তি {day(f['date'], L)} তারিখে, {tk(f['amount'], L)}। এটি আপনার প্রস্তাব, ঋণদাতার অফার নয়।",
+                 f"The first installment of your proposed new loan is {tk(f['amount'], L)} on {day(f['date'], L)}. This is your proposal, "
+                 "not a lender offer."), [f["amount"]]
     if not d["new_loan_count"]:
         return b(L, "আগামী ৩০ দিনে প্রস্তাবিত নতুন ঋণের কোনো কিস্তি নেই।",
                  "No installment of your proposed new loan in the next 30 days."), []

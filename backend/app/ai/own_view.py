@@ -60,10 +60,13 @@ def view(name: str, d: dict) -> dict:
         new = d["proposed_new_loan_installments"]
         return {"days": d["days"], "loans_declared": d["debts_declared"], "count": d["existing_count"],
                 "total": d["existing_total"], "loans": d["active_loans"], "owed": d["still_to_repay_on_all_loans"],
+                **({"overdue": d["overdue_total"]} if d.get("overdue_total") else {}),
                 "next": [{k: i[k] for k in ("date", "amount")} for i in
                          sorted(d["existing_installments"], key=lambda i: i["date"])[:2]],
                 "new_loan_count": d["proposed_count"], "new_loan_total": d["proposed_total"],
-                "new_loan_next": new[0] if new else None}
+                "new_loan_next": new[0] if new else None,
+                **{k: d[long] for k, long in (("later", "next_after_these_days"), ("new_loan_later", "proposed_next_after_these_days"))
+                   if long in d}}
     if name == "get_latest_forecast":
         if d["status"] != "ok":
             return {k: d[k] for k in ("status", "weeks_with_records", "weeks_needed")}

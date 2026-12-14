@@ -5,8 +5,10 @@ second field lists other spellings people type, English and Bangla. Unknown text
 national figures). Pure lookups, no I/O."""
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
+from pathlib import Path
 
 DISTRICTS = {  # canonical: (division, other spellings)
     "Bagerhat": ("Khulna", "বাগেরহাট"),
@@ -110,3 +112,26 @@ def english(place: str) -> str:
     """The English name of a district or upazila typed in Bangla ("সাভার উপজেলা" -> "Savar"); else the text itself."""
     bare = re.sub(r"\s+(?:উপজেলা|জেলা|থানা|সদর)$", "", unicodedata.normalize("NFC", place).strip())
     return _PLACES_EN.get(bare, place.strip())
+
+
+def _fold(text: str) -> str:
+    """One spelling for letters people mix: সিঙ্গাইর / সিংগাইর, ফুলবাড়ী / ফুলবাড়ি."""
+    text = unicodedata.normalize("NFC", text).casefold().replace("ী", "ি").replace("ূ", "ু").replace("ঙ্গ", "ংগ")
+    return re.sub(r"[\s'’.-]", "", text)
+
+
+def _upazilas() -> dict[str, str]:
+    """Every upazila of the government list, in either script -> one English name."""
+    out: dict[str, str] = {}
+    for en, bn in json.loads((Path(__file__).resolve().parents[1] / "data" / "upazilas_bd.json").read_text("utf-8"))["names"]:
+        name = out.setdefault(_fold(bn), en)  # দৌলতপুর is Daulatpur and Doulatpur on the list: one name for both
+        out.setdefault(_fold(en), name)
+    return out
+
+
+_UPAZILAS = _upazilas()
+
+
+def upazila(place: str) -> str:
+    """The list's English name of an upazila typed in either script; else the text itself."""
+    return _UPAZILAS.get(_fold(place), place)

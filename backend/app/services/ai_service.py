@@ -13,6 +13,7 @@ import re
 import uuid
 from datetime import datetime, time
 from functools import partial
+from time import monotonic
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -37,8 +38,9 @@ CAP_SETTING = {"advisor": "AI_DAILY_LIMIT_ADVISOR", "receipt_extraction": "AI_DA
 _BANGLA = re.compile(r"[ঀ-৿]")
 _LATIN = re.compile(r"[A-Za-z]")
 # Bangla typed in Latin letters ("aj amar bikri koto"): the owner reads Bangla
+ADVISOR_SECONDS = 15  # a person is waiting: no further vendor is tried after this (14 Dec, live: one answer took 43 s)
 _BANGLISH = re.compile(r"\b(?:koto|amar|amr|bikri|khoroch|kisti\w*|kobe|kemon|keno|kivabe|kothay|hobe|korbo|korle|bechbo|bechle|"
-                       r"dekhao|bolo|bolen|ajke|shoptah\w*|soptah\w*|hoptay|dokan\w*|taile|jodi|nei|lagbe|parbo)\b", re.IGNORECASE)
+                       r"dekhao|bolo|bolen|ajke|shoptah\w*|soptah\w*|hoptay|dokan\w*|taile|jodi|nei|ki|likhbo|taka|theke|kon|lagbe|parbo)\b", re.IGNORECASE)
 
 
 # --------------------------------------------------------------------------- caps + logging
@@ -242,6 +244,7 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
         record(db, user, profile, "advisor", "fallback")
         raise _unavailable(extra={"help_topics": help_payload(tb, lang)})
     _limit_check(db, user, profile, "advisor", extra={"help_topics": help_payload(tb, lang)})
+    started = monotonic()
     for p in [] if reader.names_a_supplier(tb, data.message) else plist:  # a hosted model says what is asked, code writes
         try:
             base, got = reader.pick(p, data.message, tb.shop, [t.text for t in data.history if t.role == "user"])
@@ -259,6 +262,8 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
     history = [t.model_dump() for t in data.history][-12:]
     ans = ok = None
     for p in plist:
+        if monotonic() - started > ADVISOR_SECONDS:
+            break
         system = (advisor.PROMPT_OWN if p.name == "own" else advisor.PROMPT).format(**fill)
         try:
             specs, run = (own_view.specs(tb), partial(own_view.run, tb)) if p.name == "own" else (tb.specs(), tb.run)

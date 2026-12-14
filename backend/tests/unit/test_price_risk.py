@@ -127,3 +127,12 @@ def test_committed_table_is_sane() -> None:
         assert set(t[side]) == set(COMMODITIES)
         for by_div in t[side].values():
             assert set(by_div) - {"national"} <= {d for d, _ in bd_geo.DISTRICTS.values()}
+
+
+def test_an_upazila_is_one_place_in_either_script():  # 14 Dec: a farm in "সিংগাইর" missed the news of Singair
+    from app.services.news_service import canon
+
+    for bn, en in (("সিংগাইর", "Singair"), ("সিঙ্গাইর", "Singair Upazila"), ("লাকসাম", "Laksam"), ("সাভার", "Savar"),
+                   ("কালিয়াকৈর", "Kaliakoir"), ("ফুলবাড়ি", "Fulbari"), ("নারায়ণগঞ্জ সদর", "Narayanganj Sadar")):
+        assert canon(bn) == canon(en) != "", (bn, canon(bn), canon(en))
+    assert canon("অজানা গ্রাম") == "অজানা গ্রাম"

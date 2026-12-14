@@ -153,3 +153,49 @@ def test_perhaps_an_approval_question_is_not_passed_on(client, clean_db, monkeyp
     fake = Fake("yes")
     use(monkeypatch, fake)
     assert "ঋণদাতা" in ask(client, pid, "টাকাটা শেষ পর্যন্ত আসবে তো?")["reply"] and not fake.calls
+
+
+def test_plain_words_the_live_rehearsal_missed(client, clean_db, monkeypatch) -> None:
+    """14 Dec, the last life-like test: these four got another question's answer, or none without a hosted model."""
+    from datetime import timedelta
+
+    from app.core.clock import today
+    from tests.helpers import create_profile
+
+    use(monkeypatch)
+    pid = shop(client)
+    day = lambda n: (today() + timedelta(days=n)).isoformat()  # noqa: E731
+    r = client.post(f"{V1}/profiles/{pid}/financing-requests", json={"requested_amount": "80000", "purpose_text": "কাপড়",
+                                                                     "purpose_category": "inventory"}).json()
+    client.patch(f"{V1}/profiles/{pid}/financing-requests/{r['id']}", json={
+        "schedule_type": "equal_installments", "installment_count": 10, "installment_frequency": "weekly",
+        "first_due_date": day(6), "interest_fees_total": "8000"})
+    got = ask(client, pid, "কিস্তি কত টাকা আর কবে শুরু?")["reply"]
+    assert "কোনো কিস্তি নেই" in got and "৮,৮০০" in got and "ঋণদাতার অফার নয়" in got  # no loan yet: the planned one is meant
+    client.post(f"{V1}/profiles/{pid}/debts", json={
+        "lender_type": "mfi", "lender_label": "সমিতি", "original_principal": "50000", "outstanding_balance": "30000",
+        "installment_amount": "2500", "installment_frequency": "weekly", "next_due_date": day(2), "is_overdue": True,
+        "overdue_amount": "5000"})
+    for q in ("ঋণ নেওয়ার পরে আমার কত টাকা ঋণ বাকি?", "amar koto taka rin baki?", "আমার কি কোনো কিস্তি বকেয়া আছে?",
+              "সমিতির কাছে কত বাকি?", "How much do I still owe on my loans?"):
+        got = ask(client, pid, q)
+        assert got["mode"] == "own" and ("৩০,০০০" in got["reply"] or "30,000" in got["reply"]), (q, got)
+        assert "৫,০০০" in got["reply"] or "5,000" in got["reply"]
+    assert "এমন কোনো খবর" in ask(client, pid, "আমার এলাকার আগুনের খবরটা কী?")["reply"]  # never another story instead
+    assert "আগুন" not in ask(client, pid, "রাস্তা বন্ধ থাকলে আমার কী হবে?").get("reply", "")
+    farm = create_profile(client, "খেত", "crop_farm")["id"]
+    s = client.post(f"{V1}/profiles/{farm}/seasons", json={
+        "crop_name": "টমেটো", "season_name": "winter_vegetables", "area_value": "60", "area_unit": "decimal",
+        "sowing_date": day(-20), "expected_harvest_date": day(70)}).json()
+    client.post(f"{V1}/profiles/{farm}/seasons/{s['id']}/cost-items", json={
+        "category": "labour", "item_name": "শ্রমিক", "quantity": "40", "unit": "জন", "unit_cost": "600"})
+    for q in ("tomato te koto khoroch hobe?", "টমেটোর খরচ কত?"):
+        assert "২৪,০০০" in ask(client, farm, q)["reply"], q
+    assert "ধরেছিলেন" not in ask(client, farm, "টমেটোর কেজিপ্রতি কত দামে খরচ উঠবে?")["reply"]  # a price question, not what was paid
+    client.post(f"{V1}/profiles/{farm}/debts", json={
+        "lender_type": "dealer_credit", "lender_label": "ডিলার", "original_principal": "5000", "outstanding_balance": "5000",
+        "installment_frequency": "single", "next_due_date": day(85)})
+    got = ask(client, farm, "kobe kisti dite hobe?")["reply"]  # nothing in 30 days, but the date itself is the answer
+    assert "৫,০০০" in got and "পরের কিস্তি" in got
+    from app.services.market_service import crop_words
+    assert crop_words("বোরো ধান") & crop_words("amar dhaner khoroch koto?") and not crop_words("টমেটো") & crop_words("আলুর খরচ কত?")
