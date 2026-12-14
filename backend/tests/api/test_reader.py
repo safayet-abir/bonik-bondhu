@@ -199,3 +199,18 @@ def test_plain_words_the_live_rehearsal_missed(client, clean_db, monkeypatch) ->
     assert "৫,০০০" in got and "পরের কিস্তি" in got
     from app.services.market_service import crop_words
     assert crop_words("বোরো ধান") & crop_words("amar dhaner khoroch koto?") and not crop_words("টমেটো") & crop_words("আলুর খরচ কত?")
+
+
+@pytest.mark.parametrize("q", ["টাকা কীভাবে ভাগ করে রাখব, একটা বুদ্ধি দাও", "দোকানের বিক্রি বাড়ানোর উপায় বলো", "খরচ কমাতে চাই, কী করব?",
+                               "সবজি নষ্ট হওয়া কমাব কীভাবে?", "টাকা জমানোর সহজ নিয়ম কী?", "How can I increase my sales?", "kivabe khoroch komabo"])
+def test_open_advice_is_refused_with_the_owners_own_figures(client, clean_db, monkeypatch, q) -> None:
+    """14 Dec, live: "how do I split my money?" was answered with how to share records with a lender."""
+    from app.core.clock import today
+
+    pid = shop(client)
+    client.post(f"{V1}/profiles/{pid}/transactions", json={"txn_type": "sale_cash", "amount": "8500", "value_date": today().isoformat()})
+    fake = Fake('{"key": "help_share"}')
+    use(monkeypatch, fake)
+    r = ask(client, pid, q)
+    assert r["mode"] == "own" and not fake.calls and ("পরামর্শ আমি দিই না" in r["reply"] or "general business" in r["reply"])
+    assert "৮,৫০০" in r["reply"] or "8,500" in r["reply"]

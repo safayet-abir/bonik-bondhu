@@ -43,6 +43,14 @@ NEWS_KINDS = [(kind, re.compile(words, re.IGNORECASE)) for kind, words in (
     ("market_eviction_relocation", r"উচ্ছেদ|\b(?:eviction|ucched)\b"), ("factory_closure_layoffs", r"কারখানা|\b(?:factory|factories|karkhana)\b"))]
 IF = re.compile(r"(?:থাকলে|হলে|গেলে|যদি).*(?:কী|কি) হবে|\b(?:thakle|hole|gele|jodi)\b.*\bki hobe\b|\bwhat (?:will )?happens?\b.*\bif\b|"
                 r"\bif\b.*\bwhat (?:will )?happens?\b", re.IGNORECASE)
+# "How do I split my money?", "how can I sell more?": no row is about that, and a guess gave "go to Sharing" (14 Dec, live)
+ADVICE = re.compile(
+    r"বুদ্ধি দা?[ওে]|টিপস|(?:বাড়ানো|কমানো|জমানো|বাঁচানো)র? (?:\S+ )?(?:উপায়|নিয়ম|কৌশল)|(?:বাড়াতে|কমাতে|জমাতে|বাঁচাতে) চাই|"
+    r"(?:কীভাবে|কিভাবে|কেমনে|কেমন করে).{0,40}(?:বাড়াব|কমাব|জমাব|বাঁচাব|ভাগ করে)|(?:বাড়াব|কমাব|জমাব|বাঁচাব) (?:কীভাবে|কিভাবে|কেমনে)|"
+    r"\b(?:tips|advice|buddhi d(?:ao|en))\b|\bhow (?:can|do|should|to) (?:I )?(?:increase|grow|reduce|cut(?! off)|save|improve|split|sell more)\b|"
+    r"\bki ?[bv]h?abe\b.{0,40}\b(?:bara|koma|joma|bacha)bo\b", re.IGNORECASE)
+NO_ADVICE = {"bn": "ব্যবসা বা চাষের সাধারণ পরামর্শ আমি দিই না; আমি শুধু আপনার নিজের হিসাব বলি। সিদ্ধান্ত নিতে এটা কাজে লাগতে পারে। ",
+             "en": "I do not give general business or farming advice; I only tell you your own figures. This may help you decide. "}
 PRICE = re.compile(r"দাম|দর|উঠ|\b(?:price|dam|dor|per kg|cover|break[- ]?even|uth\w*)\b", re.IGNORECASE)
 COST = re.compile(r"খরচ|\b(?:costs?|khoro?ch\w*|spend|spent)\b", re.IGNORECASE)
 NAMED = [(period, re.compile(words, re.IGNORECASE)) for period, words in (  # looked for in this order
@@ -203,6 +211,9 @@ def answer(tb, question: str, lang: str) -> tuple[str, list[str]] | None:
         return LENDER_DECIDES[lang], []
     if names_a_supplier(tb, question):
         return None
+    if ADVICE.search(question):
+        made = write(tb, "all", "", lang)
+        return NO_ADVICE[lang] + (made[0] if made else ""), made[1] if made else []
     sure = said(tb, question)
     if sure and (made := write(tb, sure, question, lang)):
         return made
