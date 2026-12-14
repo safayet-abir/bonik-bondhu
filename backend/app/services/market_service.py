@@ -149,12 +149,25 @@ def _national() -> tuple[date, Prices]:
 
 # --- what the owner grows ---------------------------------------------------------------------------------------
 SEASON_WORDS = {"boro": {"boro", "বোরো"}, "aman": {"aman", "amon", "আমন"}, "aus": {"aus", "aush", "আউশ"}}
+
+
+def _fold(w: str) -> str:
+    """One spelling for letters people mix: মুরগি / মুরগী, মূলা / মুলা."""
+    return unicodedata.normalize("NFC", w).casefold().replace("ী", "ি").replace("ূ", "ু").replace("ঙ্গ", "ংগ")
+
+
 OTHER_NAMES = {"eggplant": "brinjal", "corn": "maize", "chilli": "chili", "chillies": "chili", "tomatoes": "tomato",
-               "মরিচ": "chili", "শিম": "bean", "শীম": "bean", "beans": "bean", "ডাল": "dal", "dal": "dal"}
-NOT_A_CROP = {"rice", "new", "old", "local", "imported", "hybrid", "big", "small", "fine", "coarse", "medium", "red", "white",
+               "মরিচ": "chili", "শিম": "bean", "শীম": "bean", "beans": "bean", "ডাল": "dal", "dal": "dal",
+               "মশুর": "lentil", "masur": "lentil", "তৈল": "oil", "soyabin": "soybean", "পিয়াজ": "onion",
+               "গুড়": "gur", "ভুসি": "husk", "ভুষি": "husk", "খড়": "straw"}
+BANGLISH = {"alu": "potato", "aloo": "potato", "peyaj": "onion", "piyaj": "onion", "dim": "egg", "morich": "chili",
+            "begun": "brinjal", "chal": "rice", "rosun": "garlic", "chini": "sugar", "tel": "oil", "murgi": "chicken"}
+NAMES = {_fold(k): v for k, v in (GOODS | OTHER_NAMES | BANGLISH).items()}
+NOT_A_CROP = {_fold(w) for w in (
+              "rice", "new", "old", "local", "imported", "hybrid", "big", "small", "fine", "coarse", "medium", "red", "white",
               "green", "loose", "seed", "boro", "aman", "amon", "aus", "aush", "winter", "summer", "sweet", "dry", "dried",
               "vegetable", "vegetables", "crop", "field", "dal", "দেশি", "দেশী", "দেশীয়", "হাইব্রিড", "নতুন", "লাল", "সাদা", "মিষ্টি",
-              "কাঁচা", "সবুজ", "বীজ", "বোরো", "আমন", "আউশ", "চাষ", "সবজি", "শীতের", "ছোট", "বড়"}
+              "কাঁচা", "সবুজ", "বীজ", "বোরো", "আমন", "আউশ", "চাষ", "সবজি", "শীতের", "ছোট", "বড়")}
 NOT_SOLD = {"imported", "black", "আমদানিকৃত"}  # a farmer here does not sell these
 # goods at quite another price: only when the owner's crop says the word
 SPECIAL = {"dried": {"dried", "dry", "শুকনা", "শুকনো"}, "dry": {"dried", "dry", "শুকনা", "শুকনো"},
@@ -162,9 +175,12 @@ SPECIAL = {"dried": {"dried", "dry", "শুকনা", "শুকনো"}, "dry
 NOT_CROPS = {30, 31, 35, 36, 37, 38, 39, 40, 44, 45}  # oil, oil cake, leather, milk, poultry, meat, egg, fish, others, fertilizer
 
 
+def _split(text: str) -> list[str]:
+    return [w for w in re.split(r"[^\w\u0980-\u09FF]+", _fold(text)) if len(w) > 1 and not w.isdigit()]
+
+
 def _tokens(text: str) -> set[str]:
-    words = re.split(r"[^\wঀ-৿]+", unicodedata.normalize("NFC", text).casefold())
-    return {OTHER_NAMES.get(w, GOODS.get(w, w)) for w in words if len(w) > 1}
+    return {NAMES.get(w, w) for w in _split(text)}
 
 
 def crop_goods(crop: str, season_name: str, goods: dict[int, dict]) -> list[int]:
@@ -185,6 +201,78 @@ def crop_goods(crop: str, season_name: str, goods: dict[int, dict]) -> list[int]
             continue
         out.append(i)
     return out
+
+
+# --- one question, for the advisor: "আজ আলুর দাম কত?" --------------------------------------------------------------
+ENDINGS = ("গুলোর", "গুলো", "টার", "তে", "ের", "য়", "র", "ে", "er", "r")  # আলুর, ঢাকায়, রংপুরে, alur
+SIDE = ("husk", "straw", "leather", "firewood", "gur", "black", "dried", "dry", "yardlong")  # shown only when asked by name
+NOT_A_NAME = NOT_A_CROP | {"of", "in", "one", "with", "quality", "size", "piece", "ordinary", "superior", "super", "farm",
+                           "market", "price", "সাধারণ", "মান", "কেজি", "kg"}
+OWN = re.compile(r"আমার|নিজের|\bmy\b|\bamar\b", re.IGNORECASE)
+
+
+def _forms(word: str) -> list[str]:
+    return [word, *(word[:-len(e)] for e in ENDINGS if word.endswith(e) and len(word) > len(e) + 1)]
+
+
+def _place_in(text: str, lists: dict) -> tuple[int | None, str]:
+    """The district a text names, and the text without it."""
+    ids = {bd_geo.district(d["text_en"]) or bd_geo.district(d["text_bn"]): i for i, d in lists["districts"].items()}
+    text = unicodedata.normalize("NFC", text)
+    for word in re.split(r"[\s,?।!]+", text):
+        for form in _forms(word):
+            if len(form) > 2 and bd_geo.district(form) in ids:
+                return ids[bd_geo.district(form)], text.replace(word, " ")
+    return None, text
+
+
+def find_goods(text: str, goods: dict[int, dict]) -> list[int]:
+    """The goods a question names, best match first. ধান = paddy, চাল = milled rice."""
+    have = {i: _tokens(f"{g['text_en']} {g['text_bn']}") for i, g in goods.items()}
+    # "ধানের" (in "ধানের খড়") is only a form of ধান, not a name of its own
+    vocabulary = {w for w in set().union(*have.values()) if not any(f in NAMES for f in _forms(w)[1:])}
+    words = [_forms(w) for w in _split(text)]
+    said = {NAMES.get(f, f) for forms in words for f in forms} & vocabulary
+    main = said - NOT_A_NAME or said & {"rice", "dal"}
+    paddy = any(f in {"ধান", "paddy", "dhan"} for forms in words for f in forms)
+    found = []
+    for i, g in goods.items():
+        hits = len(main & have[i])
+        if not hits or main == {"rice"} and (
+                g["commodity_group_id"] != 26 or paddy != ("paddy" in g["text_en"].casefold())):
+            continue
+        if "sweet" in have[i] and "potato" in main and not SPECIAL["sweet"] & said or any(
+                mark in have[i] and not SPECIAL.get(mark, {mark}) & said for mark in SIDE):
+            continue
+        first = next(iter(_split(g["text_bn"])), "")
+        found.append(((-hits, -len(said & have[i]), bool(NOT_SOLD & have[i]), NAMES.get(first, first) not in main,
+                       len(have[i])), i))
+    best = min((rank[0] for rank, _ in found), default=0)
+    return [i for rank, i in sorted(found) if rank[0] == best]
+
+
+def lookup(db: Session, profile: BusinessProfile, item: str, district: str, today: date) -> dict:
+    """The few goods a question is about: same list, dates and fallbacks as the page. No goods named = own crops."""
+    try:
+        lists = _lists()
+    except SourceDown:
+        raise AppError("SERVICE_UNAVAILABLE", 503, "market.err.down") from None
+    place, item = _place_in(item, lists)
+    place = _place_in(district, lists)[0] if district else place
+    body = page(db, profile, place, today)
+    own = {i["id"] for c in body["crops"] for i in c["items"]}
+    ids = sorted(find_goods(item, lists["goods"]), key=lambda i: i not in own)  # "ধানের দাম": the farmer's own paddy first
+    by_id = {i["id"]: i for i in body["items"]}
+    rows = [by_id[i] for i in ids if i in by_id]
+    if ids and not rows and body["scope"] == "district":
+        national = {i["id"]: i for i in page(db, profile, 0, today)["items"]}
+        rows = [national[i] for i in ids if i in national]
+    if not item.strip() or not ids and OWN.search(item):
+        rows = [i for c in body["crops"] for i in c["items"]]
+    shown = {i["id"] for i in rows}
+    plan = next((c["plan"] for c in body["crops"] if c["plan"] and shown & {i["id"] for i in c["items"]}), None)
+    return {"rows": rows[:5], "plan": plan, "price_date": body["price_date"], "national_date": _national()[0],
+            "district": next((d for d in body["districts"] if d["id"] == body["district_id"]), None)}
 
 
 # --- the page ---------------------------------------------------------------------------------------------------

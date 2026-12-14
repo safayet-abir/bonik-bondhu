@@ -395,7 +395,7 @@ export type ExtractionDraft = {
   id: string; status: string; document_id: string; matched_supplier_id: string | null; provider: string;
   proposed: { txn_type: DraftField; amount: DraftField; value_date: DraftField; supplier_name: DraftField; note: DraftField };
 };
-export type AdvisorReply = { reply: string; language: "bn" | "en"; tools_used: string[]; grounded: boolean; mode: "llm" | "template" };
+export type AdvisorReply = { reply: string; language: "bn" | "en"; tools_used: string[]; grounded: boolean; mode: "llm" | "template" | "list" | "help" };
 export type HelpTopic = { key: string; title_bn: string; title_en: string; body_bn: string; body_en: string };
 export type HelpPayload = { items: HelpTopic[]; quick: { key: string; title: string; answer: string }[] };
 

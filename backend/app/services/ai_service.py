@@ -214,9 +214,21 @@ def help_payload(tb: Toolbox, lang: str) -> dict:
                        "answer": templates.answer(k, tb, lang)} for k in templates.QUICK]}
 
 
+def _from_list(found: dict, lang: str, question: str) -> dict:
+    return {"reply": templates.market(found, lang, question), "language": lang, "tools_used": ["get_market_prices"],
+            "grounded": True, "mode": "list"}
+
+
 def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -> dict:
     lang = language(data.message, user)
     tb = Toolbox(db, profile, lang)
+    if templates.asks_about_other(data.message, profile.display_name) and not any(p.search(data.message) for p, *_ in tb.patterns):
+        return {"reply": templates.ONLY_YOURS[lang].format(name=profile.display_name), "language": lang, "tools_used": [],
+                "grounded": True, "mode": "help"}
+    if templates.asked_about(data.message) == "market_prices":  # SUG-78: no model needed, works with AI off too
+        found = tb.data("get_market_prices", {"item": data.message})
+        if found.get("goods") or found.get("error"):
+            return _from_list(found, lang, data.message)
     plist = providers("advisor")
     if not plist:
         record(db, user, profile, "advisor", "fallback")
@@ -238,6 +250,9 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
         and not has_raw_code(ans.text)
     record(db, user, profile, "advisor", "ok", p, input_tokens=ans.input_tokens, output_tokens=ans.output_tokens,
            latency_ms=ans.latency_ms, tools=ans.tools_used, grounding="passed" if ok else "failed")
+    if set(ans.tools_used) == {"get_market_prices"}:  # the model understood what was asked; code writes the prices
+        outs = [json.loads(o) for o in ans.tool_outputs]
+        return _from_list(next((o for o in reversed(outs) if o.get("goods")), outs[-1]), lang, data.message)
     if ok:
         return {"reply": ans.text, "language": lang, "tools_used": ans.tools_used, "grounded": True, "mode": "llm"}
     # SUG-23: discard the reply; answer from the tool the model used (numbers grounded by construction)
@@ -246,7 +261,7 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
     if has_forbidden(ans.text):
         reply = templates.LENDER_DECIDES[lang]
     elif key:
-        reply = templates.answer(key, tb, lang)
+        reply = templates.answer(key, tb, lang, data.message)
     else:
         reply = ("এই প্রশ্নের যাচাই করা উত্তর দিতে পারিনি। নিচের বোতামগুলো দেখুন।" if lang == "bn"
                  else "I could not give a checked answer to this. Please use the buttons below.")
