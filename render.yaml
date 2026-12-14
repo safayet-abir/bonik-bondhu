@@ -1,4 +1,4 @@
-# Render Blueprint (P7-T05, GAP-07 suggestion — see docs/06_Handoff/DEPLOY.md).
+# Render Blueprint (P7-T05, GAP-07 suggestion).
 # One Docker web service; the database is Neon (free, does not expire). Secrets are entered in
 # the Render dashboard (sync: false) and are never stored in this file.
 services:
