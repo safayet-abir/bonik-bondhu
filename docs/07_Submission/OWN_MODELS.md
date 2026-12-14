@@ -170,8 +170,8 @@ such as a road that has reopened or a price rise for goods outside our list. Dat
 |---|---|---|---|
 | Crop harvest-price fall (SUG-71) | Potato, onion, wheat, maize, lentil, tomato, chilli, garlic; FAOSTAT producer prices, Bangladesh, 2010–2023 (CC BY 4.0) | 2022–2023 | Pinball 0.0732 vs 0.0624 for the fixed number. The app keeps −15 % |
 | News transformer (fine-tuned XLM-RoBERTa base) | Replace the headline classifier | 60 new headlines | 45/60 vs 46/60 for the much smaller model above |
-| Advisor LLM, 1.7B (fine-tuned Qwen3-1.7B) | Replace the hosted LLM in the chat advisor | 50 questions | Below our pass mark, see below |
-| Advisor LLM, 4B (fine-tuned Qwen3-4B-Instruct-2507) | Same | Same 50 questions | Below our pass mark, and too slow |
+| Advisor LLM, 1.7B (fine-tuned Qwen3-1.7B) | Replace the hosted LLM in the chat advisor | 90 questions | Below our pass mark, see below |
+| Advisor LLM, 4B (fine-tuned Qwen3-4B-Instruct-2507) | Same | Same 90 questions | Passed two of the three marks, but missed the third and was too slow |
 
 ### The advisor LLM in detail
 
@@ -187,6 +187,24 @@ app's real advisor path, with every hosted LLM switched off for our models.
 | Other people's data leaked | 0 | 0 | 0 | 0 |
 | Forbidden words (such as "approved") | 0 | 0 | 0 | 0 |
 | Median seconds per answer | 20 | 15.2 | 34.5 | 3.1 |
+
+**Second round (13–14 December 2026).** We wrote new training data (5,803 rows on 68 kinds of question, every answer by
+code), trained both models again, and added 40 new questions (N40) with their own mark before training.
+
+| | Pass mark | 1.7B, second round | 4B, second round |
+|---|---|---|---|
+| E10 | 14/20 | 14 | 17 |
+| O30 | 21/30 | 20 | 27 |
+| N40 | 28/40 | 22 | 25 |
+| A question about another shop answered with the owner's own figure | 0 | 1 | 0 |
+| Forbidden words | 0 | 0 | 0 |
+| Median seconds per answer | 20 | 9.2 | 22.6 |
+
+The 4B model improved a lot, but it missed the N40 mark and the speed mark, so **neither model runs in the app**. Other
+work ran on the same PC during part of this test, so the times may be a little high. The second round was still useful:
+the answers written by code for its training data became the answers of our question reader, which does run in the app.
+
+Notes on the first round:
 
 - Our models ran on two CPU threads of a PC, to imitate a small free server. We did not deploy them, so the
   20-second mark was not measured on a real server.
