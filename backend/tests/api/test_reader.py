@@ -46,18 +46,40 @@ def test_approval_questions_never_reach_a_model(client, clean_db, monkeypatch, q
     assert not fake.calls and r["mode"] == "own" and ("ঋণদাতা" in r["reply"] or "lender decides" in r["reply"])
 
 
-def test_other_periods_and_days_are_not_answered_with_the_wrong_figure(seeded, client, monkeypatch) -> None:  # noqa: F811
+def test_a_date_or_year_we_have_no_row_for_goes_to_the_hosted_model(seeded, client, monkeypatch) -> None:  # noqa: F811
     pid = demo_profile(client, "01900000001", "Rahim Store")["id"]
-    fake = Fake(*['{"key": "other"}', "ঠিক আছে।"] * 3)
+    fake = Fake(*['{"key": "sales"}', "ঠিক আছে।"] * 3)
     use(monkeypatch, fake)
-    for q in ("গত মাসে আমার বিক্রি কত ছিল?", "What were my sales last month?", "goto mase amar bikri koto chilo"):
-        ask(client, pid, q)
-    assert len(fake.calls) == 6
+    for q in ("গত বছর আমার বিক্রি কত ছিল?", "What were my sales in March?", "১৫/০৮/২০২৬ তারিখে বিক্রি কত"):
+        assert ask(client, pid, q)["mode"] == "llm"
+
+
+def test_today_yesterday_and_last_month_are_their_own_figures(client, clean_db, monkeypatch) -> None:
+    from datetime import timedelta
+
+    from app.core.clock import today
+    use(monkeypatch)
+    pid = shop(client)
+    t = today()
+    last_month = t.replace(day=1) - timedelta(days=1)
+    for n, (day, amount) in enumerate(((t, "110"), (t - timedelta(days=1), "220"), (last_month, "330"))):
+        r = client.post(f"{V1}/profiles/{pid}/transactions", json={"txn_type": "sale_cash", "amount": amount, "value_date": day.isoformat(),
+                                                                   "client_request_id": f"00000000-0000-4000-8000-00000000000{n}"})
+        assert r.status_code == 201, r.text
+    for q, want in (("আজকের বিক্রি কত?", "আজ আপনার বিক্রি Tk ১১০"), ("gotokal bikri koto", "গতকাল আপনার বিক্রি Tk ২২০"),
+                    ("How much did I sell last month?", "Last month you sold Tk 330")):
+        r = ask(client, pid, q)
+        if t.day > 1 or "মাস" not in q:
+            assert r["mode"] == "own" and want in r["reply"], (q, r)
 
 
 @pytest.mark.parametrize("base,q,want", [
     ("sales", "দুই মাসে মোট কত বেচলাম", "sales:last_8_weeks"), ("cost", "gelo 8 soptahe koto khoroch", "cost:last_8_weeks"),
-    ("net", "what did I keep this week", "net:this_week"), ("sales", "বিক্রি কত", "sales:this_month"), ("net", "goto 7 dine khoroch bade koto", "net:this_week"), ("sales", "গত ৩ মাসে বিক্রি", None),
+    ("net", "what did I keep this week", "net:this_week"), ("sales", "বিক্রি কত", "sales:this_month"), ("sales", "আজকের বিক্রি", "sales:today"), ("net", "goto mase lav", "net:last_month"),
+    ("cost", "আজ পর্যন্ত দুই মাসে খরচ", "cost:last_8_weeks"), ("sales", "২০ মে বিক্রি", None), ("cost", "2024 cost", None), ("sales", "চিনি কত বিক্রি হলো", None),
+    ("net", "Last mash-e koto thaklo", "net:last_month"), ("cost", "Gor mash-e koto kharch", "cost:last_month"), ("sales", "Gatokal koto bechlam", "sales:yesterday"),
+    ("sales", "kal ami koto bechlam", "sales:yesterday"), ("all", "agami shoptahe koto ashbe", None), ("all", "how much will come in next week", None),
+    ("sales", "সকাল থেকে বিক্রি", "sales:this_month"), ("sales", "ei mash er bikri", "sales:this_month"), ("sales", "চালু মাসের বিক্রি", "sales:this_month"), ("net", "goto 7 dine khoroch bade koto", "net:this_week"), ("sales", "গত ৩ মাসে বিক্রি", None),
     ("fc_low", "তিন মাস মানে ৯০ দিনের সাবধানী হিসাব", "fc_low90"), ("fc_use", "next 45 days", None), ("fc_low", "সামনের ৬০ দিনে", "fc_low60"),
     ("inst", "আগামী সপ্তাহে কত কিস্তি", "inst7"), ("inst", "এক মাসের মধ্যে কিস্তি", "inst30"), ("inst", "next 10 days", None),
     ("scn_delay", "mahajon dui soptah mal na dile", "scn_delay14"), ("scn_delay", "৭ দিন দেরি করলে", "scn_delay7"),
@@ -113,3 +135,11 @@ def test_unsure_then_a_hosted_model_only_picks_the_row(seeded, client, monkeypat
     assert "baki" in sent and "gap" not in sent and "65" not in sent and "Rahim" not in sent  # best guesses only; no figure, no name
     r = ask(client, pid, "মাল কোত্থেকে আসে মূলত?")  # a key we did not offer: the hosted model answers as before
     assert r["mode"] == "llm" and len(fake.calls) == 3
+
+
+def test_a_question_about_one_supplier_is_left_to_the_tools(client, clean_db, monkeypatch) -> None:
+    pid = shop(client)
+    client.post(f"{V1}/profiles/{pid}/suppliers", json={"display_name": "Karim Traders"})
+    fake = Fake("জানি না।")
+    use(monkeypatch, fake)
+    assert ask(client, pid, "Karim Traders থেকে কত মাল কিনেছি?")["mode"] == "llm" and len(fake.calls) == 1

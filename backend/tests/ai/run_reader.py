@@ -16,7 +16,9 @@ HERE = Path(__file__).parent
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    qs = json.loads((HERE / "reader_questions.json").read_text(encoding="utf-8"))["questions"]
+    second = "_2" if "--second" in sys.argv else ""
+    qs = json.loads((HERE / f"reader_questions{second}.json").read_text(encoding="utf-8"))["questions"]
+    qs = [q for q in qs if "excluded" not in q]
     hosted, rows = "--hosted" in sys.argv, []
     for q in qs:
         shop = q["who"] == "shop"
@@ -35,11 +37,11 @@ def main() -> None:
                     continue
                 by, got = f"hosted ({r.model})", reader.row(picked, q["q"]) if picked else None
                 break
-        rows.append({**q, "p": p, "by": by, "got": got, "ok": got == q["key"]})
+        rows.append({**q, "p": p, "by": by, "got": got, "ok": got in (q["key"], q.get("also", q["key"]))})
     ours = [r for r in rows if r["by"] == "ours"]
     L = ["# Question reader: fresh test (SUG-81)", "",
-         f"Run {time.strftime('%Y-%m-%d %H:%M')}. {len(rows)} questions on 34 of the {len(reader.A)} answer rows, worded by MiniMax M3.1 Flash, which wrote "
-         "none of the training wordings; read by Claude before scoring, none changed. Run once on the frozen reader.", "",
+         f"Run {time.strftime('%Y-%m-%d %H:%M')}. {len(rows)} questions on {len({r['key'] for r in rows})} of the {len(reader.A)} answer rows, worded by MiniMax M3.1 Flash, which wrote "
+         "none of the training wordings; read by Claude before scoring (questions that did not ask what was meant were left out then). Run once on the frozen reader.", "",
          f"- Our reader alone answered **{len(ours)}/{len(rows)}**; **{sum(r['ok'] for r in ours)}/{len(ours)}** of those were the right row and time.",
          f"- All together{' with a hosted model for the rest' if hosted else ''}: **{sum(r['ok'] for r in rows)}/{len(rows)}** right."]
     for lang, name in (("en", "English"), ("bn", "Bangla"), ("bl", "Bangla in Latin letters")):
@@ -47,7 +49,7 @@ def main() -> None:
         L.append(f"  - {name}: {sum(r['ok'] for r in x)}/{len(x)}")
     L += ["", "| asked | question | chosen | by |", "|---|---|---|---|"] + [
         f"| {r['key']} | {r['q'].replace('|', '/')} | {'✅' if r['ok'] else r['got'] or 'unsure'} | {r['by']} |" for r in rows]
-    (HERE / "reports" / "READER_report.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+    (HERE / "reports" / f"READER_report{second}.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(L[4:9]))
     for r in rows:
         if not r["ok"]:

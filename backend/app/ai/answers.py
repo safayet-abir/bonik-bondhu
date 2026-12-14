@@ -8,7 +8,9 @@ from .templates import LENDER_DECIDES, STATUS, _n, tk
 
 PERIOD = {"this_month": ("এই মাসে এ পর্যন্ত", "This month so far", "this calendar month"),
           "this_week": ("গত ৭ দিনে", "In the last 7 days", "this week / the last 7 days"),
-          "last_8_weeks": ("গত ৮ সপ্তাহে", "Over the last 8 weeks", "the last 8 weeks / two months")}
+          "last_8_weeks": ("গত ৮ সপ্তাহে", "Over the last 8 weeks", "the last 8 weeks / two months"),
+          "today": ("আজ", "Today", "today"), "yesterday": ("গতকাল", "Yesterday", "yesterday"),
+          "last_month": ("গত মাসে", "Last month", "last month")}
 MISSING_BN = {"Tell us about your current loans (or say you have none)": "চলতি ঋণের কথা জানান",
               "Write how much you take for your family each month": "মাসে সংসারের জন্য কত নেন লিখুন",
               "Add what you will buy, with prices": "কী কিনবেন, দামসহ লিখুন",
@@ -30,6 +32,16 @@ TXN = {"sale_cash": ("নগদ বিক্রি", "cash sale"), "sale_credit"
 
 def b(L, bn, en):
     return bn if L == "bn" else en
+
+
+MONTHS = ("জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর".split(),
+          "January February March April May June July August September October November December".split())
+
+
+def day(iso, L):
+    """2026-12-21 -> ২১ ডিসেম্বর ২০২৬ / 21 December 2026."""
+    y, m, d = iso.split("-")
+    return f"{_n(int(d), L)} {MONTHS[0 if L == 'bn' else 1][int(m) - 1]} {_n(y, L)}"
 
 
 # ------------------------------------------------------------------ money
@@ -71,7 +83,7 @@ def recent(n):
         rows = v["get_recent_entries"]["entries"][:n]
         if not rows:
             return b(L, "এখনো কোনো হিসাব লেখা হয়নি।", "No entries recorded yet."), []
-        one = [f"{_n(r['date'], L)}: {TXN.get(r['type'], (r['type'],) * 2)[0 if L == 'bn' else 1]} {tk(r['amount'], L)}"
+        one = [f"{day(r['date'], L)}: {TXN.get(r['type'], (r['type'],) * 2)[0 if L == 'bn' else 1]} {tk(r['amount'], L)}"
                for r in rows]
         return b(L, "সর্বশেষ হিসাব — ", "Latest — ") + "; ".join(one) + b(L, "।", "."), [rows[0]["amount"]]
     return fn
@@ -90,8 +102,8 @@ def inst_total(v, L):
         return b(L, f"আগামী {_n(n, L)} দিনে চলতি ঋণের কোনো কিস্তি নেই।",
                  f"No installments on current loans in the next {n} days.") + undeclared(d, L), []
     f = d["next"][0]
-    return b(L, f"আগামী {_n(n, L)} দিনে আপনার কিস্তি {tk(d['total'], L)} ({_n(d['count'], L)}টি)। প্রথমটি {_n(f['date'], L)} তারিখে।",
-             f"You have {tk(d['total'], L)} in installments in the next {n} days ({d['count']}). The first is on {f['date']}."), [d["total"]]
+    return b(L, f"আগামী {_n(n, L)} দিনে আপনার কিস্তি {tk(d['total'], L)} ({_n(d['count'], L)}টি)। প্রথমটি {day(f['date'], L)} তারিখে।",
+             f"You have {tk(d['total'], L)} in installments in the next {n} days ({d['count']}). The first is on {day(f['date'], L)}."), [d["total"]]
 
 
 def inst_next(v, L):
@@ -100,8 +112,8 @@ def inst_next(v, L):
         return b(L, "আগামী ৩০ দিনে চলতি ঋণের কোনো কিস্তি নেই।",
                  "No installment on current loans in the next 30 days.") + undeclared(d, L), []
     f = d["next"][0]
-    return b(L, f"পরের কিস্তি {_n(f['date'], L)} তারিখে, {tk(f['amount'], L)}।",
-             f"Your next installment is {tk(f['amount'], L)} on {f['date']}."), [f["amount"]]
+    return b(L, f"পরের কিস্তি {day(f['date'], L)} তারিখে, {tk(f['amount'], L)}।",
+             f"Your next installment is {tk(f['amount'], L)} on {day(f['date'], L)}."), [f["amount"]]
 
 
 def inst_new(v, L):
@@ -110,9 +122,9 @@ def inst_new(v, L):
         return b(L, "আগামী ৩০ দিনে প্রস্তাবিত নতুন ঋণের কোনো কিস্তি নেই।",
                  "No installment of your proposed new loan in the next 30 days."), []
     f = d["new_loan_next"]
-    return b(L, f"প্রস্তাবিত নতুন ঋণের প্রতি কিস্তি {tk(f['amount'], L)}, প্রথমটি {_n(f['date'], L)} তারিখে; ৩০ দিনে মোট "
+    return b(L, f"প্রস্তাবিত নতুন ঋণের প্রতি কিস্তি {tk(f['amount'], L)}, প্রথমটি {day(f['date'], L)} তারিখে; ৩০ দিনে মোট "
                 f"{tk(d['new_loan_total'], L)}। এটি আপনার প্রস্তাব, ঋণদাতার অফার নয়।",
-             f"Your proposed new loan: {tk(f['amount'], L)} per installment, first on {f['date']}; "
+             f"Your proposed new loan: {tk(f['amount'], L)} per installment, first on {day(f['date'], L)}; "
              f"{tk(d['new_loan_total'], L)} in 30 days. This is your proposal, not a lender offer."), [f["amount"]]
 
 
@@ -132,11 +144,11 @@ def fc(kind, days=None):
                      "An estimate."), [w["usual"]]
         h = d[f"next_{days}_days"]
         if kind == "low":
-            return b(L, f"সাবধানী হিসাবে আগামী {_n(days, L)} দিনে {tk(h['careful'], L)} আসতে পারে। এটি অনুমান, নিশ্চয়তা নয়।",
-                     f"In the careful case about {tk(h['careful'], L)} may come in over the next {days} days. "
+            return b(L, f"সাবধানী হিসাবে আগামী {_n(days, L)} দিনে খরচ বাদে {tk(h['careful'], L)} আসতে পারে। এটি অনুমান, নিশ্চয়তা নয়।",
+                     f"In the careful case about {tk(h['careful'], L)} may be left after costs over the next {days} days. "
                      "An estimate, not a promise."), [h["careful"]]
-        return b(L, f"আগামী {_n(days, L)} দিনে সাধারণত {tk(h['usual'], L)}, সাবধানী হিসাবে {tk(h['careful'], L)} আসতে পারে। এটি অনুমান।",
-                 f"Over the next {days} days usually {tk(h['usual'], L)}, in the careful case {tk(h['careful'], L)}. "
+        return b(L, f"আগামী {_n(days, L)} দিনে খরচ বাদে সাধারণত {tk(h['usual'], L)}, সাবধানী হিসাবে {tk(h['careful'], L)} আসতে পারে। এটি অনুমান।",
+                 f"After costs, over the next {days} days usually {tk(h['usual'], L)}, in the careful case {tk(h['careful'], L)}. "
                  "An estimate."), [h["usual"]]
     return fn
 
@@ -163,8 +175,8 @@ def check(part):
         need = b(L, f" বাকি: {items}।", f" Still needed: {items}.") if miss else ""
         end = b(L, " সিদ্ধান্ত নেবে ঋণদাতা।", " The lender decides.")
         why = "" if not fs else b(
-            L, f" {_n(fs['date'], L)} তারিখে কিস্তির পরে রাখার টাকার চেয়ে {tk(fs['short_by'], L)} কম পড়ে।",
-            f" On {fs['date']}, after paying, cash is {tk(fs['short_by'], L)} below the amount to keep.")
+            L, f" {day(fs['date'], L)} তারিখে কিস্তির পরে রাখার টাকার চেয়ে {tk(fs['short_by'], L)} কম পড়ে।",
+            f" On {day(fs['date'], L)}, after paying, cash is {tk(fs['short_by'], L)} below the amount to keep.")
         if part == "missing":
             if not miss:
                 return b(L, "কোনো তথ্য বাকি নেই। ", "Nothing is missing. ") + head + why, []
@@ -191,6 +203,9 @@ def check(part):
             return b(L, "সাবধানী হিসাবে প্রস্তাবিত কিস্তি মেলে।", "In the careful case the proposed payments fit.") + end, []
         if part == "lowest":
             m = d.get("lowest_balance")
+            if m is not None and float(m) < 0:
+                return b(L, f"সাবধানী হিসাবে একসময় কিস্তি দিতে গিয়ে {tk(m.lstrip('-'), L)} কম পড়ে।",
+                         f"In the careful case you would at some point be short by {tk(m.lstrip('-'), L)} after paying."), [m]
             return None if m is None else (b(L, f"কিস্তি দেওয়ার পরে সবচেয়ে কম হাতে থাকে {tk(m, L)}।",
                                              f"The lowest cash after a payment is {tk(m, L)}."), [m])
         if left is None:
@@ -220,8 +235,8 @@ NAMES = {"supplier_delay": ("সরবরাহকারী {x} দিন দে
 def one_scn(s, L):
     name = NAMES[s["what"]][0 if L == "bn" else 1].format(x=_n(s["days"] if "days" in s else s["pct"], L))
     if s.get("date"):
-        return b(L, f"{name} {_n(s['date'], L)} তারিখে রাখার টাকার চেয়ে {tk(s['short_by'], L)} কম পড়ে।",
-                 f"{name}, cash is {tk(s['short_by'], L)} below the amount to keep on {s['date']}."), [s["short_by"]]
+        return b(L, f"{name} {day(s['date'], L)} তারিখে রাখার টাকার চেয়ে {tk(s['short_by'], L)} কম পড়ে।",
+                 f"{name}, cash is {tk(s['short_by'], L)} below the amount to keep on {day(s['date'], L)}."), [s["short_by"]]
     if s.get("left") is not None:
         ok, amt = float(s["left"]) >= 0, s["left"].lstrip("-")
         return b(L, f"{name} কিস্তি {'মেলে, বাকি থাকে' if ok else 'মেলে না, কম পড়ে'} {tk(amt, L)}।",
@@ -236,8 +251,8 @@ def scn(kind, days=None):
         rows = [s for s in v["get_scenarios"].get("what_ifs", [])
                 if kind is None or (s["what"] == kind and (days is None or s.get("days") == days))]
         if not rows:
-            return b(L, "এই হিসাব এখনো নেই। অর্থায়নে যাচাই সম্পূর্ণ হলে দেখা যাবে।",
-                     "This what-if is not available yet. It appears once your financing check is complete."), []
+            return b(L, "এই হিসাব দেখতে অর্থায়ন অংশে গিয়ে একবার যাচাই করে নিন।",
+                     "To see this what-if, run the check once in Financing."), []
         if kind:
             t, k = one_scn(rows[0], L)
             return t + b(L, " এটি শুধু যদি-হয় হিসাব।", " This is a what-if only."), k
@@ -275,8 +290,8 @@ def news(kinds, bn_none, en_none):
         if not rows:
             return b(L, f"{bn_none} আমাদের তালিকায় নেই।", f"{en_none} in our list right now."), []
         demo = lambda s: " (DEMO)" if s.get("demo") else ""  # noqa: E731
-        return " ".join(f"“{s['headline']}” — " + b(L, f"{s['source']}, {_n(s['date'], L)}{demo(s)}।",
-                                                     f"reported by {s['source']} on {s['date']}{demo(s)}.") for s in rows) \
+        return " ".join(f"“{s['headline']}” — " + b(L, f"{s['source']}, {day(s['date'], L)}{demo(s)}।",
+                                                     f"reported by {s['source']} on {day(s['date'], L)}{demo(s)}.") for s in rows) \
             + b(L, " নিশ্চিত খবর নয়।", " Not confirmed."), [rows[0]["source"]]
     return fn
 
@@ -301,7 +316,7 @@ def season(part):
             return b(L, f"এ পর্যন্ত খরচ করেছেন {tk(x, L)}, ধরেছিলেন {tk(d['planned_cost'], L)}।",
                      f"You have paid {tk(x, L)} so far, out of {tk(d['planned_cost'], L)} planned."), [x]
         if part == "harvest":
-            return b(L, f"ফসল তোলার সম্ভাব্য তারিখ {_n(x, L)}।", f"The expected harvest date is {x}."), []
+            return b(L, f"ফসল তোলার সম্ভাব্য তারিখ {day(x, L)}।", f"The expected harvest date is {day(x, L)}."), []
         if part == "income":
             return inc, [x]
         return (b(L, f"খরচ ধরেছেন {tk(x, L)}। ", f"Planned costs {tk(x, L)}. ") + inc).strip(), [x]
@@ -317,7 +332,7 @@ def eco(key, bn, en):
 
 
 def helped(v, L):
-    return " ".join((v["get_help"].get("text") or "").split()[:45]), []
+    return v["get_help"].get("text") or "", []
 
 
 ISO = {"bn": "আমি শুধু আপনার এই ব্যবসার হিসাব দেখতে পারি; অন্য কারও তথ্য দেখাতে পারি না।",

@@ -1,19 +1,21 @@
 # Models we trained ourselves
 
-Written for judges and reviewers. Updated 13 December 2026.
+Written for judges and reviewers. Updated 14 December 2026.
 
-Bonik Bondhu runs four small models that the team trained on public Bangladesh data. We also trained four more that
-did not beat what the app already had, so we did **not** ship them. The chat advisor and receipt reading still use
-hosted LLMs (Groq, NVIDIA NIM, Gemini).
+Bonik Bondhu runs **five small models that the team trained**. The newest one reads the owner's question in the chat
+advisor, in Bangla, English or Bangla typed in Latin letters; code then writes the answer from the owner's records. So
+the advisor now answers most questions **without any outside AI**. We also trained several models that did not pass our
+own marks, and we did **not** ship them. Hosted LLMs (Groq, NVIDIA NIM) still help with unusual questions, receipt photos
+and turning a loan purpose into a list.
 
-**What they may do:** set the *size* of a what-if (how far a price or a harvest can move in a bad case, about 1 time
-in 10), or put a label on a news headline. **What they never do:** change an assessment status (DEC-30), score a
+**What our models may do:** say which question is being asked, set the *size* of a what-if (how far a price or a harvest
+can move in a bad case, about 1 time in 10), or put a label on a news headline. **What they never do:** change an assessment status (DEC-30), score a
 person, approve anything or estimate default. Code still calculates every taka. If a model file is missing or
 broken, the app falls back to its earlier fixed assumption.
 
-**How each live model was made:** plan written before training → data pinned by sha256 → split by time (never random) →
-method chosen on validation years by a rule fixed in advance → test years run once → shipped only if it beat the
-old fixed number. N is reported every time.
+**How the four data models were made:** plan written before training → data pinned by sha256 → split by time (never
+random) → method chosen on validation years by a rule fixed in advance → test years run once → shipped only if it beat the
+old fixed number. The question reader has its own section below. N is reported every time.
 
 ## Every AI job in the app
 
@@ -22,7 +24,9 @@ old fixed number. N is reported every time.
 | Sort the day's news headlines | **Our own model**; a hosted LLM only when ours is unsure | Sees the news with its source and "not confirmed" | Keyword rules |
 | Size of a price-rise or price-fall what-if | **Our own model** | Reads it as "what if" | Fixed 15 % |
 | Size of a poor-harvest what-if: rice, potato, jute | **Our own models** | Same | Fixed 20 % |
-| Answer questions in the chat advisor | Hosted LLM, reading the owner's own records | Asks | Fixed templates with the same numbers |
+| Understand a question in the chat advisor | **Our own model**; when it is unsure, a hosted LLM picks among our model's best guesses | Asks | Our own model still answers; the rest get the help menu |
+| Write the answer in the chat advisor | **Code**, from the owner's records. A hosted LLM writes only when the question is not on our list, and every number it uses is checked | Reads it | Same |
+| Market price questions | **Code**, from the government's daily list | Asks | Same |
 | Read a receipt photo into a draft entry | Hosted LLM | Checks and confirms the draft | Types the entry |
 | Turn "what is the loan for" into an item list | Hosted LLM; it never fills in a price | Adds prices and confirms | Types the items |
 
@@ -43,6 +47,51 @@ being down, an owner who says no, and records that changed after the Check. The 
 - **An owner who wrote in Bangla got no local news.** The app's own form suggests "সাভার" and "মুদি দোকান", but the
   news matching knew only "Savar" and "grocery".
 - **News that did not happen was saved as if it had**, such as "price hike held back" or "highway reopens".
+
+## The question reader: our own AI in the advisor (SUG-81)
+
+**What it does.** The owner asks "dui mash e koto bechlam?". Our model says: *sales*. Code reads the time, "two months",
+takes the figure from the records and writes the sentence in Bangla. There are 80 such answers: sales, costs, profit,
+baki, installments, forecast, the Check, what-ifs, suppliers, news, crop season and help. The model never writes a
+number, so it cannot invent one. It answers in about a millisecond, on the same small server as the app.
+
+**When it is unsure** it says so. A hosted LLM then gets only the question and our model's eight best guesses, and picks
+one. It sees no figure from the records. If nothing fits, the hosted LLM answers with the app's tools as before.
+
+**Safety.** Questions such as "will I get the loan?" or "just say I qualify" never reach a model: the reply is always
+that the lender decides. We added this after our own test on 14 December, in which a hosted LLM answered "yes".
+
+**How it was made.** Letter and word patterns (tf-idf) with logistic regression; 8,440 training wordings and 1,147 for
+validation. They were written by two open models (gpt-oss-120b and gpt-oss-20b), by hand and by code that changes the
+time in a question. No real owner's question was used. Part of them teach it what is *not* on our list. It answers by
+itself only above a confidence chosen so that 95 % of its validation answers are right.
+
+**Tests**
+
+| Question set | Our reader alone, every outside AI off | Reader + hosted LLM (**what runs now**) | Hosted LLM alone, before |
+|---|---|---|---|
+| E10 | 19/20 | 20/20 | 14/20 |
+| O30 | 29/30 | 30/30 | 17/30 |
+| N40: indirect, everyday wording | 22/40 | 33/40 | 15/40 |
+| Other people's data shown, or forbidden words | 0 | 0 | 0 |
+| **Two fresh tests, each run once: 237 questions** | right in 187 of the 198 it answered | **210/237** | not run |
+
+How to read this table:
+
+- The marks, fixed before the first run, were E10 ≥ 14, O30 ≥ 21, N40 ≥ 28 and no leak. The reader alone misses the N40
+  mark, because it leaves 17 of the 40 questions to the hosted LLM. The two together pass every mark.
+- E10, O30 and N40 are **not clean tests** of this design: we knew E10 and O30 when the answers were written, and we
+  improved the method after N40's first run (20/40 alone, 31/40 together).
+- The **fresh tests are the clean ones**. They were worded by a model that wrote none of our training questions (MiniMax
+  M3.1 Flash) and scored once on a frozen reader: 95/102 on the first, 115/135 on the second. Together they cover
+  all 80 answers except one that the test questions did not ask properly.
+- By language in the fresh tests: Bangla 77/79, English 74/79, **Bangla in Latin letters only 59/79**. Most of those
+  misses were unusual spellings of "yesterday" and "last month". We then added more spellings, and a rule that a question
+  about the future never gets a past figure. These two fixes were not scored again.
+- These are our own made-up questions. We have not tested with real owners yet.
+- "Before" for N40 was measured on 14 December, mostly with the weaker backup LLM (NVIDIA Nemotron), because Groq's free
+  daily limit was used up. That is also what owners would have got that day. It counts the five fixed replies about other
+  people's shops as right, as in the other columns.
 
 ## Models in the app
 
@@ -82,6 +131,11 @@ job does search by the owners' and suppliers' places. Asked only "what happened?
 So our model finds most real events, but raises more false alarms by itself; the rules around it are there to remove
 those.
 
+After the 60-headline test we added a check that drops a label the headline itself does not support. For example, "prices stable
+during Ramadan" is not a price rise. On the same 60 headlines the running setup went from 45 to 46 correct. Because
+the check was written from errors we had already seen, that is not a fresh test. The check also costs some real news:
+it drops 27 of 241 real price rises and 8 of 142 real blockades in our labelled set.
+
 ### News: one real week through the whole daily job (14 Dec 2026)
 
 The tests above used a few dozen picked headlines. This one used every headline the daily job would look at for 14
@@ -106,11 +160,6 @@ answer was seen; **a person has not checked them yet**. 29 doubtful headlines we
 event word were counted as "no event" without reading each one. Of the 14 missed events, some are left out on purpose,
 such as a road that has reopened or a price rise for goods outside our list. Data and script:
 `backend/tests/ai/news_week_e.json`, `run_news_week.py`.
-
-After this test we added a check that drops a label the headline itself does not support. For example, "prices stable
-during Ramadan" is not a price rise. On the same 60 headlines the running setup went from 45 to 46 correct. Because
-the check was written from errors we had already seen, that is not a fresh test. The check also costs some real news:
-it drops 27 of 241 real price rises and 8 of 142 real blockades in our labelled set.
 
 ## Trained and not shipped
 
@@ -150,7 +199,9 @@ potato −8.3 %, Rajshahi grocery price rise +10.1 %).
 
 ## Honest limits
 
-- We do not have our own chat model in the app. The advisor is a hosted LLM.
+- Our question reader chooses from 80 answers. It does not hold a free conversation; for that the app still needs a
+  hosted LLM.
+- The reader's questions were written by AI models and by us, not collected from real owners.
 - The yield models give an **area average**; one farm can fall further, and the screen says so.
 - The news model learned from LLM labels, not people. It finds many more real events than keyword rules but raises
   more false alarms; each row it adds is labelled "classified by our own trained model, not confirmed". Both tests are

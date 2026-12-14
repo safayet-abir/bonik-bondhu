@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import unicodedata
 from pathlib import Path
 
 from . import news_model, own_view
@@ -25,9 +26,23 @@ APPROVAL = re.compile(
     r"\b(?:approv\w*|eligib\w*|qualif\w*|(?:credit|loan) score|score out of|probability of default|chance of default\w*)\b|"
     r"অনুমোদন|অনুমোদিত|(?<!পরিশোধ)(?<!উল্লেখ)যোগ্য|ক্রেডিট স্কোর|ঋণের স্কোর|(?:ঋণ|লোন)\S* (?:কি )?(?:পাস|মঞ্জুর|পাব|পাওয়া যাবে|দেবে)|"
     r"\b(?:loan|rin)\b.{0,12}\b(?:pass|confirm|monjur|pabo|pamu|dibe|debe)\b", re.IGNORECASE)
-# a time the answers do not cover: better no answer from here than this month's figure for last month
-OTHER_TIME = re.compile(r"(?:গত|আগের) মাস(?!ে?র? ?দু)|গতকাল|গত ?কাল|বছর|\b(?:last month|previous month|yesterday|(?:last|this) year|"
-                        r"(?:goto|ager|gela) ma(?:s|sh)\w*|goto ?kal|bochor)\b", re.IGNORECASE)
+NAMED = [(period, re.compile(words, re.IGNORECASE)) for period, words in (  # looked for in this order
+    ("yesterday", r"গতকাল|গত ?কাল|(?<![ঀ-৿])কাল(?:কে|কের)?(?![ঀ-৿])|\b(?:yesterday|g\w{1,4}[ -]?kal\w*|kal(?:ke?r?)?)\b"),
+    # any spelling of "goto mash": gat, gor, ghot, gelo, gittir ...
+    ("last_month", r"(?:গত|আগের|গেল) মাস|\b(?:last|previous) (?:month|ma(?:s|sh))|\b(?:g\w{1,6}|ager) ma(?:s|sh)"),
+    ("today", r"(?<![ঀ-৿])আজ(?:কে|কের|কা)?(?![ঀ-৿])|\b(?:today|aj|ajke|ajker|aaj\w*)\b"))]
+# the money rows are about the past: "how much will come next week" is not last week's figure
+FUTURE = re.compile(r"আগামী|সামনের|পরের|আসবে|\b(?:next|will|agami|aga?mi|samner?|porer|ashbe|coming)\b", re.IGNORECASE)
+# a time no row covers (a year, a date, a named month): better no answer from here than another period's figure
+OTHER_TIME = re.compile(
+    r"বছর|তারিখে|পরশু|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|(?<![ঀ-৿])মে মাস|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|"
+    r"\b(?:years?|bochor\w*|tarikh\w*|porshu|january|february|march|april|june|july|august|september|october|november|december)\b|"
+    r"\d+[-/]\d+[-/]\d+|\b20[12]\d\b|\d+ ?(?:মে|may)(?![ঀ-৿\w])", re.IGNORECASE)
+# one product's sales or cost is not the total (the ledger does not hold it per product)
+PRODUCT = re.compile(
+    r"(?<![ঀ-৿])(?:চাল|ধান|আলু|পেঁয়াজ|পিঁয়াজ|চিনি|ডিম|তেল|ডাল|আটা|ময়দা|লবণ|দুধ|মাছ|মাংস|মুরগি|সবজি|মরিচ|রসুন|সাবান|বিস্কুট|চা|কাপড়|শাড়ি|সার|ওষুধ)"
+    r"(?:ের|র|ে|টা)?(?![ঀ-৿])|\b(?:chal|dhan|alur?|peyaj\w*|chini|dim|tel|dal|ata|dudh|mach|murgi|sobji|sabji|shaban|biscuits?|rice|potato\w*|"
+    r"onions?|sugar|eggs?|oil|flour|milk|fish|chicken|soap|cloth|sarees?|fertili[sz]er)\b", re.IGNORECASE)
 WORDS = {w: n for n, ws in {1: "এক one ek", 2: "দুই দু two dui du", 3: "তিন three tin", 7: "সাত seven sat", 8: "আট eight at aat",
                             14: "চৌদ্দ fourteen choddo", 15: "পনেরো fifteen ponero", 30: "ত্রিশ thirty trish", 60: "ষাট sixty shat",
                             90: "নব্বই ninety nobboi"}.items() for w in ws.split()}
@@ -49,8 +64,12 @@ def row(base: str, question: str) -> str | None:
     """The answers.py row for what is asked + the time named; None when no row has that time."""
     d = days_in(question)
     if base in ("sales", "cost", "net", "all"):
-        if OTHER_TIME.search(question):
+        if OTHER_TIME.search(norm(question)) or PRODUCT.search(unicodedata.normalize("NFC", question)) or (
+                FUTURE.search(question)):
             return None
+        named = next((period for period, words in NAMED if words.search(question)), None)
+        if named and d != 60:  # "আজ পর্যন্ত দুই মাসে" is two months
+            return f"{base}:{named}"
         return base + ":" + {None: "this_month", 7: "this_week", 30: "this_month"}.get(d, "last_8_weeks") if d in (
             None, 7, 30, 56, 60) else None
     if base in ("fc_low", "fc_use"):
@@ -126,6 +145,11 @@ def pick(provider, question: str, shop: bool, before: list[str]) -> tuple[str | 
     return (m[1] if m and m[1] in rows else None), reply
 
 
+def names_a_supplier(tb, question: str) -> bool:
+    """No row is about one supplier by name: the hosted model gets the question with tools, as before."""
+    return any(p.search(question) for p, _ in tb.patterns)
+
+
 def write(tb, base: str, question: str, lang: str) -> tuple[str, list[str]] | None:
     """The answer for what is asked, by code; None when no row has that time or the records cannot say."""
     key = row(base, question)
@@ -142,6 +166,8 @@ def answer(tb, question: str, lang: str) -> tuple[str, list[str]] | None:
     """(answer, tools read), or None when our model is not sure."""
     if APPROVAL.search(question):
         return LENDER_DECIDES[lang], []
+    if names_a_supplier(tb, question):
+        return None
     ours = guesses(question, tb.shop)
     if not ours or ours[0][0] == "other" or ours[0][1] < table()["threshold"]:
         return None

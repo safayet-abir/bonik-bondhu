@@ -242,7 +242,7 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
         record(db, user, profile, "advisor", "fallback")
         raise _unavailable(extra={"help_topics": help_payload(tb, lang)})
     _limit_check(db, user, profile, "advisor", extra={"help_topics": help_payload(tb, lang)})
-    for p in plist:  # a hosted model says what is asked, code still writes the answer
+    for p in [] if reader.names_a_supplier(tb, data.message) else plist:  # a hosted model says what is asked, code writes
         try:
             base, got = reader.pick(p, data.message, tb.shop, [t.text for t in data.history if t.role == "user"])
         except AIUnavailable:

@@ -29,14 +29,15 @@ instead of paperwork."* Never say "reduces defaults", "approved", "eligible", "c
 - **Show:** receipt photo → draft → owner saves; Bangla advisor answer with "numbers checked against your
   records"; news labelled "AI-classified — not confirmed".
 - **Proof:** receipts 19/20 amounts on 20 **synthetic** receipts (Groq, the live first choice; NVIDIA backup
-  16/20); advisor 16/20 gold questions, 0 leaks (measured with Gemini, 15 Nov). Three AI vendors in turn —
-  Groq → NVIDIA → Gemini — and the app still works with all of them off.
+  16/20); the advisor reads questions with **our own model** and code writes the answer: 210/237 on two
+  fresh tests (14 Dec; Bangla 77/79), and 19/20 and 29/30 on two older sets with every outside AI off. The questions are
+  ours, not real owners'. Outside AI (Groq → NVIDIA) helps when our model is unsure; the app still works with it off.
   News headlines: 32/40 with rules + AI vs 26/40 with keyword rules alone (40 real headlines, gold labels
   checked by a person, Groq; `backend/tests/ai/reports/F7_report.md`).
 - **Models we trained ourselves** (`OWN_MODELS.md`): price risk (test N 7,001: 14 % / 23 % better than the
   fixed 15 %), rice yield risk (N 642: 45 % better than fixed −20 %), potato & jute yield risk (N 353), and a
-  news classifier used when every LLM is off (27/40 vs rules 26/40). They only size what-ifs or label news — never
-  the result. One more (crop price fall) lost to the fixed −15 % on test, so we did **not** ship it — say so.
+  news classifier (one whole week: 63 of 77 real events, 11 false alarms in 563 headlines; labels by AI, not yet checked by
+  a person), and the question reader above. None of them changes the result of the Check. One more (crop price fall) lost to the fixed −15 % on test, so we did **not** ship it — say so.
 
 ## 4. Scalability and originality (15)
 

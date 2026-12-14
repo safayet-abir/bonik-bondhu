@@ -30,7 +30,7 @@ Fill the "Status on demo day" column only with what the team has verified in P7.
 | Consent, snapshot hash, lender review, revoke/expiry | Working | ✔ local (E2E-3 = p5 walkthrough, SEC-08..13) · deployed ✔ |
 | Receipt photo → draft → confirm | Working if AI on; accuracy = measured E2 numbers only | ✔ local + ✔ live (p6-ai-on). Live order Groq → NVIDIA → Gemini (Gemini answers 400 from the Render region). E2 on **20 synthetic receipts**: Gemini 19/20 fully correct after tuning on the same set; Groq Qwen 19/20 amounts; NVIDIA 16/20 amounts — no real receipts measured |
 | Purpose text → item list | Working if AI on | ✔ local + ✔ live (Groq; NVIDIA checked live as fallback) |
-| Advisor (bn/en, grounded) | Working if AI on; template fallback otherwise | ✔ local. E10: 16/20 passed (10 bn + 10 en), fact present 19/20, 0 forbidden phrases, 0 cross-profile leaks; varies run to run |
+| Advisor (bn/en/Banglish) | Working with AI on or off: our own question reader + answers written by code (SUG-81); a hosted LLM only for what the reader is unsure of | ✔ local. 14 Dec: E10 20/20, O30 30/30, N40 33/40; two fresh tests 210/237; with every hosted LLM off 19/20, 29/30, 22/40. 0 forbidden phrases, 0 leaks. Questions are ours, not real owners' |
 | Demo users, lender organisations, news events | **Simulated (DEMO)** | — |
 | Voice, statements import, Monte Carlo, optimizer, Business Health card, GNN, ZK proof, poultry/fish/cattle, Buy/Sell | **Not built** (backlog) — mention only as roadmap | — |
 
@@ -76,7 +76,7 @@ Demo accounts (fictional; password = `DEMO_PASSWORD`, never shown on screen):
 | 2:00 | A | How-calculated tab | Formula, inputs, sources | "Every number is explainable." |
 | 2:15 | A | Risks tab | 65% Supplier A; 7-day delay → shortfall on day 7 (Tk 9,376.90 below reserve); "what-if only" | "Supplier dependency becomes a concrete date-level risk." |
 | 2:35 | A | News tab → DEMO road blockade → Test this risk | Single-source, DEMO label; scenario computed; status unchanged | "News suggests a test; it never judges the borrower." |
-| 2:55 | A | (optional, AI on) Advisor: "আগামী সপ্তাহে কিস্তি কত?" | Grounded Bangla answer | "The advisor reads tool results; it cannot invent numbers." |
+| 2:55 | A | (optional, AI on) Advisor: "আগামী সপ্তাহে কিস্তি কত?" | Grounded Bangla answer | "Our own AI reads the question; code writes the answer, so it cannot invent numbers." |
 | 3:15 | A | Sharing → show share code | Code + explanation | Hand over to lender part (§6). |
 
 ## 5. Farmer demo (≈ 2.5 minutes)
@@ -112,7 +112,7 @@ Optional contrast (30 s): log in as Karim (D2) → **These terms may cause a cas
 
 | Not working | Show instead | Say |
 |---|---|---|
-| AI provider | `LLM_PROVIDER=none`: manual entry, help-menu advisor | "AI is optional; the core works without it." |
+| AI provider | `LLM_PROVIDER=none`: manual entry; our own question reader still answers in the advisor | "AI is optional; the core works without it." |
 | News tab | Skip; show supplier scenario only | "News signals come from a small curated list." |
 | Deployment | Local run with same seed, or backup recording | "This is a recording of the same build." |
 | Lender browser | Show case file via owner's shared snapshot hash + recording | — |

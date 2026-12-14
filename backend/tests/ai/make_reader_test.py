@@ -1,5 +1,6 @@
-"""Writes tests/ai/reader_questions.json: a fresh test for the question reader (SUG-81), worded by MiniMax M3.1 Flash (NVIDIA NIM), a model
+"""Writes tests/ai/reader_questions{,_2}.json: a fresh test for the question reader (SUG-81), worded by MiniMax M3.1 Flash (NVIDIA NIM), a model
 that wrote none of the training wordings. kind + time are what it was told to ask about. Run once, after the reader was frozen.
+The second file (--second) has the rows the first one did not draw, for the final reader.
 (from backend/, PYTHONPATH=.)  python tests/ai/make_reader_test.py"""
 import json
 import random
@@ -42,8 +43,13 @@ def one(key):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    keys = random.Random(1214).sample(sorted(A), 34)  # half of the rows, drawn at random
+    out = OUT
+    if "--second" in sys.argv:
+        used = {q["key"] for q in json.loads(OUT.read_text(encoding="utf-8"))["questions"]}
+        keys, out = sorted(set(A) - used), OUT.with_name("reader_questions_2.json")
+    else:
+        keys = random.Random(1214).sample(sorted(A), 34)  # half of the rows, drawn at random
     with ThreadPoolExecutor(4) as ex:
         rows = [r for rs in ex.map(one, keys) for r in rs]
-    OUT.write_text(json.dumps({"about": __doc__.split("\n")[0], "questions": rows}, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
+    out.write_text(json.dumps({"about": __doc__.split("\n")[0], "questions": rows}, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
     print(len(rows))

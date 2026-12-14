@@ -78,7 +78,8 @@ def _spec(name: str, description: str, props: dict | None = None) -> dict:
 
 SPECS = {
     "get_money_summary": _spec("get_money_summary", "Money in and out for a period: sales, costs, net, baki.",
-                               {"period": {"type": "string", "enum": ["this_week", "this_month", "last_8_weeks"]}}),
+                               {"period": {"type": "string", "enum": ["today", "yesterday", "this_week", "this_month", "last_month",
+                                                                       "last_8_weeks"]}}),
     "get_recent_entries": _spec("get_recent_entries", "The latest recorded entries (type, amount, date).",
                                 {"limit": {"type": "integer", "minimum": 1, "maximum": 10}}),
     "get_upcoming_installments": _spec("get_upcoming_installments",
@@ -137,7 +138,9 @@ class Toolbox:
     # ------------------------------------------------------------------ tools
     def _get_money_summary(self, period: str = "this_month") -> dict:
         t = self.today
-        ranges = {"this_week": (t - timedelta(days=6), t), "last_8_weeks": (t - timedelta(days=56), t - timedelta(days=1))}
+        month_end = t.replace(day=1) - timedelta(days=1)
+        ranges = {"today": (t, t), "yesterday": (t - timedelta(days=1),) * 2, "last_month": (month_end.replace(day=1), month_end),
+                  "this_week": (t - timedelta(days=6), t), "last_8_weeks": (t - timedelta(days=56), t - timedelta(days=1))}
         period = period if period in ranges else "this_month"
         frm, to = ranges.get(period, (t.replace(day=1), t))
         s = summary_service.summary(self.db, self.p, frm, to).model_dump(mode="json", by_alias=True)

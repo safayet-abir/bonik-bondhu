@@ -6,6 +6,7 @@ question. Every 7th wording of each kind and style is validation only. The test 
 the data and never read for a choice. Ship rule, fixed before the test (OWN_AI_PLAN §11): leaks 0, forbidden 0, E10 >= 14/20,
 O30 >= 21/30, N40 >= 28/40.   Usage:  ..\\.venv\\Scripts\\python.exe -X utf8 train_reader.py"""
 import json
+import random
 import re
 import unicodedata
 from pathlib import Path
@@ -44,6 +45,7 @@ def load() -> tuple[list, list]:
         if line and line[0] != "#":
             kind, _, qs = line.partition(" = ")
             banks.append({kind: {"hand": [q.strip() for q in qs.split("|")]}})
+    banks += [{kind: {"made": qs}} for kind, qs in timed().items()]
     train, val, seen = [], [], set()
     for bank in banks:
         for kind, styles in bank.items():
@@ -55,6 +57,26 @@ def load() -> tuple[list, list]:
                         (val if i % 7 == 6 else train).append((q, kind))
     held = {key(q) for q, _ in val}
     return [r for r in train if key(r[0]) not in held], val
+
+
+def timed() -> dict[str, list[str]]:
+    """The same money question with different times, so the model learns that the time does not change what is asked."""
+    when = {"bn": "আজ|আজকে|গতকাল|এই সপ্তাহে|গত ৭ দিনে|এই মাসে|গত মাসে|দুই মাসে|গত ৮ সপ্তাহে|".split("|"),
+            "bl": "aj|ajke|gotokal|ei shoptahe|goto 7 dine|ei mase|ei mash e|goto mase|dui mashe|2 mase|goto 8 shoptahe|".split("|"),
+            "en": "today|yesterday|this week|in the last 7 days|this month|last month|in two months|".split("|")}
+    core = {"sales": {"bn": "বিক্রি কত|কত বেচলাম|কত টাকার বিক্রি হলো|কত বিক্রি করলাম", "en": "how much did I sell|total sales",
+                      "bl": "koto bechlam|bikri koto|koto bikri korlam|koto taka bechsi"},
+            "cost": {"bn": "খরচ কত|কত খরচ করলাম|কত টাকা বের হলো|মাল কিনলাম কত টাকার", "en": "how much did I spend|total costs",
+                     "bl": "khoroch koto|koto khoroch korlam|koto taka ber holo|mal kinlam koto takar"},
+            "net": {"bn": "লাভ কত|কত থাকল|খরচ বাদে কত রইল|কত লাভ করলাম", "en": "what did I make after costs|profit",
+                    "bl": "lav koto|koto thaklo|khoroch bade koto roilo|koto lav korlam"},
+            "all": {"bn": "হিসাব দেখাও|টাকার হিসাব কেমন", "en": "show my money summary", "bl": "hisab dekhao|takar hisab kemon"}}
+    rng = random.Random(7)
+    out = {}
+    for kind, langs in core.items():
+        qs = [f"{t} {c}".strip() for lang, cs in langs.items() for c in cs.split("|") for t in when[lang]]
+        out[kind] = rng.sample(qs, min(70, len(qs)))
+    return out
 
 
 def vectorizers():

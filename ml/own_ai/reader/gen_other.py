@@ -13,7 +13,6 @@ from gen_more import BN, GROQ, PROMPT, httpx  # noqa: E402
 TOPICS = [
     "how much they bought from ONE supplier they name, or when they last bought from that supplier",
     "how much of ONE product they sold, or which product sells best",
-    "sales, costs or profit of LAST month, yesterday, a date they name, or last year",
     "a comparison of this month with last month, or whether business is growing",
     "the market price of a crop or of goods today in some district",
     "what price they should sell their goods at, or whether to sell now or wait",
