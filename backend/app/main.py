@@ -22,15 +22,24 @@ API_V1 = "/api/v1"
 
 class SPAStaticFiles(StaticFiles):
     """Serves the built React app; unknown non-API paths fall back to
-    index.html so client-side routes survive a reload."""
+    index.html so client-side routes survive a reload. A missing FILE is a 404.
+    Browsers keep the files, so a second visit asks the server for almost nothing (SUG-86)."""
 
     async def get_response(self, path: str, scope: Scope) -> Response:
+        path = path.replace("\\", "/")  # Starlette gives the path with the system's separator
         try:
-            return await super().get_response(path, scope)
+            response = await super().get_response(path, scope)
         except StarletteHTTPException as exc:
-            if exc.status_code == 404 and not path.startswith("api"):
-                return await super().get_response("index.html", scope)
-            raise
+            if exc.status_code != 404 or path.startswith("api") or "." in path.rsplit("/", 1)[-1]:
+                raise
+            path, response = "index.html", await super().get_response("index.html", scope)
+        if path.startswith("assets/"):  # the file name changes with its content
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif path.startswith(("photos/", "howto/", "brand/")):
+            response.headers["Cache-Control"] = "public, max-age=3600, stale-while-revalidate=86400"
+        else:
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def create_app() -> FastAPI:
@@ -43,7 +52,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Bonik Bondhu API",
         version="0.1.0",
-        openapi_url=f"{API_V1}/openapi.json",
+        openapi_url=f"{API_V1}/openapi.json" if not settings.is_production else None,
         docs_url=f"{API_V1}/docs" if not settings.is_production else None,
         redoc_url=None,
     )

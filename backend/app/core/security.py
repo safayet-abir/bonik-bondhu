@@ -5,11 +5,15 @@ from __future__ import annotations
 import hashlib
 import re
 import secrets
+import threading
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
-_hasher = PasswordHasher()  # library defaults = Argon2id
+# Argon2id with the OWASP low-memory setting: 19 MiB instead of the library's 64 MiB, and at most four at a time.
+# 100 people signing in together took 1,090 MB before; the free host has 512 MB (SUG-86).
+_hasher = PasswordHasher(time_cost=2, memory_cost=19_456, parallelism=1)
+_hash_slots = threading.BoundedSemaphore(4)
 # Verified against when the phone is unknown, so response time does not reveal
 # whether an account exists (TRD §5 "Dummy verify").
 _DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(16))
@@ -19,14 +23,21 @@ _PHONE_RX = re.compile(r"^(?:\+?88)?(01[3-9]\d{8})$")
 
 
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with _hash_slots:
+        return _hasher.hash(password)
+
+
+def needs_rehash(password_hash: str) -> bool:
+    """True for a hash made with other settings; the login then stores a new one."""
+    return _hasher.check_needs_rehash(password_hash)
 
 
 def verify_password(password_hash: str | None, password: str) -> bool:
     """Constant-time verify. With password_hash=None runs a dummy verify and
     returns False."""
     try:
-        return _hasher.verify(password_hash or _DUMMY_HASH, password) and password_hash is not None
+        with _hash_slots:
+            return _hasher.verify(password_hash or _DUMMY_HASH, password) and password_hash is not None
     except (VerifyMismatchError, VerificationError, InvalidHashError):
         return False
 

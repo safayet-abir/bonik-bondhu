@@ -51,9 +51,17 @@ def reset_cache() -> None:
 
 
 def _cached(key: Any, seconds: int, load: Callable[[], Any]) -> Any:
-    """Fresh copy, else fetch; a failed fetch serves the old copy and is not repeated for two minutes."""
+    """Fresh copy, else fetch; a failed fetch serves the old copy and is not repeated for two minutes.
+    One visitor fetches; the others do not queue behind a slow source for long."""
     global _down_until
-    with _lock:
+    hit = _cache.get(key)
+    if hit and hit[0] > time.monotonic():
+        return hit[1]
+    if not _lock.acquire(timeout=0 if hit else 8):
+        if hit:
+            return hit[1]
+        raise SourceDown
+    try:
         hit = _cache.get(key)
         if hit and hit[0] > time.monotonic():
             return hit[1]
@@ -69,6 +77,8 @@ def _cached(key: Any, seconds: int, load: Callable[[], Any]) -> Any:
         if hit:
             return hit[1]
         raise SourceDown
+    finally:
+        _lock.release()
 
 
 def _client() -> httpx.Client:

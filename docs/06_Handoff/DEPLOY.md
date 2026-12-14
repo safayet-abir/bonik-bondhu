@@ -13,7 +13,8 @@ PostgreSQL with HTTPS works (TRD §8).
 | Ephemeral disk | receipt photos are lost on restart/redeploy (entries and drafts stay; the photo link answers 404) | demo photos are uploaded during the demo |
 | Single instance | in-process rate limiter (TRD §8.5) | as designed |
 | Neon idle suspend | first query after idle may take a few seconds | — |
-| Proxy headers are trusted (`--forwarded-allow-ips *`) | a client can forge its IP for the per-IP auth limit; the per-phone lockout still applies | needed so one user cannot block every login behind the shared proxy IP |
+| Proxy headers are trusted (`--forwarded-allow-ips *`) | on a host without Cloudflare in front, a client could forge its address for the per-address login limit; the per-phone lockout still applies | Render sits behind Cloudflare: in production the app reads `CF-Connecting-IP`, which a client cannot set (SUG-86) |
+| Free instance: 0.1 CPU, 512 MB | a crowd waits longer, but is not refused: 200 people at once used 271 MB on a development computer | for a judging day, Render's paid plan is the simplest speed-up; nothing in the code changes |
 
 ## Steps
 
