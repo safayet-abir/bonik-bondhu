@@ -23,20 +23,20 @@ const text = (s, exact = false) => page.getByText(s, { exact }).first().waitFor(
 
 async function login(phone, password) {
   await page.goto(`${base}/login`);
-  if (await page.getByRole("button", { name: "EN" }).isVisible()) await page.getByRole("button", { name: "EN" }).click();
+  if (await page.getByRole("button", { name: "EN", exact: true }).isVisible()) await page.getByRole("button", { name: "EN", exact: true }).click();
   await page.getByLabel(/Mobile number|মোবাইল নম্বর/).fill(phone);
   await page.getByLabel(/Password|পাসওয়ার্ড/).fill(password);
   await page.getByRole("button", { name: /^(Log in|লগ ইন)$/ }).click();
   await page.waitForURL(/\/(profiles|p\/)/);
   await page.waitForLoadState("networkidle"); // saved language (Bangla) is applied after /auth/me
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
 }
 
 async function openProfile(name) {
   await page.goto(`${base}/profiles`);
   await page.getByText(name, { exact: true }).click();
   await page.waitForURL(/\/p\/[^/]+\/home/);
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
 }
 
 async function checkFirstRequest() {
@@ -145,7 +145,7 @@ try {
   await page.getByLabel("ব্যবসার নাম").fill("P3 Shop");
   await page.getByRole("button", { name: "দোকান" }).click();
   await page.getByRole("button", { name: "সংরক্ষণ করুন" }).click();
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
   await page.getByRole("button", { name: "Check financing" }).click();
   await text("A few details are needed before checking financing");
   await page.getByLabel("District").fill("Dhaka");

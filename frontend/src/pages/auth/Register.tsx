@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router";
 import { api, ApiError, type FieldErrors } from "../../api/client";
 import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
+import { HowTo } from "../../components/HowTo";
 import { LanguageSwitch } from "../../components/LanguageSwitch";
 import { ErrorBanner, PageShell } from "../../components/PageShell";
 
@@ -63,6 +64,7 @@ export function Register() {
           {t("auth.login")}
         </Link>
       </p>
+      <HowTo clips={["start"]} />
     </PageShell>
   );
 }
