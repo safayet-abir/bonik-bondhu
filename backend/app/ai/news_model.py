@@ -42,9 +42,16 @@ def _bn(word: str) -> re.Pattern:
     return re.compile(rf"(?<![{BN}])(?:{w})(?:ে|ের|র|এ|তে)?(?![{BN}])")
 
 
-_DISTRICTS_BN = [(name, _bn(alias)) for name, (_, other) in bd_geo.DISTRICTS.items()
+def _bn_place(word: str) -> re.Pattern:
+    """Places take more endings: খুলনায়, ধামরাইয়ে, রংপুরকে, সাভারসহ, চট্টগ্রামেও (14 Dec: every "...ায়" place was missed)."""
+    w = unicodedata.normalize("NFC", word)
+    end = unicodedata.normalize("NFC", "(?:য়ের|য়ে|য়|ের|ে|র|এ|তে|কে|সহ)?(?:ও|ই)?")
+    return re.compile(rf"(?<![{BN}])(?:{w}){end}(?![{BN}])")
+
+
+_DISTRICTS_BN = [(name, _bn_place(alias)) for name, (_, other) in bd_geo.DISTRICTS.items()
                  for alias in other.split() if re.match(rf"[{BN}]", alias)]
-_UPAZILAS_BN = [(name, _bn(w)) for name, w in bd_geo.UPAZILAS_BN.items()]
+_UPAZILAS_BN = [(name, _bn_place(w)) for name, w in bd_geo.UPAZILAS_BN.items()]
 _COMM_BN = [(name, _bn(w)) for name, w in COMMODITIES_BN.items()]
 _COMM_EN = [(name, re.compile(rf"\b{re.escape(name)}s?\b", re.IGNORECASE)) for name in COMMODITIES_EN]
 
@@ -120,6 +127,12 @@ def proba(title: str, t: dict | None = None) -> list[float] | None:
     return [e / total for e in exp]
 
 
+def places(title: str) -> tuple[list[str], list[str]]:
+    """(districts, upazilas) a Bangla headline names, from the fixed lists."""
+    text = unicodedata.normalize("NFC", title)
+    return [n for n, rx in _DISTRICTS_BN if rx.search(text)], [n for n, rx in _UPAZILAS_BN if rx.search(text)]
+
+
 def label(title: str) -> news_classify.Label | None:
     """The model's answer in the LLM's shape: event type (or none under the model's threshold), confidence,
     places and commodities found by word lists. None = no model."""
@@ -130,8 +143,7 @@ def label(title: str) -> news_classify.Label | None:
     j = max(range(len(p)), key=p.__getitem__)
     event = t["classes"][j] if p[j] >= t["threshold"] else "none"
     text = unicodedata.normalize("NFC", title)
-    districts = [n for n, rx in _DISTRICTS_BN if rx.search(text)]
-    upazilas = [n for n, rx in _UPAZILAS_BN if rx.search(text)]
+    districts, upazilas = places(title)
     commodities = list(dict.fromkeys(n for n, rx in _COMM_BN + _COMM_EN if rx.search(text)))
     if event != "price_shock":
         commodities = []

@@ -1,0 +1,6718 @@
+{
+"about": "Test E (14 Dec 2026): every headline the daily news job would look at for 14 districts and the national price searches, published 9-17 Nov 2026 (Google News RSS, title only), none seen before in training or in tests A-D. Labelled by Claude (AI) before any model answer was seen, NOT yet checked by a person. Labels follow app/ai/prompts/news_v1.txt and the earlier gold sets. Headlines without any event word were counted as 'none' without reading each one; a random 120 of another week's such headlines held 1 doubtful case. 'debatable' rows are left out of the score; two labels = either is right. Five RSS searches failed and are missing. Run once on frozen code.",
+"items": [
+{
+"title": "#LIVE ll Deepto News l দীপ্ত বিকালের সংবাদ l ১৪ নভেম্বর ২০২৬ l আজকের সব তাজা খবর",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "'Will shoot you tomorrow': Extortionists fire at Chattogram house, threaten owner",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "1,210 arrested in special operation by Chattogram Range Police",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "2 bomb blasts near Dhaka airport ahead of Sheikh Hasina's planned return",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "2 people killed in motorcycle accident on Dhaka-Mawa Expressway",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "3 DB police officers injured in attack during Kushtia operation ​",
+"lang": "en",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "3 suspected petrol bombs hurled at Grameen Bank in Natore",
+"lang": "en",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "66 establishments fined in consumer rights drives",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "7 banned AL, affiliate activists arrested in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "7-day ATS custody for UP man accused of selling fake email IDs to Pakistan, Turkey, Bangladesh, Egypt",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "7-year-old Pabna child Amena rescued in Bogura by Ansar",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "90-day credit facility on 11 commodities imports to curb price hikes ahead of Ramadan",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "949 arrested in special police operation in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "A new US Congress, but little relief for Bangladesh and developing Asia",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ACC files two cases against former police official, wife over Tk 6 cr illegal wealth in Faridpur",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ACC sues Faridpur Traffic Inspector Tuhin Lasker over Tk 2.13cr illicit assets",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Aman harvesting begins in Rajshahi amid festive atmosphere",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Another public medical college to be established in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "BB grants 90-day credit facility for 10 essential Ramadan imports",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "BBS starts primary surveys to rebase GDP to FY26",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "BCIC chairman reviews fertiliser infrastructure, stock levels in north",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "BPC faces fuel supply disruption as 11 cargoes fall through",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh Bank allows 90-day credit for 10 Ramadan food imports",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Bangladesh Becomes Eligible for US Development Financing",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh Garments Worker Protest Update: উত্তাল গাজীপুর, ঢাকা-টাঙ্গাইল ও ঢাকা-ময়মনসিংহ মহাসড়ক অবরোধ পোশাক শ্রমিকদের | Hindustan Times Bangla",
+"lang": "bn",
+"places": [
+"Gazipur",
+"Mymensingh",
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh Hindu Monk Chinmoy Das Shifted to Dhaka Jail, Lawyers Raise Alarm",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh PPP Reform Set to Reshape Global Sugar Trade Flows",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Bangladesh Shifts Jailed Hindu Priest Chinmoy Krishna Das To Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh Sugar Import PPP to Boost Competition and Global Trade",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Bangladesh approves procurement of 10,000 tonnes of sugar for 103.95 crore Bangladeshi taka",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh court grants 7-day remand of former Dhaka mayor Saeed Khokon",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh garment workers, police clash in fresh wage protest",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh government plans measures to make sugar industry profitable",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh loses ground in EU apparel market",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh to reform edible oil and sugar imports to boost competition",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Bangladesh women's football team trains at KEPZ grounds in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh's Rajshahi Sugar Mills to begin crushing amid accumulated losses of Tk 1,064 crore",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh's fertilizer demand in FY27 is 5.805 million tons, and the subsidy budget has shrunk significantly.",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladesh: Rajshahi Sugar Mill targets 70,000 tonnes of cane crushing in 2026-27 season",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bangladeshi or Indian? HC bars deportation of scrap trader pending determination of nationality",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Banned Chhatra League activists block road, set tyres on fire in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Banned Jubo League leader arrested in Faridpur",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Behind Bangladesh's garment boom, workers cut food, healthcare as wages fall short",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Biker saves kitten from oncoming traffic in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bodies of father, twin infant daughters found in Chattogram’s Banshkhali",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bogura airport first, Mymensingh project will follow in two years, says aviation minister",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bus catches fire in Dhaka’s Shyamoli",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Bus torched in Faridpur, driver dies from smoke inhalation",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "CCGP clears procurement of sugar, lentils at Tk181cr",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "CHATTOGRAM : Members of Bangladesh Coast Guard arrest five smugglers along with huge number of cement bags from Karnaphuli Channel under Patenga Thana on Tuesday.",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "CMP to launch Speed-Limit Enforcement Pilot Project in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Case against Chattogram Reserve Force SP Jahangir over ‘anti-state activities’",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram Police SP Arrested Over Alleged Awami League Links",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram RRF SP arrested in sedition case over alleged links with AL",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram RRF SP arrested over alleged Awami League links",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram RRF SP questioned, phones seized over alleged information leak",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram RRF Superintendent Arrested Over Alleged Awami League Links",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram Railway General Hospital to be upgraded to 100-bed facility",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram Range DIG transferred a day after SP’s arrest",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram Reserve Force SP Jahangir arrested over ‘anti-state activities’",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram SP arrested in sedition case over AL links",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram WASA recovers Tk 3 lakh in arrears",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram customs project targets faster cargo clearance through risk-based checks",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram to Come Under Full Modern Sewerage Network, WASA Aims for Partial Operation by June",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram-Nazirhat local train rolls out as commuter service",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chattogram’s second-hand clothing markets buzz as winter approaches",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chhatra League activists block road in Chattogram's Anwara, flee as police arrive",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Chickpea, rice, sugar prices rise",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"price_shock"
+]
+},
+{
+"title": "Chinmoy Brahmachari shifted to Keraniganj jail from Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Chinmoy Brahmachari: আচমকাই চট্টগ্রাম থেকে ঢাকা জেলে চিন্ময় ব্রহ্মচারী, উৎকণ্ঠায় পরিবার ও আইনজীবী",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Coast Guard seized 70,000- kg of cement bound for Myanmar, detains 5 smugglers in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Court releases self-proclaimed ‘Non-Fugitive AL’ president in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Crude bomb blasts near Dhaka airport amid tensions over Hasina's possible return; 3 injured",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Crude bombs explode at several locations in Jessore",
+"lang": "en",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Crude bombs explode near Dhaka airport amid Hasina possible return tensions, three injured",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "DW News. . Bangladeshi police fired tear gas and stun grenades in clashes with thousands of protesting garment workers on the outskirts of Dhaka. \n\nThe demonstrators are demanding higher wages to meet rising costs of living. #dwnews",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Delayed energy transition costs Bangladesh nearly $3 billion a year",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka Bank official jailed for 20yrs for embezzling Tk 3.77cr",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka SP briefs police to maintain law, order amid workers' unrest in Savar, Ashulia",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka denies India set conditions for Hasina’s return",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka extortion attacks: Gunfire, arson hit businesses",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka monorail projects move forward",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka urges UK to investigate attack on Nahid, Bangladeshis at London reception",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka, Ankara deepen defence ties",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka-Chattogram rail service restored after engine fire",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Dhaka-Delhi consular dialogue postponed",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Dhaka-Mymensingh Highway traffic resumes after 5-hour blockade",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Driver burnt to death as arsonists set bus on fire in Faridpur",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Driver dies as miscreants set fire to bus in Faridpur",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Driver killed as bus torched in Faridpur; 7 more vehicles set on fire in Gazipur, Savar, Ctg overnight",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Duchess Sophie visits Rohingya camps in Ukhiya to see humanitarian operations",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Ex-Dhaka South mayor Sayeed Khokon arrested in Baridhara",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Ex-Dhaka South mayor Sayeed Khokon detained",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Ex-ISKCON leader Chinmoy Das shifted from Chattogram to Dhaka jail",
+"lang": "en",
+"places": [
+"Chattogram",
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Ex-ISKCON leader Chinmoy shifted from Ctg to Dhaka jail",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "FENI: Chattogram Range Deputy Inspector General Abdul Quddus Chowdhury attends a dignitary rally organised by Feni District Police at the Drill Shed of Feni Police Lines on Thursday.",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Factory workers block Dhaka-Tangail Highway again demanding higher wages",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Faridpur AL leader quits party accusing former MP of harassment",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Faridpur bus arson: Driver dies after inhaling smoke inside parked vehicle",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Faridpur’s Narikelbarya remains in darkness for 10 months after cable rupture",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Farmers bet on early potatoes in Dinajpur",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Fertiliser stock rises to 16.07 lakh tonnes in four months",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Fertilizer stock rises to 16.07 lakh MT in four months",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Fire breaks out at Mymensingh cotton warehouse",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Fixing the taka means fixing the budget, banks, and exports",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Following a Performance of the Famous Italian Opera ‘The Barber of Seville’ in Dhaka, ‘Artemis Danza’ Heads to Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Former DSCC mayor Sayeed Khokon arrested in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Former DU BCL leader Ferdous arrested in Faridpur",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Former Dhaka South City Mayor Sayeed Khokon arrested",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Former Dhaka South Mayor Sayeed Khokon arrested",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Former Dhaka South mayor Sayeed Khokon arrested in Baridhara",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Former Dhaka mayor Sayeed Khokon in DB custody",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Four journalists sent to jail in extortion case in Tangail",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Four journos sent to jail in Tangail extortion case",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Fresh LP Gas opens 39 outlets in Dhaka to sell LPG at BERC-set prices",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Fresh Unrest In Dhaka As Garment Workers Protest For Higher Wages",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "From Dhaka to Marquette: Paramita Basak Upama brings global perspectives to Computer Science research",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Garment workers block Dhaka-Tangail highway",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers block Dhaka-Tangail highway again in Gazipur",
+"lang": "en",
+"places": [
+"Dhaka",
+"Gazipur",
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers block Dhaka-Tangail highway in Gazipur",
+"lang": "en",
+"places": [
+"Gazipur",
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers block Dhaka-Tangail highway in Gazipur again",
+"lang": "en",
+"places": [
+"Dhaka",
+"Gazipur",
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers block Dhaka-Tangail highway in Gazipur, halting traffic",
+"lang": "en",
+"places": [
+"Gazipur",
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers block Dhaka-Tangail highway over wage demand",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers block Dhaka–Mymensingh highway; 39 factories shut",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"factory_closure_layoffs",
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers block highway in Savar, attempt road blockade in Dhaka; police fire sound grenades",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers disperse from Dhaka-Tangail highway in Gazipur, traffic resumes",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers stay off work, block Dhaka-Tangail highway over wage demand",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Garment workers to receive 10kg rice per month at Tk 30 per kilogram",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Gas shortage keeps Ashuganj fertiliser factory shut, says minister",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "German embassy in Dhaka to introduce digital student visa applications from January",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Gold jewellery prices fall for third straight day",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Gold prices fall in Bangladesh",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Government Transfers Six Police Officers Including Chattogram Range DIG",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt aims to make sugar industry profitable: Whip Dulu",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt approves Tk 3.51b 2nd cost revision for Chattogram elevated expressway",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt approves Tk351cr 2nd cost revision for Chattogram elevated expressway",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt cuts customs duty on dates, apples, oranges ahead of Ramadan",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"policy_change"
+]
+},
+{
+"title": "Govt moves to audit GDP, update base year to FY26",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt plans PPP initiative to broaden participation in essential commodity imports: Commerce Minister",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt steps up drive to break market syndicates, commerce minister tells JS",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt to act if LPG sold above fixed rates: adviser",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt to cancel fertiliser dealerships over irregularities: Amit",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Govt to issue special subsidised rice for RMG workers",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Grameen Bank Dogachhi Branch Set on Fire in Pabna Sadar, Police Probe Begins",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Grameen Bank office set on fire in Pabna",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Hasina Extradition Row: Dhaka Says Ball Is Now In New Delhi’s Court",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Hasina’s return to Bangladesh hinges on India as Dhaka says legal process is complete",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Hasnat alleges corruption, nepotism in fertiliser dealer appointments",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Hindu monk's sudden transfer to Dhaka jail worries lawyers",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "How much does a bhori of 22-carat gold cost now?",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "India crush Pakistan’s SAFF Championship dream with late comeback in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "India wants Sheikh Hasina to return to Bangladesh only after Dhaka's guarantees: Report",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "India’s Tata Projects secures Dhaka metro contract",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Inflation continues to strain households: BB",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Invest Bangladesh wins international recognition at WAIPA awards",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Jailed Hindu rights leader transferred to special jail in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Juba League activist beaten to death in Mymensingh",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Jubo Dal leader hacked to death over sand trade dispute in Mymensingh",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Lucky Ali's Bangladesh Concerts in Chattogram and Dhaka Cancelled",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Man lynched in Mymensingh over suspected links to Swechchhasebak Dal activist’s murder",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Marubeni weighs investment in sugar mills",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Masked men chant ‘Joy Bangla’, fire blanks, explode crude bombs in Natore",
+"lang": "en",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Minister Says 308 Civilians Killed in Chattogram Hill Tracts Over Five Years",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Monica Dhaka Challenges How We See Acid Attack Survivors",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Mosaddek ton propels Mymensingh",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Moulvibazar Spice Market: Old Dhaka’s thriving trade, rooted in history",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Murder case accused escapes from Dhaka court",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "NRB Bank holds cashless Bangladesh awareness program in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "NRB Bank organises cashless awareness prog at Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "New Indian Railway Coaches Handed Over for Dhaka-Pabna Route",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "November 15, 2026: Dhaka among top 10 most polluted cities in the world",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Nurul Karim elected Chairman of IEB Chattogram Centre",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Oil warehouse catches fire in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Old Dhaka’s heritage should not be built on a horse’s suffering",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Online ticket sales for new Pabna trains begin Thrusday",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Online ticket sales for new Pabna trains to begin Nov 12",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Opposition seeks JS discussions on Ganges treaty, RMG unrest",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "PM orders inclusion of retired officials in Dhaka cleanliness drives",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "PM urges students to help keep Dhaka clean, protect environment",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Pabna Grameen Bank branch set on fire",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Pabna-Dhaka direct train service to begin 20 Nov",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Pabna-Dhaka direct train service to begin Nov 20",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Pabna-Dhaka direct train services to begin Nov 20",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Pakistan cruise into U19 Asia Cup 2026 final with nine-wicket win over Bangladesh",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Pakistan had never reached a SAFF final, and India’s second string will meet them in Dhaka on Tuesday",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Palm oil prices rise amid stronger edible oil market",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Parked staff bus torched on Dhaka-Chattogram highway",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Police arrest 15 for trying to hold marches in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Police arrest 17 AL activists, including 15 over procession attempts in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Police disperse garment workers blocking Dhaka-Tangail Highway",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Police super arrested in Chattogram sedition case over alleged links to Awami League",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Pori Moni appears before Dhaka court in narcotics case",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Prices of essentials rise in Ctg ahead of Ramadan",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"price_shock"
+]
+},
+{
+"title": "RMG wages: A pay floor must come with a growth ladder",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "RMG workers block Dhaka-Tangail highway over rumour of worker's death",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "RMG workers to get rice at Tk 30 a kg under special OMS",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Rice, vegetables prices up, consumers in limbo",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"price_shock"
+]
+},
+{
+"title": "Rising input costs, fertiliser shortages squeeze Faridpur onion growers",
+"lang": "en",
+"places": [
+"Faridpur",
+null
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Saltha Swechchhasebak League president re-arrested in Faridpur",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Savar RMG protesters clear Dhaka-Aricha highway, traffic resumes",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Shahjalal Islami Bank holds AML/CFT workshop in Khulna & Jessore",
+"lang": "en",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Shahjalal NGFF leads six BCIC institutions with 100% HSC pass rate",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Sheikh Hasina's return now hinges on India as Bangladesh says legal formalities are complete",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Sheikh Hasina's return to Bangladesh: India wants Dhaka to fulfil two conditions, says report",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Sheikh Hasina: গ্যারান্টি দিতে হবে ঢাকাকে, হাসিনাকে ফেরাতে বড় শর্ত রাখল নয়া দিল্লি",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Sixth Uranium Shipment Reaches Rooppur Nuclear Power Plant in Pabna",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Special OMS for RMG workers begins",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Special OMS programme for RMG workers to sell rice at Tk 30 per kg",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "State Minister Sultan Salahuddin Tuku Vows to Fulfill Election Promises in Tangail",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Survey underway for proposed Mymensingh airport, minister says",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Swechchhasebak Dal activist stabbed to death in Mymensingh",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Swechchhasebak Dal leader hacked to death in Mymensingh",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Swechchhasebak Dal leader stabbed to death in Mymensingh",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "THE Headlines l 16 November 2026 l Deepto News",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Three Faridpur BCL leaders held in Dhaka over alleged plot to attack Rizvi’s residence",
+"lang": "en",
+"places": [
+"Dhaka",
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Three arrested over arson attack on July martyr's memorial in Mymensingh",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Three-Month-Long Tourism Carnival to Begin in Cox's Bazar on November 22",
+"lang": "en",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Time to end cycle of political revenge in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Tokyu–Max secures US$843M Dhaka Metro tunnel package",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Traffic halts on Dhaka-Tangail highway as workers protest",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Traffic resumes on Dhaka-Tangail highway after garment workers‍‍` protest",
+"lang": "en",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Train engine catches fire in Gazipur, Chattogram-Dhaka rail link disrupted",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "Transit strike over high fuel prices blocks roads in Chile",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Trial begins over killing of six in Chattogram during July uprising",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Twin girls, father found dead in locked house in Chattogram’s Banshkhali",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Two New Commuter Trains Launched on Chattogram-Nazirhat Route",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Two Sentenced to Jail in Pabna for Fake Eye Camp and Expired Medicines",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Two bridges lie unusable for years in Pabna, Moulvibazar",
+"lang": "en",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Two buses set on fire : Driver killed in overnight arson attacks in Faridpur",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Two pairs of commuter trains launched on Chattogram-Nazirhat route",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Two young people killed in motorcycle accident on Dhaka-Mawa Expressway",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "U.S. Embassy in Dhaka Hosts ‘Taste of America’ to Expand Market for U.S. Agricultural Products in Bangladesh",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "US Embassy hosts ‘Taste of America’ food showcase in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "US and Indian envoys meet in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Vegetable Prices Falling In Bangladesh 2026 | Farmers pay the price as good weather brings more vegetables",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Vegetable prices decline, coarse rice sees price hike",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"price_shock"
+]
+},
+{
+"title": "Vegetable prices ease, but fish, meat remain costly in Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Visiting Italian dance company performs in Dhaka, heads to Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Welcome to Dhaka: The real promise of HSIA’s Terminal 3",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Who gets to shape Greater Dhaka’s urban future?",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Why farmers plan to grow less come Robi season",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Why halt TCB sales amid growing food insecurity?",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Why is Dhaka’s Dune restaurant going viral?",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Why the DINK life fits modern Dhaka",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Winter vegetable supply rises, prices decline",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Woman dies after alleged beating by son over land dispute in Mymensingh",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Workers block Dhaka-Mymensingh highway over wage demands",
+"lang": "en",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "Workers block Dhaka-Tangail highway, factories shut in Gazipur",
+"lang": "en",
+"places": [
+"Dhaka",
+"Gazipur",
+"Tangail"
+],
+"gold": [
+"factory_closure_layoffs",
+"hartal_road_blockade"
+]
+},
+{
+"title": "Workers halt operations at 2 Chittagong port terminals, stage protest",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "World Diabetes Day observed in Faridpur with calls for greater awareness",
+"lang": "en",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Years behind bars in Jessore: What is delaying the repatriation of indian prisoners?",
+"lang": "en",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "Youth volunteers lead beach cleanup drive in Bangladesh’s Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "upay joins Dhaka Discount Fest 2026 as strategic partner",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "অবশেষে ঢাকা-পাবনা সরাসরি ট্রেন, টিকিট বিক্রি শুরু",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "অবশেষে পাবনার নতুন ট্রেনের টিকিট বিক্রির তারিখ ঘোষণা",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আ. লীগের কাছে তথ্য পাচারের অভিযোগে চট্টগ্রাম রেঞ্জ রিজার্ভ ফোর্সের পুলিশ সুপার গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আ. লীগের সঙ্গে যোগাযোগ ও তথ্য পাচারের অভিযোগে চট্টগ্রামের সেই এসপি গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আ. লীগের ১৯ নভেম্বরের লকডাউনের প্রতিবাদে মধ্যরাতে ঢাকা আলিয়া ছাত্রদলের মিছিল",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আ.লীগের পুরোনো অবরোধের ভিডিওকে ছাত্রলীগের ধর্মঘটের দৃশ্য দাবিতে প্রচার",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আ.লীগের সঙ্গে যোগাযোগ, রাষ্ট্রদ্রোহ মামলায় চট্টগ্রাম রেঞ্জের পুলিশ সুপার গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আইইবি চট্টগ্রাম কেন্দ্রের নির্বাচন সম্পন্ন",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আইন আছে নিয়ন্ত্রণ নেই, ঝুঁকিতে চট্টগ্রাম–কক্সবাজার মহাসড়কের যাত্রীরা",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আইনজীবী সমিতির নির্বাচনে যশোরে দুই প্যানেলের মনোনয়নপত্র জমা",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আওয়ামী লীগের বিক্ষোভ দমন করতে তৎপর তারেক সরকার, ঢাকায় পুলিশি অভিযানে গ্রেফতার ৬ হাসিনা অনুগামী",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আগে বগুড়ায় বিমানবন্দর, এক-দুই বছর পর এগোবে ময়মনসিংহের প্রকল্প: বিমানমন্ত্রী",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আজ ঢাকায় সর্বনিম্ন তাপমাত্রা ২১ ডিগ্রি সেলসিয়াস, আকাশ আংশিক মেঘলা",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আজ ‘খুবই অস্বাস্থ্যকর’ ঢাকার বাতাস, দূষিত শহরের তালিকায় তৃতীয়",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আন্তর্জাতিক সব খবর l Deepto TV World News l 13 November 2026 l International News Bulletin",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "আমির হামজার পদত্যাগ ও বিচারের দাবিতে কুষ্টিয়ায় নারীদের বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ইউএনডিপি ও ইউএনএফপিএর সহযোগিতা চাইলেন প্রধানমন্ত্রীর রাজনৈতিক উপদেষ্টা",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ইতিহাসের সাক্ষী হয়ে দাঁড়িয়ে ঢাকা গেইট",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ইনানীতে গ্যাসের আগুন নিয়ন্ত্রণে বাপেক্স, মিলেছে বাণিজ্যিক গ্যাসক্ষেত্রের ইঙ্গিত",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "এইচএসসিতে যশোর বোর্ডে সাপ্লিমেন্টারি পরীক্ষার্থী ৩৯ হাজার",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "এইচএসসিতে যশোর বোর্ডে সাপ্লিমেন্টারি পরীক্ষার্থী ৩৯,০০০",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "এক কোটি ৭১ লাখ টাকার রাজস্ব ফাঁকি রুখে দিলো চট্টগ্রাম কাস্টম হাউস",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "এক হয়ে কাজ করবে ঢাকা-ইস্তাম্বুল : পররাষ্ট্র প্রতিমন্ত্রী",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "এগারসিন্দুর ট্রেনের ইঞ্জিনে আগুন, বন্ধ ছিল ঢাকা-চট্টগ্রাম রুটে চলাচল",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "এনসিপি নেত্রী নুসরাত তাবাসসুমের কুষ্টিয়ার গ্রামের বাড়িতে আগুন",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "এমপি নুসরাতের কুষ্টিয়ার বাড়িতে পেট্রোল বো/মা হা/ম/লার অভিযোগ",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কক্সবাজার পর্যটন কার্নিভাল শুরু ২২ নভেম্বর",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কক্সবাজার রক্ষায় দরকার মাস্টারপ্ল্যান",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কক্সবাজারে তিন প্রতিষ্ঠানকে ১৪ লাখ টাকা জরিমানা",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কক্সবাজারে তিন মাসের পর্যটন কার্নিভ্যাল, দিন-রাত থাকছে নানা আয়োজন",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কক্সবাজারে নিরাপদ খাদ্যের অভিযান ভোক্তার অধিকার, নাকি ব্যবসায়ীদের আন্দোলন?",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কক্সবাজারে শুরু হচ্ছে তিন মাসের পর্যটন কার্নিভাল",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কক্সবাজারে শুরু হচ্ছে ‘কক্সবাজার পর্যটন কার্নিভাল'",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কপ-৩১ সম্মেলনে প্রধানমন্ত্রীর সফরসঙ্গী আ’লীগ নেতা",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কার্যক্রম নিষিদ্ধ আওয়ামী লীগের সঙ্গে যোগাযোগ : চট্টগ্রামে এসপি জাহাঙ্গীর গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কালিয়াকৈরে অর্ধশতাধিক পোশাক কারখানায় ছুটি, অনির্দিষ্টকালের জন্য বন্ধ ৭টি",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "কিংবদন্তি ফুটবলার ছিদ্দিক আহমদের স্মরণসভা অনুষ্ঠিত",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কিশোরগঞ্জ বিশ্ববিদ্যালয়ে প্রথমবারের মতো জাতীয় সাহিত্য সম্মেলন শুরু",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুনমিংয়ে এক টুকরো বাংলাদেশ: ঢাকা বিক্রমপুর হোটেল",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুষ্টিয়ায় এনসিপির সংসদ সদস্য নুসরাত তাবাসসুমের গ্রামের বাড়িতে আগুন",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুষ্টিয়ায় ডিবি পুলিশের ওপর হামলা, ১৫ জনের নামে মামলা",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুষ্টিয়ায় দুটি বাড়িতে কাফনের কাপড়, চিরকুটে লেখা ‘ভালো-মন্দ কিছু খেয়ে নিও’",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুষ্টিয়ায় বাসার সামনে স্কুলছাত্রীকে ছুরিকাঘাত, গ্রেপ্তার কিশোর",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুষ্টিয়ায় বেড়েছে ডেঙ্গুর বিস্তার, পৌরসভার নাগরিক সেবা নিয়ে আক্ষেপ",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"disease_outbreak"
+]
+},
+{
+"title": "কুষ্টিয়ায় মাদকবিরোধী অভিযানে পুলিশের ওপর হামলা, দুই এসআইসহ আহত ৩",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুষ্টিয়ায় সংরক্ষিত নারী এমপি নুসরাত তাবাসসুমের বাড়িতে আগুন",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুষ্টিয়ায় স্কুলছাত্রীকে ছুরিকাঘাতের ঘটনায় অভিযুক্ত ইমন গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "কুষ্টিয়া সরকারি কলেজে মাদকবিরোধী অভিযানে গিয়ে হামলায় তিন পুলিশ সদস্য আহত",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "খুব অস্বাস্থ্যকর ঢাকার বায়ু, এক স্থানে বায়ুর মান ৫১৬",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "খেলাফত মজলিস যশোর জেলা শাখার দায়িত্বশীলদের সভা",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুর জেলা ও মহানগর যুবদলের কমিটি ঘোষণা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুর জেলা ও মহানগর যুবদলের কমিটি ঘোষণা, পদ পেলেন যারা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুর জেলা যুবদলের নতুন কমিটি ঘোষণা, সভাপতি পলাশ ও সম্পাদক তাহের",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুর জেলা যুবদলের নতুন কমিটি ঘোষণা: সভাপতি পলাশ, সম্পাদক আবু তাহের, সাংগঠনিক জাহাঙ্গীর সিকদার",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুর সিটি মেডিকেলের চেয়ারম্যান হিসেবে ডা. বদরুদ্দোজার নিয়োগ স্থগিত",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে অর্ধশতাধিক কারখানায় ছুটি, অনির্দিষ্টকালের জন্য বন্ধ ৭টি",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "গাজীপুরে আগুনে পুড়ল প্রবাসীর ১৩টি ঘর, হোটেল, দোকান",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"market_fire"
+]
+},
+{
+"title": "গাজীপুরে আবার ঢাকা-টাঙ্গাইল মহাসড়ক অবরোধ করে বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে আরও ৮ প্লাটুন আনসার মোতায়েন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে ইটভাটা থেকে পা বাঁধা অজ্ঞাত যুবকের রক্তাক্ত লাশ উদ্ধার",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে উড়ালসেতুতে গাড়ির ধাক্কায় নারী-শিশুসহ নিহত ৩",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে এগারসিন্দুর ট্রেনের ইঞ্জিনে আগুন, ধোঁয়ায় আতঙ্ক",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "গাজীপুরে টিয়ারশেল ও সাউন্ড গ্রেনেড ছুড়ে পোশাকশ্রমিকদের বিক্ষোভ ছত্রভঙ্গ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে ঢাকা-ময়মনসিংহ মহাসড়ক অবরোধ পোশাক শ্রমিকদের",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে দাঁড়িয়ে থাকা আরেক বাসে অগ্নিসংযোগ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে দুই মহাসড়ক অবরোধ করে পোশাকশ্রমিকদের বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে দুটি পোশাক কারখানা অনির্দিষ্টকালের জন্য বন্ধ ঘোষণা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "গাজীপুরে পোশাক শ্রমিকদের সড়ক অবরোধ, বন্ধ ৫৬ কারখানা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs",
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে পোশাকশ্রমিকদের দুই মহাসড়ক অবরোধ, ভোগান্তিতে হাজারো মানুষ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে পোশাকশ্রমিকদের বিক্ষোভ, ছত্রভঙ্গ করেছে পুলিশ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে পোশাকশ্রমিকদের বিক্ষোভ, টিয়ারশেল ও সাউন্ড গ্রেনেড নিক্ষেপ পুলিশ-বিজিবির",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে ফের ঢাকা-টাঙ্গাইল মহাসড়ক অবরোধ, শ্রমিকদের বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Gazipur",
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে ফের মহাসড়ক অবরোধ, সাউন্ড গ্রেনেড ছুড়ে শ্রমিকদের ছত্রভঙ্গ করল পুলিশ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে ফের মহাসড়ক অবরোধের চেষ্টা, সাউন্ড গ্রেনেড ছুড়ে ছত্রভঙ্গ করল পুলিশ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "গাজীপুরে বেতন বাড়ানোর দাবিতে শ্রমিক বিক্ষোভ, ছুটি ঘোষণা ৬ কারখানায়",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "গাজীপুরে বোমাসদৃশ বস্তু উদ্ধার, এলাকায় তীব্র আতঙ্ক",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে মজুরির দাবিতে সড়ক অবরোধ, টিয়ার শেল ও সাউন্ড গ্রেনেডে ছত্রভঙ্গ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে মহাসড়ক অবরোধ করে পোশাক শ্রমিকদের বিক্ষোভ, পুলিশের টিয়ারশেলে ছত্রভঙ্গ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে মহাসড়ক অবরোধ করে পোশাকশ্রমিকদের বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে মহাসড়ক অবরোধ করে পোশাকশ্রমিকদের বিক্ষোভ, দীর্ঘ যানজট",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে মহাসড়ক অবরোধ করে শ্রমিকদের বিক্ষোভ, পুলিশের ব্যারিকেডে আগুন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে মহাসড়ক অবরোধ করে শ্রমিকদের বিক্ষোভ, যান চলাচল বন্ধ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিক আন্দোলনের আড়ালে ছাত্রলীগ? গ্রেপ্তার ২০",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিক বিক্ষোভ, পুলিশের সঙ্গে ধাওয়া-পাল্টা ধাওয়া",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিক বিক্ষোভে অবরুদ্ধ মহাসড়ক, বন্ধ যান চলাচল",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিক বিক্ষোভে টিয়ারশেল-সাউন্ড গ্রেনেড নিক্ষেপ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিক বিক্ষোভে রণক্ষেত্র মহাসড়ক, টিয়ারশেল ও সাউন্ড গ্রেনেড নিক্ষেপ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিকদের ছত্রভঙ্গ করতে সাউন্ড গ্রেনেড নিক্ষেপে সাংবাদিক আহত | চ্যানেল আই অনলাইন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিকদের বিক্ষোভ, পুলিশের কাঁদানে গ্যাস নিক্ষেপ | চ্যানেল আই অনলাইন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিকদের বিক্ষোভের চেষ্টা, বন্ধ ১৮ পোশাক কারখানা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "গাজীপুরে শ্রমিকদের মহাসড়ক অবরোধ, পুলিশের সঙ্গে ধাওয়া-পাল্টাধাওয়া",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গাজীপুরে সাবেক মন্ত্রী মোজাম্মেল হকের পুরোনো বাড়িতে আগুন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে সাবেক মন্ত্রী মোজাম্মেল হকের বাড়িতে আগুন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে সাবেকমন্ত্রী মোজাম্মেলের বাড়িতে অগ্নিসংযোগ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে সুফল বাগানের ৪০০ গাছ কেটে ফেলল দুর্বৃত্তরা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গাজীপুরে ১৩ কারখানা বন্ধ, শ্রমিকদের ছত্রভঙ্গ করে দিল পুলিশ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "গাজীপুরে ১৩ পোশাক কারখানা বন্ধ, শ্রমিকদের ছত্রভঙ্গ করে দিয়েছে পুলিশ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "গাজীপুরে ২২ পোশাক কারখানা অনির্দিষ্টকালের জন্য বন্ধ ঘোষণা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "গাজীপুরে ২৯ পোশাক কারখানায় ছুটি ঘোষণা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "গাজীপুরের মৌচাকে ঢাকা-টাঙ্গাইল মহাসড়ক অবরোধ",
+"lang": "bn",
+"places": [
+"Gazipur",
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "গোপালগঞ্জ, গাজীপুর ও নারায়ণগঞ্জে ১৮ প্লাটুন আনসার মোতায়েন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গোপালগঞ্জে দুই হাজারের বেশি পুলিশ-১০ প্লাটুন বিজিবি মোতায়েন: ঢাকা রেঞ্জের ডিআইজি",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গোপালগঞ্জে নাশকতাকারী যুবলীগের তিন নেতাকর্মী ঢাকায় গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "গ্রীণ ঢাকা ক্লিন ঢাকা গড়তে পরিচ্ছন্ন কর্মী বৃদ্ধিসহ সরকারের নানা উদ্যোগ",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঘূর্ণিঝড় ‘আকভান’; কবে, কোথায় আঘাত হানবে? জানালো আবহাওয়া অধিদপ্তর",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম ওয়াসার ১০ লাখ টাকা বকেয়া: দুই সংযোগ বিচ্ছিন্ন",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম গ্রুপ থিয়েটার ফোরামের ৩০ বছর পূর্তি উদযাপন",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম বন্দরে শ্রমিক বিক্ষোভ, বন্ধ দুই গুরুত্বপূর্ণ টার্মিনাল",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "চট্টগ্রাম বন্দরের এনসিটি ও সিসিটি টার্মিনালে শ্রমিকদের কর্মবিরতি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "চট্টগ্রাম বন্দরের দুই টার্মিনালে কাজ বন্ধ করে শ্রমিকদের বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "চট্টগ্রাম বন্দরের দুই টার্মিনালে কাজ বন্ধ, বিক্ষোভে শ্রমিকেরা",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "চট্টগ্রাম বিশ্ববিদ্যালয়ের হীরকজয়ন্তীতে শিক্ষার্থীদের প্রাপ্তি ও প্রত্যাশা",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম রেঞ্জের ডিআইজি কুদ্দুসকে বদলি, নতুন দায়িত্বে শামসুল হক",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম রেঞ্জের ডিআইজি বদলি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম রেঞ্জের নতুন ডিআইজি শামসুল হক",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম-নাজিরহাট রুটে চালু হলো কমিউটার ট্রেন | চ্যানেল আই অনলাইন",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম-নাজিরহাট রুটে চালুর অনুমোদন পেল কমিউটার ট্রেন",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম-নাজিরহাট রুটে দুই জোড়া কমিউটার ট্রেন চালু",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম-নাজিরহাট রুটে দুই জোড়া কমিউটার ট্রেনের উদ্বোধন",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রাম-নাজিরহাট রুটে ২ জোড়া কমিউটার ট্রেন চালু, ভাড়া ২০ টাকা",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে এস আলমের প্রতিষ্ঠানকে বরাদ্দ দেওয়া মাঠ উদ্ধার",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে ক্যান্সার চিকিৎসার সক্ষমতা পর্যালোচনায় আন্তর্জাতিক বিশেষজ্ঞ দল",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে ফিরছে গ্রাফিতি, নতুন চেহারায় নগরী",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে বর্জ্য থেকে বিদ্যুৎ, প্রস্তাব চীনা প্রতিষ্ঠানের",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে বাস থেকে ৩৬ হাজার ইয়াবা উদ্ধার, গ্রেপ্তার ২",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে বাসের ধাক্কায় বাইক আরোহী প্রবাসী তরুণ নিহত | জাতীয় | বাংলাদেশ সংবাদ সংস্থা (বাসস)",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে যুবদল কর্মী জীবন হত্যা মামলার আসামি ইকরাম গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে রাণী রাসমণি ঘাটে জেলেদের ঘরে আগুন, দুই ঘণ্টায় নিয়ন্ত্রণে",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে রাসমনি ঘাটে আগুনে পুড়ল জেলেদের মালামাল",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে ১৮ ও ১৯ নভেম্বর বিদ্যুৎ বন্ধ থাকবে না যেসব এলাকায়",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামে ২৫টি দোকান উচ্ছেদ, ৮ মণ ফল ও সবজি জব্দ",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"market_eviction_relocation"
+]
+},
+{
+"title": "চট্টগ্রামের ডিআইজিসহ ৪ পুলিশ কর্মকর্তাকে বদলি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামের সেই পুলিশ সুপার রাষ্ট্রদ্রোহ মামলায় গ্রেপ্তার, আ.লীগের সঙ্গে যোগাযোগের অভিযোগ",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চট্টগ্রামের ৮৫% ব্যবসা প্রতিষ্ঠানে মূলধনের অভাব: শুমারি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চরাঞ্চলের বিভিন্ন শিক্ষাপ্রতিষ্ঠান পরিদর্শনে টাঙ্গাইলের জেলা প্রশাসক",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চার ফ্লাইট দিয়ে চালু হবে শাহজালালের তৃতীয় টার্মিনাল",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চিন্ময় কৃষ্ণকে চট্টগ্রাম কারাগার থেকে কেরাণীগঞ্জে স্থানান্তর",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চিন্ময় কৃষ্ণকে চট্টগ্রাম কারাগার থেকে কেরানীগঞ্জে স্থানান্তর",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "চিন্ময় কৃষ্ণকে চট্টগ্রাম থেকে ঢাকা\nকেন্দ্রীয় কারাগারে স্থানান্তর",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ছাত্রদলের পিটুনির পর জগন্নাথ বিশ্ববিদ্যালয়ের ৫ কর্মকর্তা সাময়িক বহিষ্কার",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "জগন্নাথ হলে সরস্বতী মূর্তি প্রতিষ্ঠার বিরোধিতায় হেফাজতে ইসলাম",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "জাতীয় গণতান্ত্রিক ফ্রন্টের সেমিনার মানবিক করিডোরের প্রস্তাব ও চট্টগ্রাম বন্দর ইজারা বাতিলের দাবি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "জাতীয় শ্রমিক লীগের নাটোর জেলা কমিটি ঘোষণার এক দিন পর নতুন কমিটি ঘোষণা!",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "জুনিয়র বৃত্তি পরীক্ষা : যশোর বোর্ডের ৮০ কেন্দ্রে পরীক্ষার্থী ৪২ হাজার ৫৬",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "জেব্রার বিনিময়ে বাঘ এলো গাজীপুর সাফারি পার্কে",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে একে একে বন্ধ হচ্ছে শাল-চাদরের কারখানা, পেশা ছাড়ছেন তাঁতিরা",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "টাঙ্গাইলে চতুর্থ শ্রেণির ছাত্রীকে ধর্ষণের অভিযোগ শিক্ষকের বিরুদ্ধে, গণধোলাই দিয়ে পুলিশে সোপর্দ",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে চতুর্থ শ্রেণির ছাত্রীকে ধর্ষণের অভিযোগে প্রাইভেট শিক্ষক গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে জেলা উন্নয়ন সমন্বয় কমিটির সভা অনুষ্ঠিত",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে ট্রাক উল্টে হতাহতের পুরোনো ছবি পোশাকশ্রমিকদের নির্যাতনের দৃশ্য দাবিতে প্রচার",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে মাকে পিটিয়ে হত্যার দায়ে ছেলের মৃত্যুদণ্ড",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে মাকে হত্যার দায়ে ছেলের মৃত্যুদণ্ড",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে মাকে হ’ত্যার দায়ে ছেলের মৃ’ত্যুদণ্ড",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে ৪ সাংবাদিককে মুক্তি দিতে আলটিমেটাম, দেশব্যাপী আন্দোলনের হুঁশিয়ারি",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে ৪ সাংবাদিকের মুক্তিতে আলটিমেটাম, দেশব্যাপী আন্দোলনের হুঁশিয়ারি",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "টাঙ্গাইলে ৭৫ কোটি টাকা নিয়ে উধাও দুই সমবায় সমিতির মালিক",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ডিসেম্বর ঘিরে কুষ্টিয়া-মেহেরপুর সীমান্তে বিজিবির বাড়তি সতর্কতা",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ডিসেম্বরজুড়ে ঢাকার প্রতিটি আসনে মাঠে থাকবেন বিএনপির সংসদ সদস্যরা: ইশরাক",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ডিসেম্বরে এক দিনের ছুটিতেই মিলবে টানা ৪ দিনের অবকাশ, মেলাবেন যেভাবে",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাক-পাবনা ট্রেন: প্রভাতী-গোধূলিতে আশার আলো",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা ইমপিরিয়াল কলেজে ৩২তম ব্যাচের নবীনবরণ",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা ও পার্শ্ববর্তী এলাকায় আকাশ আংশিক মেঘলা থাকতে পারে",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা জেলার স্থায়ী বাসিন্দাদের জন্য কর অঞ্চল-১৪ তে চাকরি, ৪৯ পদে নিয়োগে আবেদন অনলাইনে",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা দক্ষিণ সিটির সাবেক মেয়র সাঈদ খোকন গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা বিশ্ববিদ্যালয়ে যান চলাচলে কড়াকড়ি, কোন গাড়ি যেতে পারবে, কোনটি নয়",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা ব্যাংকের পরিচালক মুনিরকে অপসারণের নির্দেশ, জরিমানা",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা সেন্ট্রাল ইউনিভার্সিটির অনার্স চতুর্থ বর্ষের পরীক্ষার রুটিন প্রকাশ",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা, গাজীপুর ও নারায়ণগঞ্জে ৩৪ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা, গাজীপুর ও নারায়ণগঞ্জের শিল্পাঞ্চলে ৪২ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা, গাজীপুর ও নারায়ণগঞ্জে ৪২ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা, নারায়ণগঞ্জ ও গাজীপুরে ৩৫ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা, নারায়ণগঞ্জ ও গাজীপুরের শিল্পাঞ্চলে ৩৫ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা-গাজীপুর-নারায়ণগঞ্জের শিল্পাঞ্চলে ৩৪ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা-গাজীপুরে চার বাসে আগুন, বিভিন্ন স্থানে ককটেল বিস্ফোরণ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা-চট্টগ্রাম মহাসড়কে ১৩ কিলোমিটার যানজট",
+"lang": "bn",
+"places": [
+"Chattogram",
+"Dhaka"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "ঢাকা-চট্টগ্রাম মহাসড়কে ১৩ কিলোমিটার যানজট, ভোগান্তিতে যাত্রীরা",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "ঢাকা-টাঙ্গাইল মহাসড়ক অবরোধ, সাউন্ড গ্রেনেড ছুড়ে শ্রমিকদের সরাল পুলিশ",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "ঢাকা-টাঙ্গাইল-ময়মনসিংহ মহাসড়ক অবরোধ পোশাকশ্রমিকদের, যান চলাচল বন্ধ",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "ঢাকা-পাবনা রুটে সরাসরি আন্তঃনগর ট্রেন উদ্বোধন ১৯ নভেম্বর",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা-পাবনা রুটের দুই নতুন ট্রেনের টিকিট বিক্রি শুরু, চলবে ২০ নভেম্বর থেকে",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা-পাবনা সরাসরি ট্রেন চালু ১৯ নভেম্বর, অনলাইনে টিকেট বিক্রি শুরু",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা-ময়মনসিংহ মহাসড়ক অবরোধ করে হাজারো শ্রমিকের বিক্ষোভ, যান চলাচল বন্ধ",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "ঢাকা-ময়মনসিংহ মহাসড়কে আগুন জ্বালিয়ে নিষিদ্ধ ছাত্রলীগের বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "ঢাকা-ময়মনসিংহ মহাসড়কে ফের শ্রমিকদের অবরোধ, টিয়ার শেল নিক্ষেপ",
+"lang": "bn",
+"places": [
+"Dhaka",
+"Mymensingh"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "ঢাকা-ময়মনসিংহ মহাসড়কে শ্রমিকদের বিক্ষোভ, প্রায় ৭০ কারখানায় ছুটি",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"factory_closure_layoffs",
+"hartal_road_blockade"
+]
+},
+{
+"title": "ঢাকা-১৩ আসনের ১৫ স্থানে ৮০টি উন্নত ক্যামেরা স্থাপন",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকা-৯ আসনের সব মসজিদ-মাদ্রাসায় অনুদান দেওয়ার আশ্বাস প্রতিমন্ত্রী হাবিবের",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকায় আওয়ামি লিগের চার কর্মী গ্রেফতার",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকায় মরক্কোর ঐতিহাসিক ‘গ্লোরিয়াস গ্রিন মার্চ’ এর ৫১তম বার্ষিকী পালিত",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকার আবহাওয়া আজ যেমন থাকবে",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকার চারপাশের নৌযোগাযোগের উদ্যোগ গ্রহণ করেছে সরকার: নৌপরিবহন মন্ত্রী",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকার পরিচ্ছন্নতা কার্যক্রম আরও গতিশীল করার নির্দেশ প্রধানমন্ত্রীর",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকার ভূগর্ভস্থ মেট্রোরেল নির্মাণে যুক্ত হচ্ছে ভারতের টাটা গ্রুপ, দুই প্রতিষ্ঠানের সঙ্গে চুক্তি",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ঢাকাসহ দেশের আবহাওয়া নিয়ে নতুন পূর্বাভাস",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "তরিকুল ইসলামের স্মরণে সাংবাদিক ইউনিয়ন যশোরের দোয়া মাহফিল",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "দূষিত বাতাসের শহরের তালিকায় আজ শীর্ষে ঢাকা",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁ বিশ্ববিদ্যালয়ে প্রথম সেমিস্টার ফাইনাল পরীক্ষা শুরু",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁ বিশ্ববিদ্যালয়ে শিক্ষক নিয়োগ, আবেদন সরাসরি অথবা ডাকযোগে",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁয় ইসলামী ব্যাংকের ক্রেডিট কার্ড জালিয়াতি করে সাড়ে ৪ কোটি টাকা আত্মসাত, স্বামী-স্ত্রী গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁয় গ্যারেজে ডাকাতির ঘটনায় গাইবান্ধা থেকে দুইজন গ্রেপ্তার, উদ্ধার ডাকাতির সরঞ্জাম",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁয় চেকপোস্টে ট্যাপেন্টাডলসহ সাজাপ্রাপ্ত আসামি গ্রেফতার",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁয় দাঁড়িয়ে থাকা দুটি বাসে আগুন, হতাহতের খবর নেই",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁয় দুটি বাসে আগুন, কয়েল থেকে সূত্রপাতের দাবি পুলিশের",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁয় ব্যাংকের কার্ড জালিয়াতি করে ‘সাড়ে ৪ কোটি টাকা আত্মসাৎ’, দম্পতি গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁয় শুরু হল তিনদিনের কৃষি প্রযুক্তি ও পুষ্টি মেলা",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নওগাঁর মান্দায় আদিবাসী স্কুলছাত্রীকে ধর্ষণচেষ্টার অভিযোগে গ্রেপ্তার ২",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে গভীর রাতে ট্রাকে আগুন",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে গ্রামীণ ব্যাংকে পেট্রোল বোমা নিক্ষেপ",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে গ্রামীণ ব্যাংকে পেট্রোল বোমা নিক্ষেপের অভিযোগ",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে ট্রাকের ধাক্কায় প্রাণ গেল বৃদ্ধের",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে নিরাপত্তা জোরদার, রাত ১০টা থেকে বিশেষ চেকপোস্ট অভিযান",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে বিএনপি কার্যালয় লক্ষ্য করে ককটেল বিস্ফোরণ Source: যমুনা টিভি",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে মাদক অভিযানে অস্ত্র উদ্ধার, বাবা ও ছেলে আটক",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে মোটরসাইকেলে এসে গ্রামীণ ব্যাংকের সামনে পেট্রলবোমাসদৃশ বস্তু নিক্ষেপ",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে রেললাইনে আগুন",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে সেতুর রেলিং ভেঙে খাদে ট্রাক, হেলপারের মৃত্যু",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে ‘জয় বাংলা’ স্লোগান দিয়ে ফাঁকা গুলি ও ককটেল বিস্ফোরণ",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে ‘জয় বাংলা’ স্লোগান দিয়ে শতাধিক গুলি, ককটেল বিস্ফোরণ",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে ‘জয় বাংলা’ স্লোগানে শতাধিক ফাঁকা গুলি ও ককটেল বিস্ফোরণ",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরে ‘জয় বাংলা’ স্লোগানে শতাধিক ফাঁকা গুলি, ককটেল বিস্ফোরণ",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নাটোরের বড়াইগ্রামে ৮ জুয়াড়ি গ্রেফতার",
+"lang": "bn",
+"places": [
+"Natore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নারীর গোপন ভিডিও ফেসবুকে ছড়ানোর মামলায় ঢাকা কলেজ ছাত্রদল নেতা গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নিরাপত্তা জোরদারে ঢাকাসহ তিন জেলায় ৩৫ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নুসরাত তাবাসসুমের কুষ্টিয়ার বাড়িতে পেট্রোল বোমা নিক্ষেপের অভিযোগ",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নৈরাজ্য সৃষ্টি করে ফের ক্ষমতায় আসতে চায় ফ্যাসিস্ট শক্তি: রিজভী",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে চলাচলের পথ বন্ধ, বিএনপি নেতার বিরুদ্ধে জমি দখলের অভিযোগ",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে দ্বীপ উন্নয়ন সংস্থার বিরুদ্ধে জমি দখলের অভিযোগ",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে ফুটবল খেলা শেষে 'চেয়ার ছোড়াছুড়ি'",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে ফুটবল খেলা শেষে ‘হাতাহাতি, চেয়ার ছোড়াছুড়ি’",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে মনা হত্যাকারীদের ধরিয়ে দিতে লাখ টাকা পুরস্কার ঘোষণা",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে মাদ্রাসা ছাত্রীকে যৌন হয়রানি, পিটুনি দিয়ে শিক্ষককে পুলিশে হস্তান্তর",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে মোস্তফা স্মৃতি বৃত্তি পরীক্ষা অনুষ্ঠিত",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে যুবদল নেতা বহিষ্কার, পাল্টা চাঁদাবাজির অভিযোগ",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে শ্রমিক দল নেতা হত্যা: সাবেক স্ত্রী-শালীসহ আটক ৩",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে শ্রমিকদল নেতাকে হত্যার পর মাটিচাপা",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "নোয়াখালীতে ‘সবার জন্য বাংলাদেশ’ এর মতবিনিময় সভা অনুষ্ঠিত",
+"lang": "bn",
+"places": [
+"Noakhali"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ন্যূনতম মজুরির দাবিতে উত্তাল গাজীপুর, বন্ধ ৩০ পোশাক কারখানা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "পড়াশোনার পাশাপাশি খেলাধুলা ও কারিগরি শিক্ষায় গুরুত্ব দিতে হবে: প্রধানমন্ত্রী",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পদত্যাগের ঘোষণা জয় চৌধুরীর",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পরিচ্ছন্ন ও সবুজ চট্টগ্রাম গড়তে নাগরিকদের দায়িত্বশীল হওয়ার আহ্বান ডিসির",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পরীক্ষার খাতা মূল্যায়নে কোডিং পদ্ধতি চালু করছে নওগাঁ বিশ্ববিদ্যালয়",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাঁচ ঘণ্টা বন্ধ থাকার পর চট্টগ্রাম বন্দরের দুই টার্মিনালে কাজ শুরু",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "পাবনা এক্সপ্রেসের টিকিট পাওয়া যাবে কাল থেকে",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা টু ঢাকা ১৯ নভেম্বর ট্রেনের উদ্বোধনে কাঙ্খিত কমিটির প্রস্ততি সভা",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা মানসিক হাসপাতালে অভিযান, ৫ জনকে কারাদণ্ড",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা মানসিক হাসপাতালে অভিযান, ৬ দালাল আটক",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা-ঢাকা ট্রেনের অনলাইন টিকিট বিক্রি শুরু বৃহস্পতিবার",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা-ঢাকা নতুন ট্রেনে কোন স্টেশনে কত ভাড়া",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা-ঢাকা নতুন ট্রেনের টিকিট বিক্রি শুরু",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা-ঢাকা রুটে আন্তঃনগর ট্রেনের উদ্বোধন ১৯ নভেম্বর",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা-ঢাকা রুটে নতুন দুই ট্রেনের টিকিট বিক্রি শুরু",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনা-ঢাকা রুটের নতুন ট্রেনের টিকিট বিক্রি শুরু",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনাবাসীর দাবি পূরণে পাবনা- ঢাকা ট্রেন চলাচল",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় কৃষি ঋণ দিল এবি ব্যাংক",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় গুদাম ভেঙে সার লুট: ১০৭ বস্তা উদ্ধার, যুবক গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় গ্রামীণ ব্যাংক অফিসে পেট্রলবোমা নিক্ষেপ, পুড়েছে ফাইলপত্র",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় গ্রামীণ ব্যাংকে পেট্রোল বোমা নিক্ষেপ, অগ্নিসংযোগ",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় গ্রামীণ ব্যাংকের কার্যালয়ে আগুন",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় গ্রামীণ ব্যাংকের শাখা অফিসে দুর্বৃত্তদের আগুন",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় গ্রামীণ ব্যাংকের শাখায় অগ্নিসংযোগ",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় গ্রামীণ ব্যাংকের শাখায় পেট্রোল বোমা নিক্ষেপ",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় পরিত্যক্ত স্কুলভবন থেকে ককটেল সদৃশ ৭৭ বস্তু-গান পাউডার উদ্ধার",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় পাঁচ ইটভাটায় অভিযান, সাড়ে ১৯ লাখ টাকা জরিমানা Source: যমুনা টিভি",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় সাংবাদিককে কুপিয়ে জবাই ও গুলি করে হত্যার হুমকি, থানায় জিডি",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় সার লুট: ২৫০ জনকে আসামি করে মামলা, তদন্ত কমিটি",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় স্বামী বিরুদ্ধে স্ত্রীকে শ্বাসরোধে হত্যার অভিযোগ",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় ‘জয় বাংলা’ স্লোগান দিয়ে গ্রামীণ ব্যাংক কার্যালয়ে অগ্নিসংযোগ",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় ‘জয় বাংলা’ স্লোগান দিয়ে গ্রামীণ ব্যাংকে আগুন",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনার প্রবীণ সাংবাদিক শফিউল আলম দুলাল মারা গেছেন",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনার স্কুলে ৫০টি ককটেলসদৃশ বস্তু ও গান পাউডার জব্দ",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পাবনায় ১০ কোটি টাকা ব্যয়ে নির্মিত আধুনিক কসাইখানার উদ্বোধন",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পার্বত্য চট্টগ্রামে বিশেষায়িত ক্যান্সার সেন্টার প্রতিষ্ঠা সময়ের দাবি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পিতার করা আইনেই শেখ হাসিনা পলাতক অপরাধী: রিজভী",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পুলিশের চট্টগ্রাম রেঞ্জের ডিআইজিসহ ঊর্ধ্বতন চার কর্মকর্তাকে বদলি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পুলিশের সাবেক টিআই ও তার স্ত্রীর বিরুদ্ধে দুদকের জোড়া মামলা",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "পোশাকশ্রমিকদের ঢাকা-টাঙ্গাইল মহাসড়ক অবরোধ, সাউন্ড গ্রেনেড ছুড়ে সরাল পুলিশ",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "প্রতিশ্রুতির চেয়েও বেশি প্রকল্প বাস্তবায়ন হচ্ছে চট্টগ্রামে : ভূমি প্রতিমন্ত্রী | খবর | বাংলাদেশ সংবাদ সংস্থা (বাসস)",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "প্রতিশ্রুতির চেয়েও বেশি প্রকল্প বাস্তবায়ন হচ্ছে চট্টগ্রামে: ভূমি প্রতিমন্ত্রী :: এটিএন নিউজ",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "প্রধানমন্ত্রীর সফর ঘিরে কুষ্টিয়ায় প্রস্তুতিমূলক সভা",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "প্রাক্তন শিক্ষার্থীদের মিলনমেলায় প্রাণের উচ্ছ্বাস",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "প্রেসক্লাব পাবনার সহ-সভাপতি খন্দকার শফিউল আলম দুলাল আর নেই",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুর ও গাজীপুরে বাসে আগুন, চালক নিহত",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে আওয়ামী লীগের সহিংসতায় কৃষক দল নেতা নিহত",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে আসন পুনর্বিন্যাসবিরোধী পুরোনো বিক্ষোভের ভিডিও ছাত্রলীগের ধর্মঘটের নামে প্রচার",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে কার্যক্রম নিষিদ্ধ আওয়ামী লীগের দেওয়া আগুনে কৃষক দল নেতার মৃত্যু",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে কার্যক্রম নিষিদ্ধ আওয়ামী লীগের নেতা–কর্মীদের হামলায় কৃষক দল নেতা নিহত",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে দাঁড়িয়ে থাকা বাসে অগ্নিসংযোগ, চালকের মৃত্যু",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে দাঁড়িয়ে থাকা বাসে আগুন, ঘুমন্ত চালকের মৃত্যু",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে দাঁড়িয়ে থাকা বাসে আগুন, চালকের মৃত্যু",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে নেশার টাকা না পেয়ে স্ত্রীকে হত্যার অভিযোগ",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে বাসে আগুন, চালকের মৃত্যু",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে বাসে দুর্বৃত্তদের আগুন, ঘুমন্ত চালকের মৃত্যু",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে বাসে দুর্বৃত্তদের আগুন, প্রাণ গেল চালকের",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে বাসে দুর্বৃত্তদের দেয়া আগুনে ‘ঘুমন্ত’ চালকের মৃত্যু",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে ভাড়া বাসা থেকে কলেজছাত্রীর ঝুলন্ত মরদেহ উদ্ধার",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে মাদক মামলায় দুই যুবকের কারাদণ্ড",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফরিদপুরে রাসায়নিক স্প্রে করে তিন দিনেই কলা পাকানোর অভিযোগ",
+"lang": "bn",
+"places": [
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ফুল দিয়ে গোপালগঞ্জের এসপিকে বরণ করলেন ঢাকা রেঞ্জ ডিআইজি",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "বর্ধিত কলেবরে দ্বিতীয়বারের মতো অনুষ্ঠিত হতে যাচ্ছে ‘গ্লোবাল সোর্সিং এক্সপো ২০২৬ ঢাকা’",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "বাংলাদেশের মার্কিন বিনিয়োগ বাড়বে",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "বায়ুদূষণে বিশ্বের ১২৫ শহরের মধ্যে তৃতীয় ঢাকা",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "বায়ুদূষণের শীর্ষে আজ ঢাকা",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "বায়ুসেনা থেকে চলচ্চিত্র, উমাশঙ্কর যাদবের বহুমুখী যাত্রা",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "বিশ্বের দূষিত শহরের তালিকায় তৃতীয় ঢাকা, বাতাসের মান অস্বাস্থ্যকর",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "বেতন বাড়ানোর দাবিতে শ্রমিকদের অবরোধ, দেড় ঘণ্টা পর ঢাকা-টাঙ্গাইল মহাসড়কে যান চলাচল শুরু",
+"lang": "bn",
+"places": [
+"Tangail"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "বেতন বৃদ্ধির দাবিতে ফের ঢাকা-টাঙ্গাইল মহাসড়ক অবরোধ, যান চলাচল বন্ধ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "বেতন বৃদ্ধির দাবিতে শ্রমিকদের ঢাকা-ময়মনসিংহ মহাসড়ক অবরোধ করে বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "বেসরকারি খাতের সঙ্গে বাজার সংযোগ বাড়াতে রাইটস যশোরের উদ্যোগ",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "বৈধ দোকানদাররা পাচ্ছেন লাইসেন্স, অবৈধদের মিলবে না",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ব্যাংকের কার্ড জালিয়াতি করে সাড়ে ৪ কোটি টাকা আত্মসাৎ, প্রতারক দম্পতি গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Naogaon"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ভোরের চেতনা পত্রিকার ২৮তম প্রতিষ্ঠাবার্ষিকী পালিত",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "মজুরি আন্দোলন: গাজীপুরে মহাসড়কে শ্রমিকরা, কাঁদুনে গ্যাস ছুড়ে সরাল পুলিশ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "মজুরি বৃদ্ধির আন্দোলন: গাজীপুরে দিনভর শ্রমিক বিক্ষোভ, বন্ধ ২৬ কারখানা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "মজুরি বৃদ্ধির আন্দোলন: গাজীপুরে পুলিশের ছোড়া সাউন্ড গ্রেনেডে সাংবাদিক আহত",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "মজুরি বৃদ্ধির দাবিতে পোশাকশ্রমিকদের ঢাকা-টাঙ্গাইল মহাসড়ক অবরোধ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "মজুরিবৃদ্ধির দাবিতে বাংলাদেশে ফের বিক্ষোভ পোশাকশ্রমিকদের, গাজীপুরে চলল কাঁদানে গ্যাস! বন্ধ ১৫ কারখানা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "ময়মনসিংহ উত্তর যুবদলের নতুন কমিটি ঘোষণা",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহ মহানগর, উত্তর ও দক্ষিণ জেলা যুবদলের আংশিক কমিটি ঘোষণা",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহ মেডিকেলে হামে আরও দুই শিশুর মৃত্যু",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"disease_outbreak"
+]
+},
+{
+"title": "ময়মনসিংহ মেডিকেলে হামের উপসর্গ নিয়ে ২ শিশুর মৃত্যু",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"disease_outbreak"
+]
+},
+{
+"title": "ময়মনসিংহ রেঞ্জে ৫ শীর্ষ কর্মকর্তা ও ২৫ ওসিসহ নজরদারিতে ৩৪৫ পুলিশ সদস্য",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহ রেঞ্জের শ্রেষ্ঠ পুলিশ সুপার নির্বাচিত হলেন মোহাম্মদ কামরুল হাসান",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহ সাংবাদিক সমিতি-ঢাকার সম্মেলন ও নির্বাচন ২৪ নভেম্বর",
+"lang": "bn",
+"places": [
+"Dhaka",
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে কঠোর নিরাপত্তায় মেহেদীর দাফন, লাশ বাড়িতে নিতে না পারার অভিযোগ",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে পাগলা থানার নাম বদল করে দক্ষিণ গফরগাঁও থানা",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে ভূমি অফিসে সাংবাদিক হেনস্তা, জড়িত কর্মকর্তার বিচার দাবিতে আলটিমেটাম",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে ভূমি অফিসে সাংবাদিক হেনস্তা: জড়িত কর্মকর্তাকে প্রত্যাহার ও বিচার দাবি",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে যুবদলের আংশিক কমিটি ঘোষণা, নেতৃত্বে শাকিল-সুজা-ফরহান",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে সড়ক দুর্ঘটনায় ক্ষতিগ্রস্ত পরিবারের মাঝে চেক বিতরণ",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে স্বেচ্ছাসেবক দল কর্মী হত্যায় জড়িত সন্দেহে পিটুনিতে যুবক নিহত",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে স্বেচ্ছাসেবক দল নেতা খুন, অভিযুক্ত গণপিটুনিতে নিহত",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে স্বেচ্ছাসেবক দল নেতা হত্যার ঘটনায় গণপিটুনিতে যুবক নিহত",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে স্বেচ্ছাসেবক দল নেতাকে কুপিয়ে হত্যা",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে স্বেচ্ছাসেবক দলকর্মী খুনের পর অভিযুক্তকে পিটিয়ে হত্যা",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে হামের উপসর্গে ২ শিশুর মৃত্যু, নতুন ভর্তি ৫৭",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"disease_outbreak"
+]
+},
+{
+"title": "ময়মনসিংহে ৬০ বছরের ঐতিহ্যের মেজবান খেলেন ১০ হাজার মানুষ",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে ‘জুলাই শহীদ সাগর চত্বরে’ আগুন: দুই কিশোরসহ গ্রেপ্তার ৩",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে ‘বালু ব্যবসা নিয়ে দ্বন্দ্বে’ স্বেচ্ছাসেবক দল নেতাকে কুপিয়ে হত্যা",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "মাদক কারবারিদের বিরুদ্ধে কঠোর অবস্থান, তবুও চার মাসেই বদলি চট্টগ্রামের ডিআইজি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "মানবিক মূল্যবোধ ছাড়া প্রাতিষ্ঠানিক ডিগ্রি অর্থহীন: চট্টগ্রামের জেলা প্রশাসক",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "মার্কিন-ভারত কূটনীতিকদের সঙ্গে বৈঠকের পর ঢাকায় রহস্যজনক সফরে পিটার হাস",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "মীর মশাররফ হোসেনের ১৭৯তম জন্মবার্ষিকী আজ, কুষ্টিয়ায় তিন দিনব্যাপী উৎসব",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "মুখোমুখি সামান্তা শারমিন",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "মেঘলা থাকবে ঢাকার আকাশ, বৃষ্টি ঝরবে কি না জানা গেল পূর্বাভাসে",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে দুর্বৃত্তের ছুরিকাঘাতে স্বেচ্ছাসেবক দল নেতার মৃত্যু",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে শহীদ সাগর চত্বরে অগ্নিসংযোগ, গ্রেপ্তার ৩",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে স্বেচ্ছাসেবক দল কর্মী হত্যায় অভিযুক্ত যুবককে পিটিয়ে হত্যা",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে স্বেচ্ছাসেবক দল নেতাকে কুপিয়ে হত্যা",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "ময়মনসিংহে স্বেচ্ছাসেবক দলের নেতাকে হত্যায় অভিযুক্ত যুবলীগ নেতার ভাই গণপিটুনিতে নিহত",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোর বোর্ডে এইচএসসি পুনঃপরীক্ষা শুরু ১ ডিসেম্বর",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোর বোর্ডে এইচএসসির সাপ্লিমেন্টারি পরীক্ষায় অংশ নেবেন ৩৯২২৭ জন",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোর সীমান্তে অবৈধ অনুপ্রবেশ ঠেকাতে সর্বোচ্চ সতর্ক বিজিবি",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে আদালত প্রাঙ্গণে ককটেল বিস্ফোরণ",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে আদালতপাড়াসহ কয়েকটি স্থানে ককটেল বিস্ফোরণ",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে কার্যক্রম নিষিদ্ধ আ. লীগের ৪ নেতাকর্মী আটক",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে জমি নিয়ে বিরোধে হাসুয়ার কোপে বিএনপি নেতা নিহত, অভিযুক্ত আটক",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে জেসিবি বিজ্ঞান ক্লাবের প্রতিষ্ঠাবার্ষিকী উদযাপন",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে দুই আদালত এলাকায় ককটেল বিস্ফোরণ, প্রতিবাদে বিএনপির বিক্ষোভ",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে দুই আদালতে ককটেল বিস্ফোরণ, ২১ জনের বিরুদ্ধে মামলা, আটক ৯",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে দুই আদালতে ককটেল বিস্ফোরণের ঘটনায় মামলা, গ্রেপ্তার ৯",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে নাশকতার অভিযোগে পুলিশের বিশেষ অভিযানে আটক ৩",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে পারিবারিক কলহের জেরে গৃহবধূর ঝুলন্ত মরদেহ উদ্ধার",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে পুলিশের অভিযান, ৩২ মোটরসাইকেল জব্দ ও গ্রেপ্তার ২",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে ফাস্টফুড দোকানিকে গলা কেটে হত্যাচেষ্টা, প্রধান অভিযুক্ত তপুর আত্মসমর্পণ",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে বিএনপি নেতা শিমুল মাস্টারের বাড়িতে বোমাসদৃশ্য বস্তু ও চিরকুট উদ্ধার",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে মাদ্রাসাছাত্রকে অপহরণ করে মুক্তিপণ দাবি",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে শেখহাটির জুয়েলের বাড়ি থেকে বিদেশি পিস্তল ও গুলি উদ্ধার",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরে ৯৫ বোতল বিদেশি মদসহ আটক ২, প্রাইভেটকার জব্দ",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরের কয়েকটি স্থানে ককটেল বিস্ফোরণের ঘটনাকে জেলায় একযোগে সিরিজ বোমা হামলা বলে প্রচার",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরের খড়কি এলাকায় খড়ের গাদা থেকে পরিত্যক্ত ককটেল উদ্ধার",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরের বেনাপোল সীমান্তে ৪২০ বোতল ভারতীয় সিরাপ জব্দ",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরের শার্শায় ৯৯ বোতল কফ সিরাপ ও ৫১ পিস ইয়াবাসহ গ্রেপ্তার ২",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "যশোরের সাবেক ও বর্তমান জাতীয় ফুটবলারদের সংবর্ধনা",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "রামুতে খালেদা জিয়ার স্মরণে শিক্ষা বৃত্তি পরীক্ষা, অংশ নিল ৫৯৫ শিক্ষার্থী",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "রাষ্ট্রদ্রোহ মামলায় চট্টগ্রামের সেই এসপি ৪ দিনের রিমান্ডে",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "রাষ্ট্রদ্রোহের মামলায় গ্রেফতার চট্টগ্রামের সেই এসপি",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "শিল্পাঞ্চলের নিরাপত্তায় ঢাকা-গাজীপুর-নারায়ণগঞ্জে ৩৪ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "শিল্পাঞ্চলের নিরাপত্তায় ঢাকাসহ তিন জেলায় ৩৪ প্লাটুন বিজিবি মোতায়েন",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "শিশুকন্যাকে ধর্ষণ করে মাথা কেটে খুন! ঢাকা কাণ্ডে সোহেলের মৃত্যুদণ্ড বহাল রাখল হাই কোর্ট",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "শীতের শুরুতেই ভয়াবহ রূপ নিচ্ছে ঢাকার বায়ুদূষণ, বিশ্বে অবস্থান তৃতীয়",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "শেখ হাসিনাকে ফেরানো নিয়ে সরকারের বক্তব্যে অসংগতি",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "শ্রমিক অসন্তোষে আজও গাজীপুর উত্তাল, ধাওয়া-পাল্টা ধাওয়া চলছে",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "শ্রমিক অসন্তোষে গাজীপুরে ১৩ পোশাক কারখানা অনির্দিষ্টকালের জন্য বন্ধ, ১৬টিতে ছুটি",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "শ্রমিক অসন্তোষে গাজীপুরে ১৭ পোশাক কারখানা বন্ধ ঘোষণা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "শ্রমিদের বিক্ষোভে উত্তাল গাজীপুর, বন্ধ ৩০ কারখানা",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "সংসদ সদস্য পদ থেকে পদত্যাগ",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "সড়কে মৃত্যুর মিছিল স্মরণ নয়— চাই কার্যকর পদক্ষেপ",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "সম্প্রীতি ও সহনশীলতার বার্তা নিয়ে যশোরে শিক্ষার্থীদের কর্মশালা",
+"lang": "bn",
+"places": [
+"Jessore"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "সরিয়ে দেওয়া হলো চট্টগ্রামের ডিআইজি কুদ্দুস চৌধুরীকে, নতুন দায়িত্বে শামসুল হক",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "সিঙ্গাপুরের চিপ বাণিজ্য ঘিরে বাড়ছে যুক্তরাষ্ট্র-চীন দ্বন্দ্ব",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "সেন্টমার্টিন ভ্রমণ খরচ; এক রাত থাকতে জনপ্রতি কত টাকা খরচ? জেনে নিন সম্ভাব্য হিসাব",
+"lang": "bn",
+"places": [
+"Cox's Bazar"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "স্বেচ্ছাসেবক দল নেতাকে হত্যার প্রতিবাদে ঢাকা-ময়মনসিংহ মহাসড়ক অবরোধ",
+"lang": "bn",
+"places": [
+"Mymensingh"
+],
+"gold": [
+"hartal_road_blockade"
+]
+},
+{
+"title": "হঠাৎ চট্টগ্রাম কারাগার থেকে চিন্ময়কে কেরানীগঞ্জে স্থানান্তর",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "হাসিনা ফেরার আগেই অগ্নিগর্ভ বাংলাদেশ, নেত্রকোনায় জ্বলছে ট্রেন, নামল সেনা, সংঘর্ষ গোপালগঞ্জেও",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "হাসিনার দেশে ফেরার ঘোষণায় সক্রিয় আওয়ামী লিগ, বাড়ছে সংঘর্ষ",
+"lang": "bn",
+"places": [
+"Dhaka",
+"Faridpur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "১৭ কারখানা অনির্দিষ্টকালের জন্য বন্ধ, ২৭টিতে সাধারণ ছুটি",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"factory_closure_layoffs"
+]
+},
+{
+"title": "১৯ নভেম্বর চালু হচ্ছে ঢাকা-পাবনা সরাসরি ট্রেন চলাচল",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "১৯ নভেম্বর লালমনিরহাট সফরে যাচ্ছেন প্রধানমন্ত্রী",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "৩০ নভেম্বর কুষ্টিয়া যাচ্ছেন প্রধানমন্ত্রী",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "৩০ নভেম্বর কুষ্টিয়া যাচ্ছেন প্রধানমন্ত্রী ও বিএনপি চেয়ারম্যান তারেক রহমান",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "৩০ নভেম্বর কুষ্টিয়া সফরে আসছেন প্রধানমন্ত্রী তারেক রহমান",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "৩০ নভেম্বর কুষ্টিয়া সফরে যাচ্ছেন প্রধানমন্ত্রী তারেক রহমান",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "৩০ নভেম্বর কুষ্টিয়া সফরে যাচ্ছেন প্রধানমন্ত্রী তারেক রহমান | জাতীয় | বাংলাদেশ সংবাদ সংস্থা (বাসস)",
+"lang": "bn",
+"places": [
+"Kushtia"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "৩০ হাজার টাকা মজুরির দাবিতে গাজীপুরে শ্রমিক বিক্ষোভ, টিয়ারশেল-সাউন্ড গ্রেনেড নিক্ষেপ",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "৩২৫ টাকায় আন্তঃনগর ট্রেনে ঢাকা থেকে পাবনা, টিকিট বিক্রি শুরু",
+"lang": "bn",
+"places": [
+"Pabna"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "৫ ঘণ্টার কর্মবিরতির পর চট্টগ্রাম বন্দরের দুই টার্মিনালে কাজ শুরু",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "৫ দাবিতে চট্টগ্রাম বন্দরে কর্মবিরতিতে শ্রমিক-কর্মচারীরা",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "৬ জেব্রার বিনিময়ে চট্টগ্রাম চিড়িয়াখানা থেকে ৩ বাঘ পেল গাজীপুর সাফারি পার্ক",
+"lang": "bn",
+"places": [
+"Gazipur"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "‍‍‘ঢাকার অভিজাত হিন্দু সমাজে একজনকেও পাওয়া যায়নি, যিনি ঢাকা বিশ্ববিদ্যালয়ের বিরোধিতা করেননি’",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "‎ঢাকা-ময়মনসিংহ মহাসড়কের টঙ্গীতে প্রবেশ করছে শ্রমিক আন্দোলন, পুলিশের ছত্রভঙ্গ",
+"lang": "bn",
+"places": [
+"Dhaka"
+],
+"gold": [
+"debatable"
+]
+},
+{
+"title": "‘Drug peddler’ stabbed dead in Chattogram",
+"lang": "en",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "‘No threat of death will keep me away’: Hasina vows Bangladesh return",
+"lang": "en",
+"places": [
+null
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "‘Taste of America’ in Dhaka: Ambassador pushes for wider US food access",
+"lang": "en",
+"places": [
+"Dhaka"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "‘জয় বাংলা’ স্লোগানে চট্টগ্রামে বিএনপি নেতার ব্যবসাপ্রতিষ্ঠানে হামলা-ভাঙচুর",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "‘নেতৃত্বে নারী ও তরুণ: বাধা কোথায়?’ কারণ খুঁজতে সংলাপ চট্টগ্রামে",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+},
+{
+"title": "‘রাষ্ট্রবিরোধী কর্মকাণ্ড’: চট্টগ্রাম রিজার্ভ ফোর্সের এসপি জাহাংগীর গ্রেপ্তার",
+"lang": "bn",
+"places": [
+"Chattogram"
+],
+"gold": [
+"none"
+]
+}
+]
+}

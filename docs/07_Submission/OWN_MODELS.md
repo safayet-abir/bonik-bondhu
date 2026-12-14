@@ -66,8 +66,46 @@ A second test used 60 new headlines (16 real events), labels checked by a person
 | Rules + our model, LLM when unsure (**what runs now**) | 45/60 | 4/16 | 3/44 |
 | Rules + hosted LLM | 44/60 | 4/16 | 4/44 |
 
-Our model is level with the hosted LLM here, not better. Both miss most real events. The gain is that the news job
-depends far less on an outside vendor.
+On this path our model is level with the hosted LLM, not better. The gain is that the news job depends far less on an
+outside vendor.
+
+The low "real events found" comes mostly from a place rule, not from the model. The app keeps a headline only when it
+knows which place was searched (price news is the exception), and these test headlines had no searched place. The daily
+job does search by the owners' and suppliers' places. Asked only "what happened?", without the place rule, on the same
+60 headlines:
+
+| Model | Correct | Real events found | False alarms |
+|---|---|---|---|
+| **Our model in the app** | 49/60 | 14/16 | 9/44 |
+| Our larger transformer (not shipped) | 47/60 | 16/16 | 13/44 |
+
+So our model finds most real events, but raises more false alarms by itself; the rules around it are there to remove
+those.
+
+### News: one real week through the whole daily job (14 Dec 2026)
+
+The tests above used a few dozen picked headlines. This one used every headline the daily job would look at for 14
+districts and the national price searches, published 9–17 November 2026. No hosted LLM was used.
+
+| Daily job | Real events found | False alarms |
+|---|---|---|
+| Before 14 Dec | 60/77 | 11/563 |
+| **After the fixes below** | **63/77** | 11/563 |
+
+We first ran the job on another week, found errors, and fixed them:
+
+- Bangla place names such as "খুলনায়", "ঢাকায়" or "বগুড়ায়" were not recognised, so that news was dropped.
+- "Shopping mall" and "laid-off" were not known, and "কুমিল্লা" was read as containing "মিল" (mill).
+- Winter drizzle was saved as a flood.
+
+On that first week the job went from 10/25 to 23/25, but the fixes came from those same headlines, so only the table
+above counts. The code was frozen before the November week was opened, and was not changed after it.
+
+Limits: one unusual week with much worker unrest in Gazipur. An AI (Claude) labelled the headlines before any model
+answer was seen; **a person has not checked them yet**. 29 doubtful headlines were left out. Headlines without any
+event word were counted as "no event" without reading each one. Of the 14 missed events, some are left out on purpose,
+such as a road that has reopened or a price rise for goods outside our list. Data and script:
+`backend/tests/ai/news_week_e.json`, `run_news_week.py`.
 
 After this test we added a check that drops a label the headline itself does not support. For example, "prices stable
 during Ramadan" is not a price rise. On the same 60 headlines the running setup went from 45 to 46 correct. Because
