@@ -14,7 +14,11 @@ from .security import sha256_hex
 
 
 def client_ip(request: Request | None) -> str | None:
-    return request.client.host if request and request.client else None
+    if request is None:
+        return None
+    # Behind Cloudflare (Render) a visitor can write their own X-Forwarded-For, but not this header (SUG-86)
+    real = request.headers.get("cf-connecting-ip") if get_settings().is_production else None
+    return real or (request.client.host if request.client else None)
 
 
 def hash_ip(ip: str | None) -> str | None:

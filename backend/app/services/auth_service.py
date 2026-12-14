@@ -12,8 +12,8 @@ from ..config import get_settings
 from ..core.audit import audit, client_ip
 from ..core.clock import utcnow
 from ..core.errors import AppError
-from ..core.rate_limit import auth_ip_limiter
-from ..core.security import hash_password, new_session_token, normalize_phone, sha256_hex, verify_password
+from ..core.rate_limit import auth_flood_limiter, auth_ip_limiter
+from ..core.security import hash_password, needs_rehash, new_session_token, normalize_phone, sha256_hex, verify_password
 from ..models import LenderOfficer, LenderOrganization, User, UserSession
 from ..schemas.auth import LenderInfoOut, LenderOrgOut, LoginIn, MeOut, MePatch, RegisterIn, UserOut
 
@@ -27,7 +27,7 @@ def _invalid_credentials() -> AppError:
 
 
 def register(db: Session, data: RegisterIn, request: Request) -> User:
-    auth_ip_limiter.hit(client_ip(request) or "unknown")
+    auth_flood_limiter.hit(client_ip(request) or "unknown")
     if db.scalar(select(User.id).where(User.phone_e164 == data.phone)):
         raise AppError("PHONE_TAKEN", 409, "auth.err.phone_taken", fields={"phone": "auth.err.phone_taken"})
     if db.scalar(select(User.id).where(func.lower(User.email) == data.email)):
@@ -54,7 +54,9 @@ class LoginResult:
 
 
 def login(db: Session, data: LoginIn, request: Request) -> LoginResult:
-    auth_ip_limiter.hit(client_ip(request) or "unknown")
+    ip = client_ip(request) or "unknown"
+    auth_flood_limiter.hit(ip)
+    auth_ip_limiter.check(ip)
     now = utcnow()
     phone = normalize_phone(data.phone)
     user = db.scalar(select(User).where(User.phone_e164 == phone)) if phone else None
@@ -70,7 +72,10 @@ def login(db: Session, data: LoginIn, request: Request) -> LoginResult:
     # response time does not reveal which phones are registered.
     ok = verify_password(user.password_hash if user else None, data.password)
     if not ok or user is None or not user.is_active:
-        if user is not None:
+        auth_ip_limiter.hit(ip)
+        # DEMO accounts are shared by everyone who tries the app: one person's typing errors must not lock
+        # the others out. They hold fictional data only, and the address limit above still applies.
+        if user is not None and not user.is_demo:
             user.failed_login_count += 1
             if user.failed_login_count >= MAX_FAILED_LOGINS:
                 user.locked_until = now + LOCK_DURATION
@@ -83,6 +88,8 @@ def login(db: Session, data: LoginIn, request: Request) -> LoginResult:
     user.failed_login_count = 0
     user.locked_until = None
     user.last_login_at = now
+    if needs_rehash(user.password_hash):
+        user.password_hash = hash_password(data.password)
     settings = get_settings()
     lifetime = (
         timedelta(days=settings.OWNER_SESSION_DAYS)

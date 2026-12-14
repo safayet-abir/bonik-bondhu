@@ -13,12 +13,18 @@ from .config import get_settings
 from .core.errors import AppError
 
 
+# The app lets in this many API requests at a time (core/middleware.py). Without that gate, 100 people at once used
+# every connection AND every worker thread, each waiting for the other, until a 30 s timeout (SUG-86).
+MAX_CONNECTIONS = 20
+
+
 @lru_cache
 def get_engine() -> Engine:
     settings = get_settings()
     return create_engine(
         settings.DATABASE_URL,
         pool_pre_ping=True,
+        pool_size=10, max_overflow=MAX_CONNECTIONS - 10,
         hide_parameters=True,  # DB error text (logged on 500s) must not carry phones, emails or amounts
         connect_args={"connect_timeout": 5},
     )

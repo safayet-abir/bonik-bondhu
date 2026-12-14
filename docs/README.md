@@ -1,10 +1,24 @@
-# Bonik Bondhu (বণিক বন্ধু) — Hackathon MVP Blueprint
+# Documents of Bonik Bondhu
 
-**Version:** 1.0 · **Date:** 12 Nov 2026 · **Status:** Draft for team approval
-**Project:** SME Capital Engine (FinSphere AI) · International AI Builders Congress 2026, Idea to Unicorn track `[SRC: S1 header]`
-**Pitch:** *Loans that move with your money* `[SRC: S1 §1.1]`
+**The app is built and live.** Start with the [main README](../README.md). This page says which document is current.
+
+| You want | Read |
+|---|---|
+| What is real, simulated or not built | [Demo and handoff §2](06_Handoff/HACKATHON_DEMO_AND_HANDOFF.md#2-what-is-real-what-is-simulated-what-is-not-built) |
+| Every decision since the plan, with dates | [Decision register](06_Handoff/DECISIONS_ASSUMPTIONS_AND_BACKLOG.md). Where it differs from an older document, it wins |
+| Our own AI models | [OWN_MODELS.md](07_Submission/OWN_MODELS.md) · plans written *before* training: `05_Development/*MODEL_PLAN.md`, `OWN_AI_PLAN.md` |
+| Security | [SECURITY.md](../SECURITY.md) · [threat list](04_AI_and_Security/SECURITY_AND_PRIVACY.md) |
+| How to deploy | [DEPLOY.md](06_Handoff/DEPLOY.md) |
+| Product and look | [PRODUCT.md](../PRODUCT.md) · [DESIGN.md](../DESIGN.md) |
+| Old working notes | [archive/](archive/README.md) |
+
+Everything below is the original blueprint of 12 November 2026, written before the first line of code. It is kept as it
+was, because the code was built and tested against it. Its "pending", "not approved" and "not verified" notes are from
+that day.
 
 ---
+
+# The blueprint (12 November 2026)
 
 ## 1. What this is
 

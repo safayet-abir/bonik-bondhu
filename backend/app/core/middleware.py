@@ -2,11 +2,12 @@
 (Security doc §1), CSRF header check (SUG-04).
 
 Execution order (outermost first): CORS -> request id/log -> security
-headers -> CSRF -> routes. Security headers therefore also apply to CSRF
+headers -> CSRF -> gate -> routes. Security headers therefore also apply to CSRF
 rejections.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 import uuid
@@ -16,6 +17,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from ..config import Settings
+from ..db import MAX_CONNECTIONS
 from .errors import error_body
 
 log = logging.getLogger("bonik.access")
@@ -34,7 +36,17 @@ Handler = Callable[[Request], Awaitable[Response]]
 
 def install_middleware(app: FastAPI, settings: Settings) -> None:
     # Starlette runs the LAST registered middleware first, so register
-    # innermost (CSRF) first and outermost (request id) last.
+    # innermost (the gate, then CSRF) first and outermost (request id) last.
+    gate = asyncio.Semaphore(MAX_CONNECTIONS)
+
+    @app.middleware("http")
+    async def wait_for_a_turn(request: Request, call_next: Handler) -> Response:
+        """One request = at most one database connection. The others wait in line here, at almost no cost."""
+        path = request.url.path
+        if not path.startswith(API_PREFIX) or path.endswith("/health"):
+            return await call_next(request)
+        async with gate:
+            return await call_next(request)
 
     @app.middleware("http")
     async def csrf_header_check(request: Request, call_next: Handler) -> Response:

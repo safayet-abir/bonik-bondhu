@@ -168,6 +168,6 @@ NID and date of birth stay masked outside the explicitly approved snapshot.
 The lender case shows the owner-declared, unverified identity section only with
 consent. This is not NID verification, KYC certification or a lending decision.
 NID is stored as text without separate field encryption. Demo data is fictional.
-See F5_RECOVERY.md for release gates and the migration-compatible recovery path.
+See [`docs/archive/F5_RECOVERY.md`](../archive/F5_RECOVERY.md) for release gates and the migration-compatible recovery path.
 Live release status is recorded separately; implementation alone is not proof
 of deployment. No extra farmer types, bank onboarding or F6/F7 were added.

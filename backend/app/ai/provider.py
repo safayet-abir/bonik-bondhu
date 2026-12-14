@@ -14,6 +14,7 @@ import base64
 import json
 import logging
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 
@@ -25,6 +26,9 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 GROQ_URL = "https://api.groq.com/openai/v1"
 NVIDIA_URL = "https://integrate.api.nvidia.com/v1"
 log = logging.getLogger("bonik.ai.provider")
+# A request keeps its database connection while it waits for a vendor. At most six may wait at once, so a busy AI
+# can never use up the connections the rest of the app needs; the seventh gets the non-AI path (SUG-86).
+_slots = threading.BoundedSemaphore(6)
 
 
 class AIUnavailable(Exception):
@@ -60,6 +64,8 @@ class Provider:
         if tools:
             body["tools"] = tools
         start = time.monotonic()
+        if not _slots.acquire(timeout=2):
+            raise AIUnavailable("busy")
         try:
             r = httpx.post(f"{self.url}/chat/completions", json=body, timeout=self.timeout,
                            # a local own-model server has no key; httpx refuses an empty "Bearer "
@@ -68,6 +74,8 @@ class Provider:
             log.warning("ai provider failed", extra={"provider": self.name, "model": self.model,
                                                      "status": type(exc).__name__})
             raise AIUnavailable(type(exc).__name__) from None
+        finally:
+            _slots.release()
         if r.status_code != 200:
             # status code only (never the body, key or prompt): shows in the host log why a vendor is down
             log.warning("ai provider failed", extra={"provider": self.name, "model": self.model,

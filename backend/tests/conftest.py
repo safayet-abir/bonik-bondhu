@@ -77,13 +77,14 @@ def clean_db(migrated_db: str) -> Iterator[str]:
     """Empty tables, fresh rate limiter, real clock — for every DB test.
     (TRUNCATE does not fire the audit_logs row trigger, so it is allowed.)"""
     from app.core import clock
-    from app.core.rate_limit import auth_ip_limiter
+    from app.core.rate_limit import auth_flood_limiter, auth_ip_limiter
 
     engine = create_engine(migrated_db, isolation_level="AUTOCOMMIT")
     with engine.connect() as conn:
         conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
     engine.dispose()
     auth_ip_limiter.reset()
+    auth_flood_limiter.reset()
     from app.services.lender_service import access_request_limiter
     access_request_limiter.reset()
     from app.services import price_risk_service

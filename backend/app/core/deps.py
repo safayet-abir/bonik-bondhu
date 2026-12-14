@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, Path, Request
@@ -49,7 +50,8 @@ def current_session(request: Request, db: DbSession) -> AuthContext:
         or not row.User.is_active
     ):
         raise AppError("SESSION_EXPIRED", 401, "auth.session_expired")
-    row.UserSession.last_seen_at = now
+    if now - row.UserSession.last_seen_at > timedelta(minutes=1):  # not a database write on every request
+        row.UserSession.last_seen_at = now
     return AuthContext(user=row.User, session=row.UserSession)
 
 

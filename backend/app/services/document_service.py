@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import io
 import secrets
+import threading
 import uuid
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from ..models import BusinessProfile, Document, User
 MAX_SIDE = 1600
 MAX_PIXELS = 40_000_000  # refuse decompression bombs before decoding
 MAGIC = ((b"\xff\xd8\xff", "image/jpeg"), (b"\x89PNG\r\n\x1a\n", "image/png"))
+_decode = threading.Lock()  # one photo at a time: a 40-megapixel picture needs over 100 MB while it is open (SUG-86)
 DB_MAX_BYTES = 5_242_880  # documents.size_bytes CHECK
 
 
@@ -39,9 +41,10 @@ def _folder() -> Path:
 def _reencode(raw: bytes, mime: str) -> bytes:
     unsupported = AppError("UNSUPPORTED_FILE_TYPE", 415, "doc.err.type")
     try:
-        with Image.open(io.BytesIO(raw)) as im:
+        with _decode, Image.open(io.BytesIO(raw)) as im:
             if im.width * im.height > MAX_PIXELS:
                 raise unsupported
+            im.draft("RGB", (MAX_SIDE, MAX_SIDE))  # JPEG: decode at a smaller size straight away
             im = ImageOps.exif_transpose(im)  # keep the photo upright; the EXIF itself is not saved
             im.thumbnail((MAX_SIDE, MAX_SIDE))
             out = io.BytesIO()
