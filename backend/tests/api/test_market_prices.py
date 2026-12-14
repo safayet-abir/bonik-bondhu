@@ -255,6 +255,26 @@ def test_lookup_place_own_crop_unknown_goods_and_site_down(client, source, monke
 @pytest.mark.parametrize("question,key", [
     ("আজ আলুর দাম কত?", "market_prices"), ("বাজারদর জানতে চাই", "market_prices"), ("aj alur dam koto", "market_prices"),
     ("What is the market price of onion?", "market_prices"), ("এই মাসে বিক্রি কত?", "money_this_month"),
-    ("দাম বাড়লে আমার কিস্তি মিলবে?", "next_week_installments"), ("দাম বাড়লে কী হবে?", None), ("এই মাসে কত টাকা বেচেছি?", None)])
+    ("দাম বাড়লে আমার কিস্তি মিলবে?", "next_week_installments"), ("দাম বাড়লে কী হবে?", None), ("এই মাসে কত টাকা বেচেছি?", None),
+    ("এই মৌসুমে কেজিপ্রতি কত দামে আমার খরচ ওঠে?", "money_this_month"),
+    ("আমার কেজিপ্রতি খরচ ওঠার দাম কত?", "money_this_month"),
+    ("dhan koto kore bechle amar gaye lagbe na, mane loss hobe na?", None)])
 def test_fixed_answer_is_picked_by_the_question(question, key):
     assert templates.asked_about(question) == key
+
+
+def test_half_empty_morning_list_gives_the_last_full_day(client, source, monkeypatch):
+    """14 Dec, 10 am: 147 of about 270 goods had a price and paddy had none, so the farmer read "not found"."""
+    full = [{"price_date": iso(1), "commodity_id": i, "a_w_lowestPrice": "2500", "a_w_howestPrice": "2600"} for i in (1, 2, 4)]
+    real = Source.__call__
+
+    def morning(self, request):
+        r = real(self, request)
+        if not request.url.path.endswith("daily-price-scroll"):
+            return r
+        return httpx.Response(200, json={"data": [{"price_date": iso(0), "commodity_id": 4, "a_r_lowestPrice": "25", "a_r_howestPrice": "26"}],
+                                         "datasWholeSale": [], "prevPrice": full})
+
+    monkeypatch.setattr(Source, "__call__", morning)
+    body = get(client, farm(client))
+    assert (body["scope"], body["price_date"]) == ("national", iso(1)) and [i["id"] for i in body["crops"][0]["items"]] == [1]
