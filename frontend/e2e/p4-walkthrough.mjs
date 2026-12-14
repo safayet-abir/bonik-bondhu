@@ -21,7 +21,7 @@ const browser = await chromium.launch(launchOpts);
 const page = await browser.newPage({ viewport: { width: 360, height: 760 }, ...rec({ width: 360, height: 760 }) });
 const shot = (name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true });
 const text = (s, exact = false) => page.getByText(s, { exact }).first().waitFor();
-const tab = (name) => page.getByRole("button", { name }).click();
+const tab = (name) => page.getByRole("button", { name, exact: typeof name === "string" }).click(); // "ঝুঁকি" is also part of a button on a news card
 
 async function login(phone, password) {
   await page.goto(`${base}/login`);
