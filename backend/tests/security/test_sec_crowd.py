@@ -80,7 +80,11 @@ def test_files_are_kept_by_the_browser_and_a_missing_one_is_404(tmp_path, monkey
         (tmp_path / f).write_text("<div id=root>")
     monkeypatch.setattr(get_settings(), "FRONTEND_DIST", str(tmp_path))
     c = TestClient(create_app())
-    assert "immutable" in c.get("/assets/a-1.js").headers["cache-control"]
+    js = c.get("/assets/a-1.js")
+    assert "immutable" in js.headers["cache-control"] and js.headers["content-encoding"] == "gzip"
+    assert js.text == "<div id=root>" and js.headers["content-type"].startswith("text/javascript")
+    plain = c.get("/assets/a-1.js", headers={"Accept-Encoding": "identity"})
+    assert plain.text == "<div id=root>" and "content-encoding" not in plain.headers
     assert "max-age=3600" in c.get("/howto/sale.mp4").headers["cache-control"]
     for page in ("/", "/p/some-id/home"):
         r = c.get(page)
@@ -108,3 +112,13 @@ def test_hundred_requests_at_once_all_get_an_answer(client) -> None:
     start = time.monotonic()
     assert set(asyncio.run(crowd())) == {200}
     assert time.monotonic() - start < 20
+
+
+def test_health_answers_fast_when_the_database_is_slow(client, monkeypatch) -> None:
+    """The host restarts the app after 5 s without an answer (it did, 14 Dec 2026)."""
+    from app.api import health
+    assert client.get("/api/v1/health").json()["db"] == "ok"
+    monkeypatch.setattr(health, "_check", lambda: time.sleep(4))
+    start = time.monotonic()
+    r = client.get("/api/v1/health")
+    assert r.status_code == 200 and time.monotonic() - start < 3

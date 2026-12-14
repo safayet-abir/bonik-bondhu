@@ -83,11 +83,12 @@ docs/       product, design, technical, security, decisions; docs/archive = old 
 
 ## What we checked, and the limits
 
-- **627 backend tests** and browser walkthroughs on phone and desktop sizes. Four worked examples must match the
+- **0 backend tests** and browser walkthroughs on phone and desktop sizes. Four worked examples must match the
   reference calculation to the paisa. GitHub Actions runs the backend tests, the build and the Docker image on every push.
-- **200 people at once** on a development computer: every request answered, 271 MB of memory (14 December 2026; before
-  that day's fixes, 100 people took 1,090 MB and 70 could not log in). The free server is much slower than that computer:
-  there a crowd waits longer.
+- **Many people at once** (14 December 2026). 200 on a development computer: every request answered, 271 MB of memory;
+  before that day's fixes, 100 people took 1,090 MB and 70 could not log in. 100 on the same computer held down to a
+  tenth of one processor core and 512 MB, about what the free host gives: every request answered, but half of them waited
+  36 seconds or more to log in. A bigger host removes the wait; nothing in the code has to change.
 - **Not yet done:** no test with real owners or lenders. The forecast has not been compared with real Bangladeshi
   businesses. There is no link to the credit bureau (CIB). Repayment terms are the owner's own proposal, not an offer.
   News and market prices are shown as published, with their date; we do not check them.

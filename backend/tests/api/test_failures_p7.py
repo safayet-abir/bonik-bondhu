@@ -12,7 +12,10 @@ from tests.helpers import create_profile, owner
 def test_fs01_database_down_health_503(client, monkeypatch) -> None:
     dead = create_engine("postgresql+psycopg://x:x@127.0.0.1:1/x", connect_args={"connect_timeout": 2})
     monkeypatch.setattr(health, "get_engine", lambda: dead)
-    r = client.get("/api/v1/health")
+    for _ in range(8):  # the check waits a second at most; a slower failure shows in the next answer (SUG-86)
+        r = client.get("/api/v1/health")
+        if r.status_code == 503:
+            break
     assert r.status_code == 503 and r.json() == {"status": "degraded", "db": "down", "llm": "disabled"}
 
 
