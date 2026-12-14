@@ -26,20 +26,20 @@ const text = (s, exact = false) => page.getByText(s, { exact }).first().waitFor(
 
 async function login(phone, password) {
   await page.goto(`${base}/login`);
-  if (await page.getByRole("button", { name: "EN" }).isVisible()) await page.getByRole("button", { name: "EN" }).click();
+  if (await page.getByRole("button", { name: "EN", exact: true }).isVisible()) await page.getByRole("button", { name: "EN", exact: true }).click();
   await page.getByLabel(/Mobile number|মোবাইল নম্বর/).fill(phone);
   await page.getByLabel(/Password|পাসওয়ার্ড/).fill(password);
   await page.getByRole("button", { name: /^(Log in|লগ ইন)$/ }).click();
   await page.waitForURL(/\/(profiles|p\/)/);
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
 }
 
 async function openProfile(name) {
   await page.goto(`${base}/profiles`);
   await page.getByText(name, { exact: true }).click();
   await page.waitForURL(/\/p\/[^/]+\/home/);
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
   return page.url().match(/\/p\/([^/]+)\//)[1];
 }
 
@@ -95,13 +95,13 @@ try {
   await page.getByRole("heading", { name: "সাহায্য" }).waitFor();
   await text("আগামী ৭ দিনের কিস্তি");
   await shot("03-advisor-bangla");
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
   step("advisor help menu (EN + বাংলা), Supplier 1 label only");
 
   // Wizard: AI list falls back politely, manual items still work
   const reqs = await (await page.request.get(`${base}/api/v1/profiles/${pid}/financing-requests`)).json();
   await page.goto(`${base}/p/${pid}/financing/${reqs.items[0].id}/step/2`);
-  await page.getByRole("button", { name: "EN" }).click(); // a reload restores the saved language
+  await page.getByRole("button", { name: "EN", exact: true }).click(); // a reload restores the saved language
   await page.getByRole("button", { name: "Make the list with AI" }).click();
   await text("AI is not available right now");
   await page.getByRole("button", { name: "Add item" }).first().waitFor();

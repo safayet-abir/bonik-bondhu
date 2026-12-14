@@ -6,6 +6,7 @@ import { api, ApiError, type FieldErrors } from "../../api/client";
 import type { ActivityType, Profile } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
+import { HowTo } from "../../components/HowTo";
 import { ErrorBanner, PageShell } from "../../components/PageShell";
 import { ProfileIcon } from "./Profiles";
 
@@ -80,6 +81,7 @@ export function ProfileCreate() {
           {t("common.save")}
         </Button>
       </form>
+      <HowTo clips={["profile"]} />
     </PageShell>
   );
 }

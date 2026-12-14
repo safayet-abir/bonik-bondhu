@@ -6,6 +6,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { IconTile, Logo, type Tone } from "../../components/Brand";
 import { DemoBadge } from "../../components/DemoBadge";
 import { FrameContext, ScenePanel, sectionFor } from "../../components/Frame";
+import { HowTo, clipsFor } from "../../components/HowTo";
 import { LanguageSwitch } from "../../components/LanguageSwitch";
 import { Loading } from "../../components/PageShell";
 import { ActiveProfileProvider, useActiveProfile } from "../../state/ActiveProfile";
@@ -21,7 +22,8 @@ function OwnerChrome() {
   const p = useActiveProfile();
   const base = `/p/${p.id}`;
   const farm = p.activity_type === "crop_farm";
-  const section = sectionFor(useLocation().pathname, farm);
+  const { pathname } = useLocation();
+  const section = sectionFor(pathname, farm);
   const where = useMemo(() => ({ section, farm }), [section, farm]);
   const nav: { to: string; icon: LucideIcon; label: string; tone: Tone }[] = [
     farm
@@ -77,6 +79,9 @@ function OwnerChrome() {
           </nav>
           <div className="min-w-0 md:pb-12">
             <Outlet />
+            <div className="mx-auto max-w-[480px] px-4 pb-6 pt-2 md:max-w-none md:px-0">
+              <HowTo key={pathname} clips={clipsFor(pathname, farm)} />
+            </div>
             <div className="mx-auto max-w-[480px] px-4 pb-6 pt-2 md:max-w-none md:px-0 xl:hidden">
               <ScenePanel key={section} section={section} farm={farm} compact />
             </div>
