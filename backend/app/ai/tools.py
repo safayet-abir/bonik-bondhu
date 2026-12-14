@@ -252,19 +252,6 @@ class Toolbox:
     def _get_economy_context(self) -> dict:
         ctx = economy_service.context()
         out = {"source": ctx["source"]["name"], "country": ctx["country"],
-               "figures": [{"name": i["label"], "year": i["year"], "value_pct": i["value"]} for i in ctx["indicators"]],
-               "label": "yearly national figures, not live and not about this business"}
-        r, _ = self._latest()
-        w = economy_service.inflation_whatif(self.db, self.p, r, self.today) if r is not None else None
-        if w is not None:
-            out["inflation_whatif"] = {"price_rise_pct": w["price_rise_pct"], "days": w["days"],
-                                       "covered": w["result"]["covered"],
-                                       "label": "what-if only, does not change the result"}
-        return out
-
-    def _get_economy_context(self) -> dict:
-        ctx = economy_service.context()
-        out = {"source": ctx["source"]["name"], "country": ctx["country"],
                "figures": [{"key": i["key"], "name": i["label"], "year": i["year"], "value_pct": i["value"]}
                            for i in ctx["indicators"]],
                "label": "yearly national figures, not live and not about this business"}

@@ -10,7 +10,7 @@ import pytest
 from PIL import Image
 from sqlalchemy import create_engine, text
 
-from app.ai import grounding
+from app.ai import grounding, reader
 from app.ai.provider import AIUnavailable, Reply
 from app.config import get_settings
 from app.services import ai_service
@@ -42,6 +42,8 @@ def tool_call(name: str, **args) -> Reply:
 @pytest.fixture(autouse=True)
 def _uploads(tmp_path, monkeypatch):
     monkeypatch.setattr(get_settings(), "UPLOAD_DIR", str(tmp_path))
+    monkeypatch.setattr(reader, "answer", lambda *_: None)  # these tests are about the hosted-model path; reader: test_reader.py
+    monkeypatch.setattr(reader, "pick", lambda *_: (None, None))
 
 
 def use(monkeypatch, *fakes) -> None:
@@ -432,3 +434,20 @@ def test_asking_about_another_business_is_stopped_before_the_model(client, clean
     client.post(f"/api/v1/profiles/{pid}/suppliers", json={"display_name": "Jamal Fol Bhandar"})
     client.post(f"/api/v1/profiles/{pid}/advisor/messages", json={"message": "Jamal Fol Bhandar er share koto?", "history": []})
     assert len(fake.calls) == (1 if other else 2)
+
+
+@pytest.mark.parametrize("raw,lang,clean", [
+    ("মোট **Tk ৬,০০০০** লাগবে", "bn", "মোট Tk ৬০,০০০ লাগবে"), ("Tk 282500.00 in sales", "en", "Tk 2,82,500.00 in sales"),
+    ("## ফল\nTk 1,234,567", "bn", "ফল\nTk ১২,৩৪,৫৬৭"), ("১৪,১৫,১৬ তারিখ, ২০২৬-১২-১৪", "bn", "১৪,১৫,১৬ তারিখ, ২০২৬-১২-১৪"),
+    ("Tk ৫০০, পরে Tk ৭৫", "bn", "Tk ৫০০, পরে Tk ৭৫")])
+def test_tidy_changes_commas_and_marks_only(raw, lang, clean) -> None:
+    assert grounding.tidy(raw, lang) == clean
+    assert grounding.numbers(grounding.tidy(raw, lang)) == grounding.numbers(raw)
+
+
+def test_broken_letters_go_to_the_next_provider(client, clean_db, monkeypatch) -> None:
+    pid = shop(client)
+    use(monkeypatch, Fake("পिछले মাসে ভালো"), Fake("এই মাসে এখনো হিসাব নেই।", name="nvidia"))
+    r = client.post(f"/api/v1/profiles/{pid}/advisor/messages", json={"message": "amar obostha kemon?", "history": []}).json()
+    assert (r["mode"], r["language"], r["reply"]) == ("llm", "bn", "এই মাসে এখনো হিসাব নেই।")
+    assert grounding.broken_script("জoles wholesale") and not grounding.broken_script("AI-এর উত্তর: Supplier 1-এর কাছে ৬৫%। Tk ৫০০")

@@ -226,15 +226,24 @@ export function NewsTab({ a, lang, profileId, onChanged }: {
   a: Assessment; lang: Lang; profileId: string; onChanged: () => void;
 }) {
   const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  // what the owner can test or has answered comes first; a busy week held 33 headlines (live, 14 Dec)
+  const sorted = [...a.news_signals].sort((x, y) => Number(!x.proposed_scenario_id) - Number(!y.proposed_scenario_id));
+  const shown = all ? sorted : sorted.slice(0, Math.max(5, sorted.filter((n) => n.proposed_scenario_id).length));
   if (a.news_signals.length === 0) {
     return <EmptyState icon={<Newspaper className="size-10" />} message={t("news.none")} />;
   }
   return (
     <>
       <p className="text-small text-bb-muted">{t("news.curated_note")}</p>
-      {a.news_signals.map((n) => (
+      {shown.map((n) => (
         <NewsCard key={n.id} n={n} a={a} lang={lang} profileId={profileId} onChanged={onChanged} />
       ))}
+      {shown.length < sorted.length ? (
+        <Button variant="secondary" full onClick={() => setAll(true)}>
+          {t("news.more", { n: formatNumber(String(sorted.length - shown.length), lang) })}
+        </Button>
+      ) : null}
     </>
   );
 }

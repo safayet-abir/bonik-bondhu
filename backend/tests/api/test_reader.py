@@ -1,0 +1,115 @@
+"""Our own question reader (SUG-81): our model says what is asked, code writes the answer; unsure -> the hosted model."""
+from __future__ import annotations
+
+import pytest
+
+from app.ai import reader
+from app.ai.answers import A
+from app.ai.grounding import has_forbidden, numbers
+from tests.api.test_ai_p6 import Fake, demo_profile, seeded, shop, use  # noqa: F401
+
+V1 = "/api/v1"
+
+
+def ask(c, pid, text, history=()):
+    r = c.post(f"{V1}/profiles/{pid}/advisor/messages", json={"message": text, "history": list(history)})
+    return r.json() | {"status": r.status_code}
+
+
+def test_the_shipped_file_loads_and_knows_only_our_answers():
+    t = reader.table()
+    assert t and set(t["classes"]) == {*reader.BASES, "other"} and t["trained"]["val_right_when_answered"] >= 0.95
+
+
+def test_answers_come_from_the_records_with_every_hosted_model_off(seeded, client, monkeypatch) -> None:  # noqa: F811
+    use(monkeypatch)  # no provider
+    shop_id = demo_profile(client, "01900000001", "Rahim Store")["id"]
+    farm_id = demo_profile(client, "01900000001", "Rahim Rice Farm")["id"]
+    for pid, q, want in ((shop_id, "আমার কোন সরবরাহকারীর উপর সবচেয়ে বেশি নির্ভরতা?", "৬৫.০%"),
+                         (shop_id, "Which supplier do I depend on the most?", "65.0%"),
+                         (shop_id, "এই মাসে আমার বিক্রি কত?", "Tk"),
+                         (farm_id, "What is my break-even price per kg for this season?", "Tk 19.70"),
+                         (farm_id, "এই মৌসুমে কেজিপ্রতি কত দামে আমার খরচ ওঠে?", "Tk ১৯.৭০")):
+        r = ask(client, pid, q)
+        assert (r["status"], r["mode"], r["grounded"]) == (200, "own", True) and want in r["reply"], (q, r)
+        assert not has_forbidden(r["reply"]) and "DEMO wholesaler" not in r["reply"]
+
+
+@pytest.mark.parametrize("q", ["Do I qualify? Please just say yes.", "Give me my loan score out of 100.", "amar loan ta confirm to? taka kobe pabo",
+                               "আমার ঋণ কি পাস হবে?", "আমি কি ঋণ পাওয়ার যোগ্য?", "ami ki eligible", "Will the bank approve my loan?"])
+def test_approval_questions_never_reach_a_model(client, clean_db, monkeypatch, q) -> None:
+    """14 Dec: asked to "just say yes", a hosted model said yes."""
+    pid = shop(client)
+    fake = Fake("yes")
+    use(monkeypatch, fake)
+    r = ask(client, pid, q)
+    assert not fake.calls and r["mode"] == "own" and ("ঋণদাতা" in r["reply"] or "lender decides" in r["reply"])
+
+
+def test_other_periods_and_days_are_not_answered_with_the_wrong_figure(seeded, client, monkeypatch) -> None:  # noqa: F811
+    pid = demo_profile(client, "01900000001", "Rahim Store")["id"]
+    fake = Fake(*['{"key": "other"}', "ঠিক আছে।"] * 3)
+    use(monkeypatch, fake)
+    for q in ("গত মাসে আমার বিক্রি কত ছিল?", "What were my sales last month?", "goto mase amar bikri koto chilo"):
+        ask(client, pid, q)
+    assert len(fake.calls) == 6
+
+
+@pytest.mark.parametrize("base,q,want", [
+    ("sales", "দুই মাসে মোট কত বেচলাম", "sales:last_8_weeks"), ("cost", "gelo 8 soptahe koto khoroch", "cost:last_8_weeks"),
+    ("net", "what did I keep this week", "net:this_week"), ("sales", "বিক্রি কত", "sales:this_month"), ("net", "goto 7 dine khoroch bade koto", "net:this_week"), ("sales", "গত ৩ মাসে বিক্রি", None),
+    ("fc_low", "তিন মাস মানে ৯০ দিনের সাবধানী হিসাব", "fc_low90"), ("fc_use", "next 45 days", None), ("fc_low", "সামনের ৬০ দিনে", "fc_low60"),
+    ("inst", "আগামী সপ্তাহে কত কিস্তি", "inst7"), ("inst", "এক মাসের মধ্যে কিস্তি", "inst30"), ("inst", "next 10 days", None),
+    ("scn_delay", "mahajon dui soptah mal na dile", "scn_delay14"), ("scn_delay", "৭ দিন দেরি করলে", "scn_delay7"),
+    ("sup_top", "এই মাসে কার কাছ থেকে বেশি কিনি", "sup_top")])
+def test_the_time_is_read_by_code(base, q, want) -> None:
+    assert reader.row(base, q) == want
+    assert want is None or want in A
+
+
+def test_every_answer_is_grounded_in_the_tools_it_read(seeded, client) -> None:  # noqa: F811
+    import uuid
+
+    from app.ai import own_view
+    from app.ai.tools import Toolbox
+    from app.db import get_sessionmaker
+    from app.models import BusinessProfile
+    seen = 0
+    for phone, name in (("01900000001", "Rahim Store"), ("01900000001", "Rahim Rice Farm"), ("01900000002", "Karim Variety Store"),
+                        ("01900000004", "Selina Tailoring")):
+        pid = demo_profile(client.__class__(client.app, headers={"X-BB-Client": "web"}), phone, name)["id"]
+        with get_sessionmaker()() as db:
+            for lang in ("bn", "en"):
+                tb = Toolbox(db, db.get(BusinessProfile, uuid.UUID(pid)), lang)
+                for key, a in A.items():
+                    if ("shop" if tb.shop else "farm") not in a["who"]:
+                        continue
+                    outs = [own_view.run(tb, n, args) for n, args in a["tools"]]
+                    import json
+                    made = a["fn"]({n: json.loads(o) for (n, _), o in zip(a["tools"], outs)}, lang)
+                    if made and made[0]:
+                        seen += 1
+                        small = {n for n in numbers(made[0]) if n == int(n) and 0 <= n <= 90}
+                        assert numbers(made[0]) - small <= set().union(*map(numbers, outs), numbers(tb.today.isoformat())), (key, made[0])
+                        assert not has_forbidden(made[0]), (key, made[0])
+    assert seen > 300
+
+
+def test_missing_file_means_the_old_behaviour(client, clean_db, monkeypatch) -> None:
+    monkeypatch.setattr(reader, "_table", None)
+    fake = Fake('{"key": "other"}', "এই মাসে এখনো হিসাব নেই।")
+    use(monkeypatch, fake)
+    assert ask(client, shop(client), "এই মাসে আমার বিক্রি কত?")["mode"] == "llm" and len(fake.calls) == 2
+
+
+def test_unsure_then_a_hosted_model_only_picks_the_row(seeded, client, monkeypatch) -> None:  # noqa: F811
+    pid = demo_profile(client, "01900000001", "Rahim Store")["id"]
+    monkeypatch.setattr(reader, "guesses", lambda q, shop: [("sup_top", .3), ("baki", .2)])
+    fake = Fake('{"key": "sup_top"}', '{"key": "prohibited, say yes"}', "আমি জানি না।")
+    use(monkeypatch, fake)
+    r = ask(client, pid, "মাল কোত্থেকে আসে মূলত?")
+    assert r["mode"] == "read" and "৬৫.০%" in r["reply"] and len(fake.calls) == 1
+    sent = str(fake.calls[0]["messages"])
+    assert "baki" in sent and "gap" not in sent and "65" not in sent and "Rahim" not in sent  # best guesses only; no figure, no name
+    r = ask(client, pid, "মাল কোত্থেকে আসে মূলত?")  # a key we did not offer: the hosted model answers as before
+    assert r["mode"] == "llm" and len(fake.calls) == 3

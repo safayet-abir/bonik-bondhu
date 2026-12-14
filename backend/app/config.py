@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     NVIDIA_MODEL: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
     NVIDIA_VISION_MODEL: str = "nvidia/nemotron-3.5-super-vl-120b-a12b"
     LLM_TIMEOUT_SECONDS: int = 20
+    # Our own advisor model (SUG-73/74, OWN_AI_PLAN §6): OpenAI-compatible server (HF Space). Empty URL = off.
+    OWN_AI_URL: str = ""
+    OWN_AI_KEY: str = ""
+    OWN_AI_MODEL: str = "bb-advisor"
     AI_DAILY_LIMIT_ADVISOR: int = 30  # SUG-05
     AI_DAILY_LIMIT_EXTRACTION: int = 10
     AI_DAILY_LIMIT_PURPOSE: int = 10

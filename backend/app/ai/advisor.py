@@ -12,6 +12,8 @@ from .provider import AIUnavailable, Provider
 
 PROMPT_NAME = "advisor_v3"  # v3 (14 Dec 2026): v2 + government market prices (SUG-78)
 PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_NAME}.txt").read_text(encoding="utf-8")
+# Our own model was trained with this short prompt (OWN_AI_PLAN §4; shorter = faster on the Space's CPU)
+PROMPT_OWN = (Path(__file__).parent / "prompts" / "advisor_own_v1.txt").read_text(encoding="utf-8")
 MAX_TOOL_ROUNDS = 3
 
 

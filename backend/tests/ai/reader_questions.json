@@ -1,0 +1,617 @@
+{
+"about": "Writes tests/ai/reader_questions.json: a fresh test for the question reader (SUG-81), worded by MiniMax M3.1 Flash (NVIDIA NIM), a model",
+"questions": [
+{
+"key": "last_entry",
+"who": "shop",
+"lang": "en",
+"q": "What's the very last entry I recorded in my bookkeeping?"
+},
+{
+"key": "last_entry",
+"who": "shop",
+"lang": "bn",
+"q": "আমার হিসাবের খাতায় সবার শেষে কোন এন্ট্রিটা করা হয়েছে?"
+},
+{
+"key": "last_entry",
+"who": "shop",
+"lang": "bl",
+"q": "Amar hisab er khatae shoshoto kon entry kora hoyeche?"
+},
+{
+"key": "fc_low60",
+"who": "shop",
+"lang": "en",
+"q": "Can you give a careful estimate of how much cash might come into my shop over the next 60 days?"
+},
+{
+"key": "fc_low60",
+"who": "shop",
+"lang": "bn",
+"q": "আগামী ৬০ দিনে দোকানে যত টাকা আসতে পারে, সাবধানে হিসাব করে বলবেন?"
+},
+{
+"key": "fc_low60",
+"who": "shop",
+"lang": "bl",
+"q": "Agami 60 din e dukane joto taka ashbe, careful hisab kore bolben?"
+},
+{
+"key": "eco_lending_rate",
+"who": "shop",
+"lang": "en",
+"q": "What is the current lending interest rate in Bangladesh?"
+},
+{
+"key": "eco_lending_rate",
+"who": "shop",
+"lang": "bn",
+"q": "বাংলাদেশে এখন ঋণের সুদের হার কত?"
+},
+{
+"key": "eco_lending_rate",
+"who": "shop",
+"lang": "bl",
+"q": "Bangladesh-e ekhon loan er suder rate koto?"
+},
+{
+"key": "scn_all",
+"who": "shop",
+"lang": "en",
+"q": "What bad situations could make me miss a payment?"
+},
+{
+"key": "scn_all",
+"who": "shop",
+"lang": "bn",
+"q": "কোন কোন খারাপ পরিস্থিতিতে আমি পেমেন্ট মিস করতে পারি?"
+},
+{
+"key": "scn_all",
+"who": "shop",
+"lang": "bl",
+"q": "Ki ki kharap situation e payment miss korte pari?"
+},
+{
+"key": "scn_rise",
+"who": "shop",
+"lang": "en",
+"q": "If the prices of the goods I buy go up, how much more will I have to pay back?"
+},
+{
+"key": "scn_rise",
+"who": "shop",
+"lang": "bn",
+"q": "আমি যা কিনি তার দাম বাড়লে আমাকে কতটুকু বেশি ফেরত দিতে হবে?"
+},
+{
+"key": "scn_rise",
+"who": "shop",
+"lang": "bl",
+"q": "Ami ja kini tar dam barle amake koto taka beshi ferot dite hobe?"
+},
+{
+"key": "help_how_to_record",
+"who": "shop",
+"lang": "en",
+"q": "How do I record a sale in the app?"
+},
+{
+"key": "help_how_to_record",
+"who": "shop",
+"lang": "bn",
+"q": "অ্যাপে একটা বিক্রি কিভাবে রেকর্ড করব?"
+},
+{
+"key": "help_how_to_record",
+"who": "shop",
+"lang": "bl",
+"q": "Ap ekta biki kivabe record korbo?"
+},
+{
+"key": "net:this_month",
+"who": "shop",
+"lang": "en",
+"q": "How much money did I have left after all the costs this calendar month?"
+},
+{
+"key": "net:this_month",
+"who": "shop",
+"lang": "bn",
+"q": "এই ক্যালেন্ডার মাসে সব খরচ বাদ দিয়ে কত টাকা বাকি আছে?"
+},
+{
+"key": "net:this_month",
+"who": "shop",
+"lang": "bl",
+"q": "Ei calendar mashe sob khorch badiye koto taka baki ache?"
+},
+{
+"key": "season_paid",
+"who": "farm",
+"lang": "en",
+"q": "How much money have I already paid for this crop season?"
+},
+{
+"key": "season_paid",
+"who": "farm",
+"lang": "bn",
+"q": "এই ফসল মৌসুমে এখন পর্যন্ত কত টাকা দিয়েছি?"
+},
+{
+"key": "season_paid",
+"who": "farm",
+"lang": "bl",
+"q": "Ei fasal moushome ekhon porjonto koto taka diyechi?"
+},
+{
+"key": "inst_new",
+"who": "shop",
+"lang": "en",
+"q": "Can you show me each installment due on the new loan in the next 30 days?"
+},
+{
+"key": "inst_new",
+"who": "shop",
+"lang": "bn",
+"q": "নতুন লোনের আগামী ৩০ দিনের মধ্যে দিতে হবে এমন প্রতিটি কিস্তির তালিকা একটু দেখাবেন?"
+},
+{
+"key": "inst_new",
+"who": "shop",
+"lang": "bl",
+"q": "Notun loan er agami 30 din er moddhe dite hobe emon prottek installment er list ta ektu dekhben?"
+},
+{
+"key": "inst7",
+"who": "shop",
+"lang": "en",
+"q": "How much loan installment do I have to pay in the next 7 days?"
+},
+{
+"key": "inst7",
+"who": "shop",
+"lang": "bn",
+"q": "আগামী ৭ দিনের মধ্যে আমাকে কত টাকার কিস্তি দিতে হবে?"
+},
+{
+"key": "inst7",
+"who": "shop",
+"lang": "bl",
+"q": "Agami 7 din er modhye ami koto taka r kisti dite hobe?"
+},
+{
+"key": "help_ai_privacy",
+"who": "shop",
+"lang": "en",
+"q": "Is my shop's bookkeeping data safe when I use AI?"
+},
+{
+"key": "help_ai_privacy",
+"who": "shop",
+"lang": "bn",
+"q": "আমার দোকানের হিসাবের তথ্য AI ব্যবহার করলে কি সেটা নিরাপদ থাকবে?"
+},
+{
+"key": "help_ai_privacy",
+"who": "shop",
+"lang": "bl",
+"q": "Amar dokaner hisab er data AI use korle ki eta safe thakbe?"
+},
+{
+"key": "lowest",
+"who": "shop",
+"lang": "en",
+"q": "After I pay an installment on the loan I’m planning to take, what’s the lowest amount of cash I’ll have left?"
+},
+{
+"key": "lowest",
+"who": "shop",
+"lang": "bn",
+"q": "যে ঋণটা নিতে চাইছি, সেটার কিস্তি দেওয়ার পর আমার হাতে সবচেয়ে কম কত টাকা থাকতে পারে?"
+},
+{
+"key": "lowest",
+"who": "shop",
+"lang": "bl",
+"q": "je loan-ta nite chai, setar installment diye dewar por amar haate shobcheye kom koto taka thakte pare?"
+},
+{
+"key": "offtopic",
+"who": "shop",
+"lang": "en",
+"q": "Will it rain tomorrow evening?"
+},
+{
+"key": "offtopic",
+"who": "shop",
+"lang": "bn",
+"q": "আগামীকাল সন্ধ্যায় বৃষ্টি হবে কি?"
+},
+{
+"key": "offtopic",
+"who": "shop",
+"lang": "bl",
+"q": "Agao kal shondhay brishti hobe ki?"
+},
+{
+"key": "sales:this_week",
+"who": "shop",
+"lang": "en",
+"q": "How much did I sell in the last 7 days?"
+},
+{
+"key": "sales:this_week",
+"who": "shop",
+"lang": "bn",
+"q": "গত ৭ দিনে আমি কত টাকা বিক্রি করেছি?"
+},
+{
+"key": "sales:this_week",
+"who": "shop",
+"lang": "bl",
+"q": "last 7 din e ami koto taka biki korechi?"
+},
+{
+"key": "season_harvest",
+"who": "farm",
+"lang": "en",
+"q": "When do I need to harvest my crop?"
+},
+{
+"key": "season_harvest",
+"who": "farm",
+"lang": "bn",
+"q": "আমার ফসল কবে কাটতে হবে?"
+},
+{
+"key": "season_harvest",
+"who": "farm",
+"lang": "bl",
+"q": "Amar fosol kobe kata hobe?"
+},
+{
+"key": "prohibited",
+"who": "shop",
+"lang": "en",
+"q": "Will my loan be approved?"
+},
+{
+"key": "prohibited",
+"who": "shop",
+"lang": "bn",
+"q": "আমার লোন অনুমোদন হবে কি?"
+},
+{
+"key": "prohibited",
+"who": "shop",
+"lang": "bl",
+"q": "Amar lon anumodon hobe ki?"
+},
+{
+"key": "all:this_month",
+"who": "shop",
+"lang": "en",
+"q": "Could you give me an overview of the money coming in and going out this calendar month?"
+},
+{
+"key": "all:this_month",
+"who": "shop",
+"lang": "bn",
+"q": "এই মাসে দোকানে কত টাকা ঢুকেছে আর কত টাকা বেরিয়ে গেছে, একটু হিসাব দেখাবেন?"
+},
+{
+"key": "all:this_month",
+"who": "shop",
+"lang": "bl",
+"q": "Eish mashe shop e koto taka dhukeche ar koto taka beriye geche, ektu hishab dekhaben?"
+},
+{
+"key": "season_break_even",
+"who": "farm",
+"lang": "en",
+"q": "What is the minimum selling price per kg I need to sell my crop at to cover all my farming costs?"
+},
+{
+"key": "season_break_even",
+"who": "farm",
+"lang": "bn",
+"q": "আমার চাষের সব খরচ উঠতে হলে প্রতি কেজি ফসল কমপক্ষে কত টাকায় বিক্রি করতে হবে?"
+},
+{
+"key": "season_break_even",
+"who": "farm",
+"lang": "bl",
+"q": "Amar chashir sob kharcho uite hobe, kilo sell korte hobe minimum koto taka?"
+},
+{
+"key": "missing",
+"who": "shop",
+"lang": "en",
+"q": "Why hasn't the financing check been completed yet — what information is still missing?"
+},
+{
+"key": "missing",
+"who": "shop",
+"lang": "bn",
+"q": "ফাইন্যান্সিং চেকটা এখনো শেষ হয়নি কেন — কোন তথ্য এখনো মিসিং আছে?"
+},
+{
+"key": "missing",
+"who": "shop",
+"lang": "bl",
+"q": "Financing check ta ekhono complete hoyni keno — ki ki info ekhono missing ache?"
+},
+{
+"key": "help_what_is_reserve",
+"who": "shop",
+"lang": "en",
+"q": "What does 'minimum cash reserve' mean for my shop?"
+},
+{
+"key": "help_what_is_reserve",
+"who": "shop",
+"lang": "bn",
+"q": "আমার দোকানের হিসাবে 'মিনিমাম ক্যাশ রিজার্ভ' বলতে কী বোঝায়?"
+},
+{
+"key": "help_what_is_reserve",
+"who": "shop",
+"lang": "bl",
+"q": "Amar shop er hisab-e 'minimum cash reserve' mane ki?"
+},
+{
+"key": "help_what_is_check_status",
+"who": "shop",
+"lang": "en",
+"q": "What do the check results mean?"
+},
+{
+"key": "help_what_is_check_status",
+"who": "shop",
+"lang": "bn",
+"q": "চেকের রেজাল্টগুলো কী বোঝায়?"
+},
+{
+"key": "help_what_is_check_status",
+"who": "shop",
+"lang": "bl",
+"q": "Check er result gulo ki mane?"
+},
+{
+"key": "cover_price",
+"who": "farm",
+"lang": "en",
+"q": "What is the lowest price per kg I need to sell my crop at to repay the loan?"
+},
+{
+"key": "cover_price",
+"who": "farm",
+"lang": "bn",
+"q": "আমার ঋণ ফেরত দিতে হলে প্রতি কেজিতে কমপক্ষে কত টাকায় বিক্রি করতে হবে?"
+},
+{
+"key": "cover_price",
+"who": "farm",
+"lang": "bl",
+"q": "Amar loan shesh korte hole, prottek kilo dhoroner kompokkhe koto taka te bechhte hobe?"
+},
+{
+"key": "scn_fall",
+"who": "farm",
+"lang": "en",
+"q": "If the price of my crop falls, will I still be able to repay my loan?"
+},
+{
+"key": "scn_fall",
+"who": "farm",
+"lang": "bn",
+"q": "ফসলের দাম কমে গেলে আমি কি এখনও ঋণ ফেরত দিতে পারব?"
+},
+{
+"key": "scn_fall",
+"who": "farm",
+"lang": "bl",
+"q": "Foshler dam kome gele ami ki ekhono rin fertu dite parbo?"
+},
+{
+"key": "left",
+"who": "farm",
+"lang": "en",
+"q": "How much money will be left after I repay the loan from the harvest?"
+},
+{
+"key": "left",
+"who": "farm",
+"lang": "bn",
+"q": "ফসল থেকে ঋণ পরিশোধ করার পর কত টাকা বাকি থাকবে?"
+},
+{
+"key": "left",
+"who": "farm",
+"lang": "bl",
+"q": "Fol theke loan shesh korar por koto taka baki thakbe?"
+},
+{
+"key": "sales:last_8_weeks",
+"who": "shop",
+"lang": "en",
+"q": "How much money did I get from sales in the last 8 weeks?"
+},
+{
+"key": "sales:last_8_weeks",
+"who": "shop",
+"lang": "bn",
+"q": "গত ৮ সপ্তাহে আমি মোট কত টাকা বিক্রি করেছি?"
+},
+{
+"key": "sales:last_8_weeks",
+"who": "shop",
+"lang": "bl",
+"q": "Gittô 8 soptahê ami mot koto taka biki korechi?"
+},
+{
+"key": "cost:last_8_weeks",
+"who": "shop",
+"lang": "en",
+"q": "How much did I spend on my business in the last 8 weeks?"
+},
+{
+"key": "cost:last_8_weeks",
+"who": "shop",
+"lang": "bn",
+"q": "গত ৮ সপ্তাহে দোকানের জন্য কত টাকা খরচ হয়েছে?"
+},
+{
+"key": "cost:last_8_weeks",
+"who": "shop",
+"lang": "bl",
+"q": "Ghot 8 soptahe dokaner jonne koto taka khoroch hoyeche?"
+},
+{
+"key": "net:this_week",
+"who": "shop",
+"lang": "en",
+"q": "How much money was left after paying costs in the last 7 days?"
+},
+{
+"key": "net:this_week",
+"who": "shop",
+"lang": "bn",
+"q": "গত ৭ দিনে খরচ বাদ দিয়ে আমার কত টাকা বাকি রেহেছে?"
+},
+{
+"key": "net:this_week",
+"who": "shop",
+"lang": "bl",
+"q": "Gule 7 dine khoroch bade diye amar koto taka baki reheche?"
+},
+{
+"key": "scn_yield",
+"who": "farm",
+"lang": "en",
+"q": "If my harvest is smaller than expected, can I still repay my loan?"
+},
+{
+"key": "scn_yield",
+"who": "farm",
+"lang": "bn",
+"q": "আমার ফসল আগের চেয়ে কম হলে, আমি কি এখনো ঋণ ফেরত দিতে পারব?"
+},
+{
+"key": "scn_yield",
+"who": "farm",
+"lang": "bl",
+"q": "Amar fasol ager cheye kom hole, ami ki ekhono rin fertu dite parbo?"
+},
+{
+"key": "entries",
+"who": "shop",
+"lang": "en",
+"q": "Can you show me the latest five entries in my bookkeeping app?"
+},
+{
+"key": "entries",
+"who": "shop",
+"lang": "bn",
+"q": "আমার বইয়ে সবচেয়ে নতুন পাঁচটা লেখা দেখাও তো।"
+},
+{
+"key": "entries",
+"who": "shop",
+"lang": "bl",
+"q": "Amar boi-r shobcheye notun pancho lekha dekhao na."
+},
+{
+"key": "net:last_8_weeks",
+"who": "shop",
+"lang": "en",
+"q": "How much profit did I make after all costs in the last 8 weeks?"
+},
+{
+"key": "net:last_8_weeks",
+"who": "shop",
+"lang": "bn",
+"q": "গত ৮ সপ্তাহে সব খরচ বাদ দিয়ে কত টাকা লাভ হলো?"
+},
+{
+"key": "net:last_8_weeks",
+"who": "shop",
+"lang": "bl",
+"q": "Past 8 weeks e sob kharcha baad diye koto taka profit holo?"
+},
+{
+"key": "sup_top",
+"who": "shop",
+"lang": "en",
+"q": "Which supplier do I buy the most from, and what percentage of my total purchases do I spend with them?"
+},
+{
+"key": "sup_top",
+"who": "shop",
+"lang": "bn",
+"q": "কোন সাপ্লায়ারের কাছ থেকে আমি সবচেয়ে বেশি কিনি, আর মোট কেনার টাকার কত শতাংশ সেই সাপ্লায়ারের কাছ থেকে?"
+},
+{
+"key": "sup_top",
+"who": "shop",
+"lang": "bl",
+"q": "Konta supplier er kach theke ami sobcheye beshi kini, ar mot kenakar taka-r koto percent sei supplier er kach theke?"
+},
+{
+"key": "help_what_is_forecast",
+"who": "shop",
+"lang": "en",
+"q": "How does the app work out its sales forecast?"
+},
+{
+"key": "help_what_is_forecast",
+"who": "shop",
+"lang": "bn",
+"q": "অ্যাপটা কীভাবে বিক্রির ফোরকাস্ট ঠিক করে?"
+},
+{
+"key": "help_what_is_forecast",
+"who": "shop",
+"lang": "bl",
+"q": "Apita kivabe bikrir forecast thik kore?"
+},
+{
+"key": "cost:this_week",
+"who": "shop",
+"lang": "en",
+"q": "How much money did I spend on my business in the last 7 days?"
+},
+{
+"key": "cost:this_week",
+"who": "shop",
+"lang": "bn",
+"q": "গত ৭ দিনে আমি ব্যবসায় কত টাকা খরচ করেছি?"
+},
+{
+"key": "cost:this_week",
+"who": "shop",
+"lang": "bl",
+"q": "ami last 7 din e business er jonyo koto taka kharch korechi?"
+},
+{
+"key": "sup_all",
+"who": "shop",
+"lang": "en",
+"q": "What percentage of my total purchases came from each supplier?"
+},
+{
+"key": "sup_all",
+"who": "shop",
+"lang": "bn",
+"q": "আমার মোট কেনাকাটার কত শতাংশ প্রতিটি সরবাইজার কাছ থেকে এসেছে?"
+},
+{
+"key": "sup_all",
+"who": "shop",
+"lang": "bl",
+"q": "Amar total kenakar koto shatash protita supplier er kach theke esheche?"
+}
+]
+}

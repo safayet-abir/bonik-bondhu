@@ -12,7 +12,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.ai import templates
+from app.ai import reader, templates
 from app.ai.tools import Toolbox
 from app.config import get_settings
 from app.core.clock import today
@@ -65,6 +65,8 @@ class Source:
 @pytest.fixture()
 def source(clean_db, monkeypatch):
     s = Source()
+    monkeypatch.setattr(reader, "answer", lambda *_: None)  # the hosted-model path; reader: test_reader.py
+    monkeypatch.setattr(reader, "pick", lambda *_: (None, None))
     monkeypatch.setattr(market_service, "_client", lambda: httpx.Client(transport=httpx.MockTransport(s)))
     market_service.reset_cache()
     yield s
@@ -198,7 +200,8 @@ def test_price_question_is_answered_by_code_even_with_ai_off(client, source, mon
     assert (r["mode"], r["grounded"], r["tools_used"]) == ("list", True, ["get_market_prices"])
     assert "আলু (দেশীয়): পাইকারি কেজি Tk ২০–২২ (মণ Tk ৮০০–৮৮০), ৭ দিন আগের চেয়ে ৫.০% বেশি; খুচরা কেজি Tk ২৫–৩০" in r["reply"]
     assert "মিষ্টি আলু" not in r["reply"] and "(ঢাকা, " in r["reply"]
-    en = ask(client, pid, "aj alur dam koto")
+    assert ask(client, pid, "aj alur dam koto")["reply"] == r["reply"]  # Bangla typed in Latin letters: a Bangla answer
+    en = ask(client, pid, "What is the price of potato?")
     assert en["mode"] == "list" and "wholesale kg Tk 20–22 (maund of 40 kg Tk 800–880), 5.0% higher than a week before" in en["reply"]
 
 
@@ -278,3 +281,10 @@ def test_half_empty_morning_list_gives_the_last_full_day(client, source, monkeyp
     monkeypatch.setattr(Source, "__call__", morning)
     body = get(client, farm(client))
     assert (body["scope"], body["price_date"]) == ("national", iso(1)) and [i["id"] for i in body["crops"][0]["items"]] == [1]
+
+
+def test_half_empty_district_list_gives_the_last_full_day(client, source):
+    source.days[(47, iso(0))] = [day_row(4, ("2100", "2300"))]
+    source.days[(47, iso(1))] = [day_row(1, ("2500", "2600")), day_row(4, ("2000", "2200"))]
+    body = get(client, farm(client))
+    assert (body["scope"], body["price_date"]) == ("district", iso(1)) and body["crops"][0]["items"][0]["scope"] == "district"

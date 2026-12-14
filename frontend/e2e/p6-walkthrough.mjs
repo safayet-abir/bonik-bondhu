@@ -78,7 +78,10 @@ try {
 
   // Advisor with AI off: help menu with answers from the records
   await page.getByRole("link", { name: "Advisor" }).click();
-  await text("AI chat is off. The buttons below still answer from your records.");
+  await text("The outside AI is off.");
+  await page.getByLabel("Your question").fill("How much loan installment do I have to pay in the next 7 days?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await text("Our own AI read the question; code wrote the answer from your records", true);
   await page.getByRole("button", { name: "Installments in the next 7 days" }).click();
   await text("Known installments in the next 7 days");
   await text("Fixed answer from your records", true);
