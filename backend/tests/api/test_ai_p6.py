@@ -451,3 +451,8 @@ def test_broken_letters_go_to_the_next_provider(client, clean_db, monkeypatch) -
     r = client.post(f"/api/v1/profiles/{pid}/advisor/messages", json={"message": "amar obostha kemon?", "history": []}).json()
     assert (r["mode"], r["language"], r["reply"]) == ("llm", "bn", "এই মাসে এখনো হিসাব নেই।")
     assert grounding.broken_script("জoles wholesale") and not grounding.broken_script("AI-এর উত্তর: Supplier 1-এর কাছে ৬৫%। Tk ৫০০")
+    for bad in ("সেটি বাঁקי বা সেচ টাকা।", "দিনের/all খরচ লিখুন।", "খরচ (খাবার,transportation ইত্যাদি) লিখুন।", "অ emergencies জন্য"):
+        assert grounding.broken_script(bad), bad
+    for good in ("“Onion prices soar as supplies tighten” — The Financial Express, ১৩ ডিসেম্বর।", "Record every sale first.", "প্রতি kg Tk ৫০",
+                 "আরও → শেয়ার থেকে দেখুন।", "হাতে Tk -৩৬,৫০০।"):
+        assert not grounding.broken_script(good), good
