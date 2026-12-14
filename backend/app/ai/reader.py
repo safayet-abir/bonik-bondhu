@@ -32,7 +32,7 @@ NAMED = [(period, re.compile(words, re.IGNORECASE)) for period, words in (  # lo
     ("last_month", r"(?:গত|আগের|গেল) মাস|\b(?:last|previous) (?:month|ma(?:s|sh))|\b(?:g\w{1,6}|ager) ma(?:s|sh)"),
     ("today", r"(?<![ঀ-৿])আজ(?:কে|কের|কা)?(?![ঀ-৿])|\b(?:today|aj|ajke|ajker|aaj\w*)\b"))]
 # the money rows are about the past: "how much will come next week" is not last week's figure
-FUTURE = re.compile(r"আগামী|সামনের|পরের|আসবে|\b(?:next|will|agami|aga?mi|samner?|porer|ashbe|coming)\b", re.IGNORECASE)
+FUTURE = re.compile(r"আগামী|সামনের|পরের|আসবে|\b(?:next|will|agami|aga?mi|samner?|porer|ashbe|coming (?:week|month|days))\b", re.IGNORECASE)
 # a time no row covers (a year, a date, a named month): better no answer from here than another period's figure
 OTHER_TIME = re.compile(
     r"বছর|তারিখে|পরশু|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|(?<![ঀ-৿])মে মাস|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|"

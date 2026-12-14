@@ -28,6 +28,8 @@ def test_answers_come_from_the_records_with_every_hosted_model_off(seeded, clien
     for pid, q, want in ((shop_id, "আমার কোন সরবরাহকারীর উপর সবচেয়ে বেশি নির্ভরতা?", "৬৫.০%"),
                          (shop_id, "Which supplier do I depend on the most?", "65.0%"),
                          (shop_id, "এই মাসে আমার বিক্রি কত?", "Tk"),
+                         (shop_id, "আমার কত টাকা ঋণ আছে?", "কোনো চলতি ঋণ লেখা নেই"), (farm_id, "amar loan koto baki", "মোট শোধ বাকি Tk ৬,০০০"),
+                         (farm_id, "কত ধান পাব?", "কেজি (আপনার নিজের অনুমান)"), (shop_id, "where is my share code", "More → Sharing"),
                          (farm_id, "What is my break-even price per kg for this season?", "Tk 19.70"),
                          (farm_id, "এই মৌসুমে কেজিপ্রতি কত দামে আমার খরচ ওঠে?", "Tk ১৯.৭০")):
         r = ask(client, pid, q)
@@ -76,7 +78,7 @@ def test_today_yesterday_and_last_month_are_their_own_figures(client, clean_db, 
 @pytest.mark.parametrize("base,q,want", [
     ("sales", "দুই মাসে মোট কত বেচলাম", "sales:last_8_weeks"), ("cost", "gelo 8 soptahe koto khoroch", "cost:last_8_weeks"),
     ("net", "what did I keep this week", "net:this_week"), ("sales", "বিক্রি কত", "sales:this_month"), ("sales", "আজকের বিক্রি", "sales:today"), ("net", "goto mase lav", "net:last_month"),
-    ("cost", "আজ পর্যন্ত দুই মাসে খরচ", "cost:last_8_weeks"), ("sales", "২০ মে বিক্রি", None), ("cost", "2024 cost", None), ("sales", "চিনি কত বিক্রি হলো", None),
+    ("cost", "আজ পর্যন্ত দুই মাসে খরচ", "cost:last_8_weeks"), ("sales", "২০ মে বিক্রি", None), ("cost", "2024 cost", None), ("sales", "চিনি কত বিক্রি হলো", None), ("all", "money coming in and going out today", "all:today"),
     ("net", "Last mash-e koto thaklo", "net:last_month"), ("cost", "Gor mash-e koto kharch", "cost:last_month"), ("sales", "Gatokal koto bechlam", "sales:yesterday"),
     ("sales", "kal ami koto bechlam", "sales:yesterday"), ("all", "agami shoptahe koto ashbe", None), ("all", "how much will come in next week", None),
     ("sales", "সকাল থেকে বিক্রি", "sales:this_month"), ("sales", "ei mash er bikri", "sales:this_month"), ("sales", "চালু মাসের বিক্রি", "sales:this_month"), ("net", "goto 7 dine khoroch bade koto", "net:this_week"), ("sales", "গত ৩ মাসে বিক্রি", None),

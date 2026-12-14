@@ -23,7 +23,6 @@ TOPICS = [
     "how much salary, rent or electricity they paid",
     "tax, VAT, trade licence or law for a small shop or farm",
     "crop disease, fertiliser dose, seed choice, irrigation or how to grow more",
-    "how to share the report with the lender, stop sharing, or meet the officer",
     "a greeting, a thank-you, or a complaint that the app is slow or wrong",
     "to calculate something with numbers they type in the question"]
 

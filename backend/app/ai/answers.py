@@ -116,6 +116,15 @@ def inst_next(v, L):
              f"Your next installment is {tk(f['amount'], L)} on {day(f['date'], L)}."), [f["amount"]]
 
 
+def debt_total(v, L):
+    d = v["get_upcoming_installments"]
+    if not d["loans"]:
+        return (b(L, "আপনার কোনো চলতি ঋণ লেখা নেই।", "You have no current loan recorded.") + undeclared(d, L)), []
+    return b(L, f"আপনার চলতি ঋণ {_n(d['loans'], L)}টি, মোট শোধ বাকি {tk(d['owed'], L)} (আপনার লেখা হিসাব অনুযায়ী)।",
+             f"You have {d['loans']} current loan{'s' if d['loans'] > 1 else ''} with {tk(d['owed'], L)} still to repay, by your own "
+             "records."), [d["owed"]]
+
+
 def inst_new(v, L):
     d = v["get_upcoming_installments"]
     if not d["new_loan_count"]:
@@ -297,7 +306,7 @@ def news(kinds, bn_none, en_none):
 
 
 def season(part):
-    need = {"break_even": "break_even", "income": "income_low", "harvest": "harvest_date", "paid": "paid_cost"}
+    need = {"break_even": "break_even", "income": "income_low", "harvest": "harvest_date", "paid": "paid_cost", "output": "yield_low"}
 
     def fn(v, L):
         d = v["get_season_summary"]
@@ -317,6 +326,9 @@ def season(part):
                      f"You have paid {tk(x, L)} so far, out of {tk(d['planned_cost'], L)} planned."), [x]
         if part == "harvest":
             return b(L, f"ফসল তোলার সম্ভাব্য তারিখ {day(x, L)}।", f"The expected harvest date is {day(x, L)}."), []
+        if part == "output":
+            lo, hi = (_n(f"{float(n):g}", L) for n in (x, d.get("yield_high") or x))
+            return b(L, f"ফলন ধরেছেন {lo} থেকে {hi} কেজি (আপনার নিজের অনুমান)।", f"You expect {lo} to {hi} kg (your own estimate)."), [x]
         if part == "income":
             return inc, [x]
         return (b(L, f"খরচ ধরেছেন {tk(x, L)}। ", f"Planned costs {tk(x, L)}. ") + inc).strip(), [x]
@@ -360,6 +372,7 @@ INST = "get_upcoming_installments"
 add("inst7", SF, INST, "how much loan installment (kisti) they must pay in the next 7 days / next week", inst_total, 1.2, days=7)
 add("inst30", SF, INST, "how much loan installment (kisti) they must pay in the next 30 days / coming month", inst_total, days=30)
 add("inst_next", SF, INST, "the date and amount of their NEXT loan installment", inst_next, days=30)
+add("debt_total", SF, INST, "how much they still OWE in total on the loans they already have, or how many loans they have", debt_total, days=30)
 add("inst_new", SF, INST, "the installments of the NEW loan they are proposing (each one, or in the next 30 days)", inst_new, days=30)
 FC = "get_latest_forecast"
 add("fc_week", S, FC, "how much money they usually keep in a normal week after costs (weekly estimate)", fc("weekly"), 1.2)
@@ -401,6 +414,7 @@ for part_, w_, d_ in (("break_even", 2, "the selling price per kg at which their
                       ("planned", 1.2, "the total cost planned for this crop season"),
                       ("paid", 1, "how much they have already paid for this crop season"),
                       ("income", 1.4, "how much the harvest may earn"), ("harvest", .8, "when the harvest is expected"),
+                      ("output", 1, "how many kg or maunds of crop they expect to harvest"),
                       ("all", 1, "a short summary of their crop season")):
     add(f"season_{part_}", F, "get_season_summary", d_, season(part_), w_)
 for k_, bn_, en_ in (("inflation", "মূল্যস্ফীতি", "Inflation"), ("lending_rate", "ব্যাংকঋণের সুদের হার", "The lending interest rate"),
@@ -415,5 +429,6 @@ add("offtopic", SF, None, "something that has nothing to do with their business 
 for k_, d_ in (("what_is_funding_gap", "what 'funding gap' means"), ("what_is_reserve", "what 'minimum cash reserve' means"),
                ("what_is_forecast", "how the app makes its forecast"), ("what_is_check_status", "what the check results mean"),
                ("what_if_scenarios", "what 'what-if situations' are"), ("how_news_works", "where the app's news comes from"),
+               ("how_to_share", "how to share their report with a lender, where the share code is, or how to stop sharing"),
                ("ai_privacy", "whether their data is safe with the AI"), ("how_to_record", "how to record a sale in the app")):
     add(f"help_{k_}", SF, "get_help", d_, helped, .3, topic=k_)

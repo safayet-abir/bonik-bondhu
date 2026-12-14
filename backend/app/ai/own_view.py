@@ -26,7 +26,7 @@ SPECS = {
     "get_economy_context": _spec("get_economy_context", "Bangladesh inflation, interest rate, GDP"),
     "get_help": _spec("get_help", "explains a term or screen", topic={"type": "string", "enum": [
         "what_is_funding_gap", "what_is_reserve", "what_is_forecast", "what_is_check_status", "what_if_scenarios",
-        "how_news_works", "ai_privacy", "how_to_record"]}),
+        "how_news_works", "how_to_share", "ai_privacy", "how_to_record"]}),
 }
 
 
@@ -59,7 +59,7 @@ def view(name: str, d: dict) -> dict:
     if name == "get_upcoming_installments":
         new = d["proposed_new_loan_installments"]
         return {"days": d["days"], "loans_declared": d["debts_declared"], "count": d["existing_count"],
-                "total": d["existing_total"],
+                "total": d["existing_total"], "loans": d["active_loans"], "owed": d["still_to_repay_on_all_loans"],
                 "next": [{k: i[k] for k in ("date", "amount")} for i in
                          sorted(d["existing_installments"], key=lambda i: i["date"])[:2]],
                 "new_loan_count": d["proposed_count"], "new_loan_total": d["proposed_total"],
@@ -104,7 +104,7 @@ def view(name: str, d: dict) -> dict:
         s, i = d["season"], d.get("income_range") or {}
         out = {"crop": s["crop_name"], "harvest_date": s["expected_harvest_date"], "planned_cost": d["planned_cost_total"],
                "paid_cost": d["paid_cost_total"], "income_low": i.get("low"), "income_high": i.get("high"),
-               "break_even": d["break_even_price_per_kg"]}
+               "break_even": d["break_even_price_per_kg"], "yield_low": s["expected_output_low"], "yield_high": s["expected_output_high"]}
         return {k: v for k, v in out.items() if v is not None}
     if name == "get_economy_context":
         return {f["key"]: {"pct": f["value_pct"], "year": f["year"]} for f in d["figures"]}

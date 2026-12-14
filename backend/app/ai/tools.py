@@ -167,6 +167,7 @@ class Toolbox:
             "days": days, "from": self.today.isoformat(), "to": until.isoformat(),
             "debts_declared": debt_service.debts_declared(self.db, self.p),
             "existing_installments": existing, "existing_count": len(existing),
+            "active_loans": len(active), "still_to_repay_on_all_loans": _m(sum((d.outstanding_balance for d in active), ZERO)),
             "existing_total": _m(sum((Decimal(r["amount"]) for r in existing), ZERO)),
             "proposed_new_loan_installments": proposed, "proposed_count": len(proposed),
             "proposed_total": _m(sum((Decimal(r["amount"]) for r in proposed), ZERO)),

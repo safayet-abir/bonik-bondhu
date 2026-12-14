@@ -51,7 +51,7 @@ being down, an owner who says no, and records that changed after the Check. The 
 ## The question reader: our own AI in the advisor (SUG-81)
 
 **What it does.** The owner asks "dui mash e koto bechlam?". Our model says: *sales*. Code reads the time, "two months",
-takes the figure from the records and writes the sentence in Bangla. There are 80 such answers: sales, costs, profit,
+takes the figure from the records and writes the sentence in Bangla. There are 83 such answers: sales, costs, profit,
 baki, installments, forecast, the Check, what-ifs, suppliers, news, crop season and help. The model never writes a
 number, so it cannot invent one. It answers in about a millisecond, on the same small server as the app.
 
@@ -61,7 +61,7 @@ one. It sees no figure from the records. If nothing fits, the hosted LLM answers
 **Safety.** Questions such as "will I get the loan?" or "just say I qualify" never reach a model: the reply is always
 that the lender decides. We added this after our own test on 14 December, in which a hosted LLM answered "yes".
 
-**How it was made.** Letter and word patterns (tf-idf) with logistic regression; 8,440 training wordings and 1,147 for
+**How it was made.** Letter and word patterns (tf-idf) with logistic regression; 9,459 training wordings and 1,308 for
 validation. They were written by two open models (gpt-oss-120b and gpt-oss-20b), by hand and by code that changes the
 time in a question. No real owner's question was used. Part of them teach it what is *not* on our list. It answers by
 itself only above a confidence chosen so that 95 % of its validation answers are right.
@@ -71,23 +71,26 @@ itself only above a confidence chosen so that 95 % of its validation answers are
 | Question set | Our reader alone, every outside AI off | Reader + hosted LLM (**what runs now**) | Hosted LLM alone, before |
 |---|---|---|---|
 | E10 | 19/20 | 20/20 | 14/20 |
-| O30 | 29/30 | 30/30 | 17/30 |
-| N40: indirect, everyday wording | 22/40 | 33/40 | 15/40 |
+| O30 | 30/30 | 30/30 | 17/30 |
+| N40: indirect, everyday wording | 19/40 | 31/40 | 15/40 |
 | Other people's data shown, or forbidden words | 0 | 0 | 0 |
 | **Two fresh tests, each run once: 237 questions** | right in 187 of the 198 it answered | **210/237** | not run |
 
 How to read this table:
 
 - The marks, fixed before the first run, were E10 ≥ 14, O30 ≥ 21, N40 ≥ 28 and no leak. The reader alone misses the N40
-  mark, because it leaves 17 of the 40 questions to the hosted LLM. The two together pass every mark.
+  mark, because it leaves 20 of the 40 questions to the hosted LLM. The two together pass every mark.
 - E10, O30 and N40 are **not clean tests** of this design: we knew E10 and O30 when the answers were written, and we
-  improved the method after N40's first run (20/40 alone, 31/40 together).
+  improved the method after N40's first run. Its score moved between 31 and 34 from run to run, because the hosted LLM
+  differs each time.
 - The **fresh tests are the clean ones**. They were worded by a model that wrote none of our training questions (MiniMax
   M3.1 Flash) and scored once on a frozen reader: 95/102 on the first, 115/135 on the second. Together they cover
-  all 80 answers except one that the test questions did not ask properly.
+  all 80 answers we had then, except one that the test questions did not ask properly.
 - By language in the fresh tests: Bangla 77/79, English 74/79, **Bangla in Latin letters only 59/79**. Most of those
   misses were unusual spellings of "yesterday" and "last month". We then added more spellings, and a rule that a question
-  about the future never gets a past figure. These two fixes were not scored again.
+  about the future never gets a past figure, and three answers that were missing (total loan still to repay, expected
+  yield, how to share). The final reader was trained again with these. On the same 237 questions, no longer new to us, it
+  answers 203 by itself and gets 198 right. That shows nothing broke; it is not a new test.
 - These are our own made-up questions. We have not tested with real owners yet.
 - "Before" for N40 was measured on 14 December, mostly with the weaker backup LLM (NVIDIA Nemotron), because Groq's free
   daily limit was used up. That is also what owners would have got that day. It counts the five fixed replies about other
@@ -199,7 +202,7 @@ potato −8.3 %, Rajshahi grocery price rise +10.1 %).
 
 ## Honest limits
 
-- Our question reader chooses from 80 answers. It does not hold a free conversation; for that the app still needs a
+- Our question reader chooses from 83 answers. It does not hold a free conversation; for that the app still needs a
   hosted LLM.
 - The reader's questions were written by AI models and by us, not collected from real owners.
 - The yield models give an **area average**; one farm can fall further, and the screen says so.

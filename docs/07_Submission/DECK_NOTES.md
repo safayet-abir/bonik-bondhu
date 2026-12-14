@@ -30,7 +30,7 @@ instead of paperwork."* Never say "reduces defaults", "approved", "eligible", "c
   records"; news labelled "AI-classified — not confirmed".
 - **Proof:** receipts 19/20 amounts on 20 **synthetic** receipts (Groq, the live first choice; NVIDIA backup
   16/20); the advisor reads questions with **our own model** and code writes the answer: 210/237 on two
-  fresh tests (14 Dec; Bangla 77/79), and 19/20 and 29/30 on two older sets with every outside AI off. The questions are
+  fresh tests (14 Dec; Bangla 77/79), and 19/20 and 30/30 on two older sets with every outside AI off. The questions are
   ours, not real owners'. Outside AI (Groq → NVIDIA) helps when our model is unsure; the app still works with it off.
   News headlines: 32/40 with rules + AI vs 26/40 with keyword rules alone (40 real headlines, gold labels
   checked by a person, Groq; `backend/tests/ai/reports/F7_report.md`).
