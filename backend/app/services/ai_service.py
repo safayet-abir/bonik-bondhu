@@ -216,7 +216,7 @@ def parse_purpose(db: Session, user: User, profile: BusinessProfile, rid: uuid.U
 # --------------------------------------------------------------------------- advisor
 # Which question a wording means is the same for every owner, so a hosted model is asked once per wording (SUG-87). Holds only
 # a hash and the name of a row in answers.py. shortcut: in-process, emptied at 5,000 and at a restart
-_PICKED: dict[str, str | None] = {}
+_PICKED: dict[str, str] = {}
 
 
 def language(message: str, user: User) -> str:
@@ -259,7 +259,7 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
         raise _unavailable(extra={"help_topics": help_payload(tb, lang)})
     before = [t.text for t in data.history if t.role == "user"][-2:]
     wording = hashlib.sha256(json.dumps([tb.shop, " ".join(data.message.lower().split()), before]).encode()).hexdigest()
-    if _PICKED.get(wording) and (made := reader.write(tb, _PICKED[wording], data.message, lang)):
+    if wording in _PICKED and (made := reader.write(tb, _PICKED[wording], data.message, lang)):
         record(db, user, profile, "advisor", "fallback", tools=made[1])
         return {"reply": made[0], "language": lang, "tools_used": made[1], "grounded": True, "mode": "read"}
     _limit_check(db, user, profile, "advisor", extra={"help_topics": help_payload(tb, lang)})
@@ -273,7 +273,7 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
             continue
         if len(_PICKED) >= 5000:
             _PICKED.clear()
-        if base or got and "other" in got.text:  # an unreadable reply is not remembered
+        if base:  # "other" is not remembered: asked again, the same model often finds the row
             _PICKED[wording] = base
         made = reader.write(tb, base, data.message, lang) if base else None
         if made:

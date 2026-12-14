@@ -16,7 +16,7 @@ import logging
 import re
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import httpx
 
@@ -142,7 +142,10 @@ def providers(feature: str) -> list[Provider]:
     own = [Provider("own", s.OWN_AI_URL.rstrip("/"), s.OWN_AI_KEY, s.OWN_AI_MODEL, max(s.LLM_TIMEOUT_SECONDS, 45),
                     {"chat_template_kwargs": {"enable_thinking": False}})] \
         if feature == "advisor" and s.OWN_AI_URL else []
-    return own + [by_name[n] for n in order if by_name[n] is not None]
+    plist = own + [by_name[n] for n in order if by_name[n] is not None]
+    if small and groq and s.GROQ_SMALL_MODEL != s.GROQ_MODEL:  # small model's quota used up: the large one is right more often here than the next vendor (SUG-88)
+        plist.insert(plist.index(groq) + 1, replace(groq, model=s.GROQ_MODEL, extra={"reasoning_effort": "low"} if "gpt-oss" in s.GROQ_MODEL else {}))
+    return plist
 
 
 def image_part(data: bytes, mime: str) -> dict:

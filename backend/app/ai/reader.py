@@ -44,7 +44,7 @@ NEWS_KINDS = [(kind, re.compile(words, re.IGNORECASE)) for kind, words in (
 # "How much came in and how much went out?": both halves must be there, and nothing about loans, baki or one season
 MONEY_IN = re.compile(r"ঢুক|ঢোক|এসেছে|আসছে|আসলো?(?![ঀ-৿])|এলো?(?![ঀ-৿])|আসা|\b(?:dh[uo]k\w*|es[ec]+he\w*|ashs?chh?e|ash?lo|ashar?|(?:came|coming|come|money|cash) in)\b",
                       re.IGNORECASE)
-MONEY_OUT = re.compile(r"বের|বাইরে গে|গেছে|গেলো?(?![ঀ-৿])(?! মাস| সপ্তা)|যাওয়া|\b(?:ber|beri\w*|bair\w*|gech?e|g[ae]s[ei]|jaoa\w*|(?:went|going|go|money|cash) out)\b",
+MONEY_OUT = re.compile(r"খরচ|বের|বাইরে গে|গেছে|গেলো?(?![ঀ-৿])(?! মাস| সপ্তা)|যাওয়া|\b(?:khoro?ch\w*|ber|beri\w*|bair\w*|gech?e|g[ae]s[ei]|jaoa\w*|(?:went|going|go|money|cash) out)\b",
                        re.IGNORECASE)
 MONEY = re.compile(r"টাকা|\b(?:taka|tk|money|cash)\b", re.IGNORECASE)
 NOT_ALL = re.compile(r"ঋণ|লোন|কিস্তি|বাকি|বকেয়া|সরবরাহ|মৌসুম|ফসল|অনুমান|\b(?:loans?|rin|kisti|baki|suppliers?|season\w*|mousum\w*|crop|forecast|estimate)\b",

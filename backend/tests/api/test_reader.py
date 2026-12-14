@@ -96,7 +96,8 @@ def test_the_time_is_read_by_code(base, q, want) -> None:
     ("Last 7 days e koto taka dhukeche ar koto taka ber hoyeche?", "গত ৭ দিনে: "), ("গত ৭ দিনে কত টাকা ঢুকেছে আর কত টাকা বের হয়েছে?", "গত ৭ দিনে: "),
     ("How much money came in and went out in the last 7 days?", "In the last 7 days: "),
     ("Gat mashe dukane dhuke ashar taka ar baireye jaoar taka r ekta hisab dekhaben?", "গত মাসে: "),
-    ("এই মাসে কত টাকা এল আর কত গেল?", "এই মাসে এ পর্যন্ত: ")])
+    ("এই মাসে কত টাকা এল আর কত গেল?", "এই মাসে এ পর্যন্ত: "), ("Ei 8 soptah-e taka koto ashlo ar koto khorch holo?", "গত ৮ সপ্তাহে: "),
+    ("গত ৮ সপ্তাহে টাকা কতটা আসল আর কতটা খরচ হলো", "গত ৮ সপ্তাহে: ")])
 def test_money_in_and_out_needs_no_model_and_keeps_its_time(seeded, client, monkeypatch, q, want) -> None:  # noqa: F811
     use(monkeypatch)
     r = ask(client, demo_profile(client, "01900000001", "Rahim Store")["id"], q)
@@ -177,8 +178,7 @@ def test_short_jobs_use_the_small_model(monkeypatch) -> None:
     for k, v in {"LLM_PROVIDER": "groq", "GROQ_API_KEY": "q", "GEMINI_API_KEY": "", "NVIDIA_API_KEY": ""}.items():
         monkeypatch.setattr(s, k, v)
     for job in ("question_pick", "purpose_parse"):
-        p, = providers(job)
-        assert (p.model, p.extra) == (s.GROQ_SMALL_MODEL, {"reasoning_effort": "low"})
+        assert [(p.model, p.extra) for p in providers(job)] == [(m, {"reasoning_effort": "low"}) for m in (s.GROQ_SMALL_MODEL, s.GROQ_MODEL)]
     p, = providers("advisor")
     assert (p.model, p.extra) == (s.GROQ_MODEL, {})
 
