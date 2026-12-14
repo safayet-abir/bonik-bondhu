@@ -85,6 +85,10 @@ def extract(db: Session, user: User, profile: BusinessProfile, document_id: uuid
     if not plist:
         record(db, user, profile, "receipt_extraction", "fallback")
         raise _unavailable()
+    waiting = db.scalar(select(ExtractionDraft).where(ExtractionDraft.profile_id == profile.id, ExtractionDraft.document_id == doc.id,
+                                                      ExtractionDraft.status == "pending"))
+    if waiting:  # this photo was read already: no second AI call
+        return waiting, _known_supplier(db, profile, waiting)
     _limit_check(db, user, profile, "receipt_extraction")
     messages = [{"role": "user", "content": [{"type": "text", "text": extraction.PROMPT},
                                              image_part(document_service.path(doc).read_bytes(), doc.mime_type)]}]
@@ -119,10 +123,13 @@ def extract(db: Session, user: User, profile: BusinessProfile, document_id: uuid
            output_tokens=reply.output_tokens, latency_ms=reply.latency_ms)
     db.flush()
     db.refresh(draft)
+    return draft, _known_supplier(db, profile, draft)
+
+
+def _known_supplier(db: Session, profile: BusinessProfile, draft: ExtractionDraft) -> uuid.UUID | None:
     name = (draft.proposed.get("supplier_name") or {}).get("value")
-    matched = next((s.id for s in supplier_service.list_suppliers(db, profile, include_inactive=False)
-                    if name and s.display_name.strip().casefold() == name.strip().casefold()), None)
-    return draft, matched
+    return next((s.id for s in supplier_service.list_suppliers(db, profile, include_inactive=False)
+                 if name and s.display_name.strip().casefold() == name.strip().casefold()), None)
 
 
 def _draft(db: Session, profile: BusinessProfile, xid: uuid.UUID) -> ExtractionDraft:
@@ -205,6 +212,11 @@ def parse_purpose(db: Session, user: User, profile: BusinessProfile, rid: uuid.U
 
 
 # --------------------------------------------------------------------------- advisor
+# Which question a wording means is the same for every owner, so a hosted model is asked once per wording (SUG-87). Holds only
+# a hash and the name of a row in answers.py. shortcut: in-process, emptied at 5,000 and at a restart
+_PICKED: dict[str, str | None] = {}
+
+
 def language(message: str, user: User) -> str:
     if _BANGLA.search(message) or _BANGLISH.search(message):
         return "bn"
@@ -243,30 +255,43 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
     if not plist:
         record(db, user, profile, "advisor", "fallback")
         raise _unavailable(extra={"help_topics": help_payload(tb, lang)})
+    before = [t.text for t in data.history if t.role == "user"][-2:]
+    wording = hashlib.sha256(json.dumps([tb.shop, " ".join(data.message.lower().split()), before]).encode()).hexdigest()
+    if _PICKED.get(wording) and (made := reader.write(tb, _PICKED[wording], data.message, lang)):
+        record(db, user, profile, "advisor", "fallback", tools=made[1])
+        return {"reply": made[0], "language": lang, "tools_used": made[1], "grounded": True, "mode": "read"}
     _limit_check(db, user, profile, "advisor", extra={"help_topics": help_payload(tb, lang)})
     started = monotonic()
-    for p in [] if reader.names_a_supplier(tb, data.message) else plist:  # a hosted model says what is asked, code writes
+    skip = reader.names_a_supplier(tb, data.message) or wording in _PICKED
+    for p in [] if skip else providers("question_pick"):  # a hosted model says what is asked, code writes
         try:
-            base, got = reader.pick(p, data.message, tb.shop, [t.text for t in data.history if t.role == "user"])
+            base, got = reader.pick(p, data.message, tb.shop, before)
         except AIUnavailable:
             record(db, user, profile, "advisor", "error", p)
             continue
+        if len(_PICKED) >= 5000:
+            _PICKED.clear()
+        if base or got and "other" in got.text:  # an unreadable reply is not remembered
+            _PICKED[wording] = base
         made = reader.write(tb, base, data.message, lang) if base else None
         if made:
             record(db, user, profile, "advisor", "ok", p, input_tokens=got.input_tokens, output_tokens=got.output_tokens,
                    latency_ms=got.latency_ms, tools=made[1])
             return {"reply": made[0], "language": lang, "tools_used": made[1], "grounded": True, "mode": "read"}
+        if got:
+            record(db, user, profile, "advisor", "ok", p, input_tokens=got.input_tokens, output_tokens=got.output_tokens,
+                   latency_ms=got.latency_ms)
         break  # nothing on our list: the hosted model answers with the tools, as before
     fill = {"activity": "shop" if tb.shop else "crop farm", "language": "Bangla" if lang == "bn" else "English",
             "today": tb.today.isoformat()}
-    history = [t.model_dump() for t in data.history][-12:]
+    history = [t.model_dump() for t in data.history][-4:]  # two turns: every round sends them again
     ans = ok = None
     for p in plist:
         if monotonic() - started > ADVISOR_SECONDS:
             break
         system = (advisor.PROMPT_OWN if p.name == "own" else advisor.PROMPT).format(**fill)
         try:
-            specs, run = (own_view.specs(tb), partial(own_view.run, tb)) if p.name == "own" else (tb.specs(), tb.run)
+            specs, run = (own_view.specs(tb), partial(own_view.run, tb)) if p.name == "own" else (reader.tools_for(tb, data.message), tb.run)
             got = advisor.run(p, system, history, data.message, specs, run)
         except AIUnavailable:
             record(db, user, profile, "advisor", "error", p)

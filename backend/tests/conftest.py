@@ -87,8 +87,9 @@ def clean_db(migrated_db: str) -> Iterator[str]:
     auth_flood_limiter.reset()
     from app.services.lender_service import access_request_limiter
     access_request_limiter.reset()
-    from app.services import price_risk_service
+    from app.services import ai_service, price_risk_service
     price_risk_service.set_table(None)  # default: assumed 15% (golden D1/D3); tests opt in to a table
+    ai_service._PICKED.clear()
     from app.services import yield_risk_service
     yield_risk_service.set_table(None)  # default: assumed 20% (golden D3)
     from app.ai import news_model
