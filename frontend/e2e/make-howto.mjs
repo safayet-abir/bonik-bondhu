@@ -1,5 +1,6 @@
 // Records the short silent how-to clips shown at the bottom of the owner pages (SUG-85): the real app at phone
-// size, with a pointer and one line of Bangla at the spot where the owner has to tap or type.
+// size, with a pointer and one line of Bangla at the spot where the owner has to tap or type. At most 15 seconds:
+// only the steps that matter are shown, the rest is filled in a cut, and the clip ends on the result.
 // Needs a LOCAL server on the built app with AI on, after `python -m app.cli reset-demo`, and ffmpeg on PATH.
 // It registers sample owners (e2e.*@example.com): remove them with `python -m app.cli delete-test-owners --yes`.
 //
@@ -130,7 +131,7 @@ async function film(page, name, run) {
     await page.waitForTimeout(after);
   };
   await roll();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(150); // straight to the point
   try {
     await run({ page, at, cut, hold: (ms) => page.waitForTimeout(ms) });
   } finally {
@@ -138,6 +139,7 @@ async function film(page, name, run) {
     await camera;
   }
   const end = frames.at(-1)[1] + 0.1;
+  if (end > 15) throw new Error(`${end.toFixed(1)} s is too long: people skip it`);
   const list = frames.map(([f, t], i) => `file '${f}'\nduration ${Math.max(0.001, (frames[i + 1]?.[1] ?? end) - t).toFixed(4)}`);
   writeFileSync(join(dir, "list.txt"), `${list.join("\n")}\nfile '${frames.at(-1)[0]}'\n`);
   const mp4 = join(out, `${name}.mp4`);
@@ -208,16 +210,16 @@ const CLIPS = {
   start: { path: "/register", run: async (c) => {
     const phone = `019${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
     const pw = `Bazar-${Math.random().toString(36).slice(2, 6)}`;
-    await c.at(label(c, "পুরো নাম"), "আপনার নাম লিখুন", { type: "নমুনা মালিক", read: 1000 });
-    await c.at(label(c, "মোবাইল নম্বর"), "মোবাইল নম্বর ও ইমেইল দিন", { tap: false });
+    await c.at(label(c, "পুরো নাম"), "আপনার নাম লিখুন", { type: "নমুনা মালিক", read: 900 });
+    await c.at(label(c, "মোবাইল নম্বর"), "মোবাইল নম্বর ও ইমেইল দিন", { tap: false, read: 1100, after: 200 });
     await c.cut(async () => { await label(c, "মোবাইল নম্বর").fill(phone); await label(c, "ইমেইল").fill(`e2e.${phone}@example.com`); });
-    await c.at(label(c, "পাসওয়ার্ড"), "একটা পাসওয়ার্ড বানান", { type: pw, read: 1000 });
-    await c.at(btn(c, "অ্যাকাউন্ট খুলুন"), "এখানে চাপুন", { read: 900 });
+    await c.at(label(c, "পাসওয়ার্ড"), "একটা পাসওয়ার্ড বানান", { type: pw, read: 900 });
+    await c.at(btn(c, "অ্যাকাউন্ট খুলুন"), "এখানে চাপুন", { read: 700, after: 200 });
     await c.cut(async () => {
       await text(c, "অ্যাকাউন্ট খোলা হয়েছে").waitFor();
       await label(c, "পাসওয়ার্ড").fill(pw);
     });
-    await c.at(btn(c, "লগইন করুন"), "পাসওয়ার্ড দিয়ে লগইন করুন", { after: 900 });
+    await c.at(btn(c, "লগইন করুন"), "পাসওয়ার্ড দিয়ে লগইন করুন", { read: 1000, after: 900 });
   } },
   profile: { who: shop, path: "/profiles/new", run: async (c) => {
     await c.at(label(c, "ব্যবসার নাম"), "ব্যবসার নাম লিখুন", { type: "নমুনা স্টোর" });
@@ -233,9 +235,9 @@ const CLIPS = {
   } },
   baki: { who: shop, path: "home", run: async (c) => {
     await c.at(btn(c, "বাকিতে বিক্রি"), "বাকিতে দিলে এখানে চাপুন");
-    await c.at(label(c, "পরিমাণ (টাকা)"), "কত টাকা বাকি, লিখুন", { type: "১২০০", read: 1100 });
-    await c.at(label(c, "নোট (ইচ্ছা হলে)"), "কে নিল, নোটে লিখুন", { type: "রহিম ভাই", read: 1100 });
-    await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 800 });
+    await c.at(label(c, "পরিমাণ (টাকা)"), "কত টাকা বাকি, লিখুন", { type: "১২০০", read: 900 });
+    await c.at(label(c, "নোট (ইচ্ছা হলে)"), "কে নিল, নোটে লিখুন", { type: "রহিম ভাই", read: 900 });
+    await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 600, after: 200 });
     await c.cut(() => go(c.page, shop, "entries/new"));
     await c.at(btn(c, "বাকি আদায়"), "পরে টাকা পেলে এখানে চাপুন", { after: 900 });
   } },
@@ -248,18 +250,19 @@ const CLIPS = {
     await c.at(btn(c, "সরবরাহকারী যোগ করুন"), "এখানে চাপুন", { read: 1000 });
     await c.at(label(c, "সরবরাহকারীর নাম"), "যার কাছ থেকে মাল কেনেন", { type: "সাভার তেল ঘর" });
     await c.at(label(c, "কী মাল দেন?"), "কী মাল দেন, লিখুন", { type: "তেল", read: 1000 });
-    await c.at(label(c, "জেলা"), "কোন জেলার, লিখুন", { type: "ঢাকা", read: 1000 });
-    await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 800, after: 1300 });
+    await c.cut(() => label(c, "জেলা").first().fill("ঢাকা"));
+    await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 700 });
+    await c.at(text(c, "সাভার তেল ঘর"), "হয়ে গেছে!", { tap: false, read: 1100, after: 200 });
   } },
   debt: { who: shop, path: "debts", run: async (c) => {
     await c.at(btn(c, "ঋণ যোগ করুন"), "ঋণ থাকলে এখানে চাপুন", { read: 1100 });
-    await c.at(label(c, "নাম বা নোট"), "কার ঋণ, লিখুন", { type: "সমিতির ঋণ", read: 1000 });
-    await c.cut(() => label(c, "শুরুতে কত ঋণ নিয়েছিলেন (Tk)").fill("20000"));
+    await c.cut(async () => { await label(c, "নাম বা নোট").fill("সমিতির ঋণ"); await label(c, "শুরুতে কত ঋণ নিয়েছিলেন (Tk)").fill("20000"); });
     await c.at(label(c, "এখনও শোধ বাকি (Tk)"), "আর কত শোধ বাকি", { type: "৮০০০", read: 1000 });
     await c.at(label(c, "কিস্তি (Tk)"), "প্রতি কিস্তি কত টাকা", { type: "১০০০", read: 1000 });
     await c.cut(() => label(c, "পরের কিস্তির তারিখ").fill(day(6)));
-    await c.at(label(c, "পরের কিস্তির তারিখ"), "পরের কিস্তি কবে", { tap: false, read: 1000 });
-    await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 800, after: 1300 });
+    await c.at(label(c, "পরের কিস্তির তারিখ"), "পরের কিস্তি কবে", { tap: false, read: 900, after: 200 });
+    await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 700 });
+    await c.at(text(c, "সমিতির ঋণ"), "হয়ে গেছে!", { tap: false, read: 1100, after: 200 });
   } },
   forecast: { who: shop, path: "more", run: async (c) => {
     await c.at(c.page.getByRole("link", { name: /পূর্বাভাস/ }), "এখানে চাপুন");
@@ -268,8 +271,8 @@ const CLIPS = {
   } },
   loan: { who: shop, path: "financing/new", run: async (c) => {
     await c.at(label(c, "কত টাকা চান?"), "কত টাকা দরকার", { type: "৬০০০০", read: 900 });
-    await c.at(label(c, "কী কাজে লাগবে?"), "কী কাজে লাগবে", { type: "চাল-ডাল কিনব", read: 900 });
     await c.cut(async () => {
+      await label(c, "কী কাজে লাগবে?").fill("চাল-ডাল কিনব");
       await btn(c, "পরের ধাপ").click();
       await label(c, "জিনিসের নাম").fill("চালের বস্তা");
       await label(c, "পরিমাণ").first().fill("20");
@@ -282,24 +285,22 @@ const CLIPS = {
       await btn(c, "পরের ধাপ").click();
       await c.page.waitForURL(/step\/3$/);
       await zeros(c);
-    });
-    await c.at(label(c, /এখন হাতে কত টাকা আছে/), "হাতে কত টাকা আছে", { type: "১৫০০০", read: 900 });
-    await c.cut(async () => {
+      await label(c, /এখন হাতে কত টাকা আছে/).fill("15000");
       await toStep5(c);
       await label(c, "প্রথম কিস্তির তারিখ").fill(day(8));
       await label(c, "মোট সুদ + ফি (টাকা)").fill("4000");
       await label(c, /সবসময় হাতে রাখতে হবে/).fill("5000");
     });
     await c.at(label(c, "কিস্তির সংখ্যা"), "কয় কিস্তিতে শোধ করবেন", { type: "৮", read: 1000 });
-    await c.at(btn(c, "যাচাই করুন"), "এখানে চাপুন", { read: 800 });
-    await c.page.waitForURL(/\/assessment\//);
+    await c.at(btn(c, "যাচাই করুন"), "এখানে চাপুন", { read: 800, after: 0 });
+    await c.cut(() => text(c, "এটি ঋণ অনুমোদন নয়").waitFor()); // no blank page while it loads
     await c.at(text(c, "এটি ঋণ অনুমোদন নয়"), "ফল দেখুন। সিদ্ধান্ত ঋণদাতার", { tap: false, read: 1900 });
   } },
   result: { who: shop, path: async () => { await shopCheck(); return "financing"; }, run: async (c) => {
     await c.at(c.page.locator("main ul a"), "আপনার যাচাইয়ে চাপুন");
     await c.at(text(c, "এটি ঋণ অনুমোদন নয়"), "কিস্তি দিতে পারবেন কি না, দেখুন", { tap: false, read: 1800 });
-    await c.at(tab(c, /^ঝুঁকি/), "কী সমস্যা হতে পারে, দেখুন", { after: 1500 });
-    await c.at(tab(c, /^খবর/), "আপনার এলাকার খবর দেখুন", { after: 1500 });
+    await c.at(tab(c, /^ঝুঁকি/), "কী সমস্যা হতে পারে, দেখুন", { after: 1200 });
+    await c.at(tab(c, /^খবর/), "আপনার এলাকার খবর দেখুন", { after: 1200 });
   } },
   share: { who: shop, path: async () => {
     await shopCheck();
@@ -314,29 +315,30 @@ const CLIPS = {
   }, run: async (c) => {
     await c.at(btn(c, "কোড কপি"), "এই কোড ঋণদাতাকে দিন");
     await c.at(btn(c, "অনুমতি দিন"), "অনুরোধ এলে এখানে চাপুন");
-    await c.at(btn(c, /^(৭|7) দিন$/), "কত দিন দেখবে, বেছে নিন", { read: 1100 });
-    await c.at(btn(c, "অনুমতি দিন").last(), "রাজি থাকলে এখানে চাপুন", { read: 1000, after: 1200 });
-    await c.at(btn(c, "শেয়ার বন্ধ করুন"), "যেকোনো সময় বন্ধ করতে পারবেন", { tap: false, read: 1700 });
+    await c.at(btn(c, /^(৭|7) দিন$/), "কত দিন দেখবে, বেছে নিন", { read: 1000 });
+    await c.at(btn(c, "অনুমতি দিন").last(), "রাজি থাকলে এখানে চাপুন", { read: 900, after: 700 });
+    await c.at(btn(c, "শেয়ার বন্ধ করুন"), "যেকোনো সময় বন্ধ করতে পারবেন", { tap: false, read: 1500 });
   } },
   ask: { who: shop, path: "advisor", run: (c) => ask(c, "এই মাসে কত বিক্রি হলো?") },
   // both
   photo: { who: shop, path: "photo", run: async (c) => {
     await c.at(text(c, "ছবি তুলুন বা বেছে নিন"), "রসিদের ছবি তুলুন", { tap: false });
     await c.cut(() => c.page.locator("input[type=file]").setInputFiles({ name: "receipt.jpg", mimeType: "image/jpeg", buffer: readFileSync(receipt) }));
-    await c.hold(700);
-    await c.at(c.page.getByRole("checkbox"), "AI-কে পড়তে অনুমতি দিন");
+    await c.hold(500);
+    await c.at(c.page.getByRole("checkbox"), "AI-কে পড়তে অনুমতি দিন", { read: 1000 });
     await c.at(btn(c, "AI দিয়ে পড়ুন"), "এখানে চাপুন", { read: 900, after: 200 });
     await c.cut(() => c.page.waitForURL(/draft=/, { timeout: 90_000 }));
     const read = Number(await label(c, "পরিমাণ (টাকা)").inputValue());
     if (read !== Number(total)) throw new Error(`AI read ${read}, the receipt says ${total}: do not teach that`);
     await c.at(label(c, "পরিমাণ (টাকা)"), "টাকা ঠিক আছে কি না, মিলিয়ে নিন", { tap: false, read: 1700 });
-    await c.at(btn(c, SAVE), "ঠিক থাকলে এখানে চাপুন", { after: 1300 });
+    await c.at(btn(c, SAVE), "ঠিক থাকলে এখানে চাপুন", { read: 900, after: 1100 });
   } },
   fix: { who: shop, path: "entries", run: async (c) => {
-    await c.at(c.page.locator("main ul a"), "ভুল এন্ট্রিতে চাপুন");
-    await c.at(btn(c, "ভুল হয়েছে? বাতিল করুন"), "এখানে চাপুন", { read: 900 });
+    await c.at(c.page.locator("main ul a"), "ভুল এন্ট্রিতে চাপুন", { read: 1000 });
+    await c.at(btn(c, "ভুল হয়েছে? বাতিল করুন"), "এখানে চাপুন", { read: 700 });
     await c.at(label(c, "কেন বাতিল করছেন?"), "কারণ লিখুন", { type: "ভুল টাকা লিখেছি", read: 900 });
-    await c.at(btn(c, "এন্ট্রি বাতিল করুন"), "বাতিল করে ঠিকটা আবার লিখুন", { after: 1500 });
+    await c.at(btn(c, "এন্ট্রি বাতিল করুন"), "এখানে চাপুন", { read: 700 });
+    await c.at(text(c, "কারণ: ভুল টাকা লিখেছি"), "বাতিল! এবার ঠিকটা লিখুন", { tap: false, read: 1300, after: 200 });
   } },
   // farm
   market: { who: farm, path: "home", run: async (c) => {
@@ -349,15 +351,13 @@ const CLIPS = {
   season: { who: farm, path: "home", run: async (c) => {
     await c.at(btn(c, "নতুন মৌসুম"), "এখানে চাপুন", { read: 900 });
     await c.at(c.page.getByLabel("ফসল", { exact: true }), "কী চাষ করবেন", { type: "আলু", read: 1000 });
-    await c.at(btn(c, "শীতের সবজি"), "মৌসুম বেছে নিন", { read: 900 });
-    await c.cut(() => c.page.getByLabel("একক", { exact: true }).selectOption("decimal"));
+    await c.cut(async () => { await btn(c, "শীতের সবজি").click(); await c.page.getByLabel("একক", { exact: true }).selectOption("decimal"); });
     await c.at(label(c, "জমির পরিমাণ"), "কতটুকু জমি", { type: "৫০", read: 900 });
     await c.cut(async () => {
       await label(c, "বপনের তারিখ").fill(day(2));
       await label(c, "ফসল তোলার তারিখ").fill(day(92));
       for (const [i, v] of ["3500", "4200", "5000", "18", "22", "26"].entries()) await c.page.getByLabel(/^(কম|সম্ভাব্য|বেশি)$/).nth(i).fill(v);
     });
-    await c.at(label(c, "ফসল তোলার তারিখ"), "কবে ফসল তুলবেন", { tap: false, read: 1000 });
     await c.at(c.page.getByLabel("কম", { exact: true }), "কত কেজি হতে পারে", { tap: false, read: 1100 });
     await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 800, after: 1300 });
   } },
@@ -368,9 +368,9 @@ const CLIPS = {
     await c.at(text(c, "দেওয়া হয়েছে"), "হয়ে গেছে!", { tap: false, read: 1200 });
   } },
   loan_farm: { who: farm, path: "financing/new", run: async (c) => {
-    await c.at(label(c, "কত টাকা চান?"), "কত টাকা দরকার", { type: "২২৫০০", read: 900 });
-    await c.at(label(c, "কী কাজে লাগবে?"), "কী কাজে লাগবে", { type: "সার আর সেচ", read: 900 });
+    await c.at(label(c, "কত টাকা চান?"), "কত টাকা দরকার", { type: "১৮০০০", read: 900 });
     await c.cut(async () => {
+      await label(c, "কী কাজে লাগবে?").fill("সার আর সেচ");
       await label(c, "মৌসুম").selectOption(season);
       await btn(c, "পরের ধাপ").click();
       await btn(c, "যোগ").first().waitFor();
@@ -382,9 +382,7 @@ const CLIPS = {
       await btn(c, "পরের ধাপ").click();
       await c.page.waitForURL(/step\/3$/);
       await zeros(c);
-    });
-    await c.at(label(c, /এখন হাতে কত টাকা আছে/), "হাতে কত টাকা আছে", { type: "২৫০০০", read: 900 });
-    await c.cut(async () => {
+      await label(c, /এখন হাতে কত টাকা আছে/).fill("25000");
       await toStep5(c);
       await btn(c, "এককালীন").click();
       await label(c, "মোট সুদ + ফি (টাকা)").fill("1500");
@@ -392,15 +390,15 @@ const CLIPS = {
       await label(c, "শোধের তারিখ").fill(day(70));
     });
     await c.at(label(c, "শোধের তারিখ"), "ফসল বেচে কবে শোধ করবেন", { tap: false, read: 1200 });
-    await c.at(btn(c, "যাচাই করুন"), "এখানে চাপুন", { read: 800 });
-    await c.page.waitForURL(/\/assessment\//);
+    await c.at(btn(c, "যাচাই করুন"), "এখানে চাপুন", { read: 800, after: 0 });
+    await c.cut(() => text(c, "এটি ঋণ অনুমোদন নয়").waitFor()); // no blank page while it loads
     await c.at(text(c, "এটি ঋণ অনুমোদন নয়"), "ফল দেখুন। সিদ্ধান্ত ঋণদাতার", { tap: false, read: 1900 });
   } },
   ask_farm: { who: farm, path: "advisor", run: (c) => ask(c, "ধানে এ পর্যন্ত কত টাকা খরচ করেছি?") },
   harvest: { who: farm, path: `seasons/${season}`, run: async (c) => {
     await c.at(btn(c, "ফসল তোলা লিখুন"), "ফসল তুলে এখানে চাপুন");
-    await c.at(label(c, "আসল ফলন (কেজি)"), "কত কেজি পেলেন, লিখুন", { type: "৩১০০", read: 1100 });
-    await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 800 });
+    await c.at(label(c, "আসল ফলন (কেজি)"), "কত কেজি পেলেন, লিখুন", { type: "৩১০০", read: 1000 });
+    await c.cut(async () => { await btn(c, SAVE).click(); await btn(c, "বিক্রি লিখুন").first().waitFor(); });
     await c.at(btn(c, "বিক্রি লিখুন"), "বেচলে এখানে চাপুন", { read: 1100 });
     await c.at(label(c, "পরিমাণ (টাকা)"), "কত টাকায় বেচলেন", { type: "৯৯২০০", read: 1000 });
     await c.at(btn(c, SAVE), "এখানে চাপুন", { read: 800, after: 1300 });
