@@ -24,7 +24,7 @@ from ..engine.concentration import pct
 from ..engine.money import ZERO, money
 from ..engine.schedules import horizon_end
 from ..services import (
-    assessment_service, debt_service, economy_service, financing_service, forecast_service, ledger_service,
+    assessment_service, debt_service, economy_service, financing_service, forecast_service, ledger_service, market_service,
     season_service, summary_service, supplier_service,
 )
 from ..services.snapshot_service import _scrub, name_patterns, supplier_labels
@@ -95,6 +95,12 @@ SPECS = {
                                  "(inflation, lending interest rate, GDP growth, private credit), with year and "
                                  "source; plus, if a financing check can run, what happens if prices keep rising "
                                  "at last year's inflation."),
+    "get_market_prices": _spec("get_market_prices", "Government daily list of market prices (Department of Agricultural "
+                               "Marketing): wholesale and retail price of a goods by district, with the list's date and "
+                               "the change from a week before. Use it for any question about the market price of goods.",
+                               {"item": {"type": "string", "description": "goods in the owner's own words, e.g. আলু; "
+                                         "leave out for the farmer's own crops"},
+                                "district": {"type": "string", "description": "only if the owner names one"}}),
     "get_help": _spec("get_help", "Plain explanation of a term or screen.",
                       {"topic": {"type": "string", "enum": [h["key"] for h in HELP]}}),
 }
@@ -268,6 +274,33 @@ class Toolbox:
             out["inflation_whatif"] = {"price_rise_pct": w["price_rise_pct"], "days": w["days"],
                                        "covered": w["result"]["covered"],
                                        "label": "what-if only, does not change the result"}
+        return out
+
+    def _get_market_prices(self, item: str = "", district: str = "") -> dict:
+        d = market_service.lookup(self.db, self.p, str(item), str(district), self.today)
+        bn = self.lang == "bn"
+
+        def price(p: dict | None) -> dict | None:
+            if p is None:
+                return None
+            out = {"low": p["low"], "high": p["high"], "unit": p["unit_bn" if bn else "unit_en"],
+                   "change_from_a_week_before_pct": p["change_pct"]}
+            if p["per_kg"]:  # farmers sell by the maund
+                out["maund_40kg"] = {"low": _m(Decimal(p["low"]) * 40), "high": _m(Decimal(p["high"]) * 40)}
+            return out
+
+        place = d["district"]["name_bn" if bn else "name_en"] if d["district"] else None
+        out = {"goods": [{"name": r["name_bn" if bn else "name_en"],
+                          "place": place if r["scope"] == "district" else "country average",
+                          "list_date": (d["price_date"] if r["scope"] == "district" else d["national_date"]).isoformat(),
+                          "wholesale": price(r["wholesale"]), "retail": price(r["retail"])} for r in d["rows"]],
+               "source": "Department of Agricultural Marketing, government daily list", "screen": "Government market prices",
+               "label": "the list of that date, not a live price; the owner's own market may differ"}
+        if not out["goods"]:
+            out["note"] = "not in the government list, or no goods named: ask which goods"
+        if d["plan"]:
+            out["own_planned_price_per_kg"] = {"expected": d["plan"]["expected"],
+                                               "compared_with_wholesale": d["plan"]["position"]}
         return out
 
     def _get_help(self, topic: str = "") -> dict:

@@ -4,6 +4,7 @@ Built only from tool data, so every number is grounded by construction."""
 from __future__ import annotations
 
 import re
+import unicodedata
 from decimal import Decimal
 
 from .grounding import BN_DIGITS
@@ -14,12 +15,14 @@ QUICK = ("next_week_installments", "money_this_month", "forecast_status", "asses
 TOOL_FOR = {"get_upcoming_installments": "next_week_installments", "get_money_summary": "money_this_month",
             "get_latest_forecast": "forecast_status", "get_latest_assessment": "assessment_status",
             "get_scenarios": "assessment_status", "get_supplier_dependency": "supplier_dependency",
-            "get_news_signals": "news_latest", "get_economy_context": "economy"}
+            "get_news_signals": "news_latest", "get_economy_context": "economy", "get_market_prices": "market_prices"}
 # The model answered without opening the records and failed the check: pick the fixed answer from the question's words.
 ASKED = [(key, re.compile(words, re.IGNORECASE)) for key, words in (
     ("next_week_installments", r"কিস্তি|\bkisti\b|\binstal?lments?\b"),
     ("supplier_dependency", r"সরবরাহকারী|মহাজন|\bsuppliers?\b"),
     ("news_latest", r"খবর|\bkhobor\b|\bnews\b"),
+    ("market_prices", r"বাজার\s?দর|(?:দাম|দর) (?:এখন |আজ )?কত|কত (?:দাম|দর)|দাম কি\b|\bdam koto\b|\bkoto dam\b|\bmarket prices?\b|"
+                      r"\bprice of\b|বেচব|বেচলে|\b(?:bechbo|bechle)\b|\bsell (?:now|today|my)\b"),
     ("money_this_month", r"বিক্রি|খরচ|\bbikri\b|\bkhoroch\b|\bsales\b|\bexpenses?\b"))]
 OTHER_PERIOD = re.compile(r"গত |আগের|\b(?:last|previous|goto|ager)\b", re.IGNORECASE)  # the fixed answers are about now
 TITLES = {
@@ -37,6 +40,37 @@ STATUS = {
     "not_affordable_base_case": ("সাবধানী হিসাবে প্রস্তাবিত কিস্তি আপনার নগদ টাকায় মিলছে না",
                                  "in the careful case your proposed payments do not fit your cash"),
     "insufficient_information": ("কিছু তথ্য বাকি আছে", "some information is missing"),
+}
+
+
+# Another business or person named in the question (14 Dec: the model put that name on the owner's own figures).
+# shortcut: shop words + common first names; another name still goes to the model, whose prompt says the same
+_SHOP = (r"(?:store|shop|farm|tailoring|bitan|bhandar|khet|traders|enterprise|mart|স্টোর|ভান্ডার|ভাণ্ডার|বিতান|ট্রেডার্স|"
+         r"এন্টারপ্রাইজ|টেইলার্স|টেইলারিং)")
+_GENERAL = {"my", "the", "this", "our", "your", "a", "new", "any", "amar", "ei", "আমার", "আমাদের", "এই", "নিজের", "আপনার", "একটা",
+            "rice", "crop", "paddy", "grocery", "মুদি", "dhan", "sobji", "ধান", "সবজি"}
+_NAMES = (r"(?:rahim|karim|selina|hasan|jamal|monir|abdul|rokeya|nasima|kamal|salam|rafiq|jahangir|alam|shafiq|fatema|"
+          r"রহিম|করিম|সেলিনা|হাসান|জামাল|মনির|আব্দুল|আবদুল|রোকেয়া|নাসিমা|কামাল|সালাম|রফিক|জাহাঙ্গীর|আলম|শফিক|ফাতেমা)")
+_RECORDS = (r"(?:sales?|loans?|income|profit|kisti|instal?lments?|suppliers?|bikri|হিসাব|বিক্রি|বেচে|ঋণ|আয়|লাভ|কিস্তি|দোকান|খামার|"
+            r"খেত|সরবরাহকারী|store|shop|farm|khet|dokan)")
+_OTHER_SHOP = re.compile(rf"([^\s,.?!।]+)\s+{_SHOP}(?![a-z])", re.IGNORECASE)
+_OTHER_PERSON = re.compile(rf"(?<!\w){_NAMES}(?:'s|’s|ের|র|er)?(?![\w\u0980-\u09FF]).{{0,40}}{_RECORDS}", re.IGNORECASE)
+_FROM = re.compile(r"থেকে|কাছে|\bfrom\b|\btheke\b", re.IGNORECASE)  # buying from a named shop is the owner's own record
+
+
+def asks_about_other(question: str, own_name: str) -> bool:
+    q = unicodedata.normalize("NFC", question)
+    q = re.sub(re.escape(unicodedata.normalize("NFC", own_name)), " ", q, flags=re.IGNORECASE)
+    if _FROM.search(q):
+        return False
+    return any(m[1].casefold() not in _GENERAL for m in _OTHER_SHOP.finditer(q)) or bool(_OTHER_PERSON.search(q))
+
+
+ONLY_YOURS = {
+    "bn": "আমি শুধু এই হিসাবটাই দেখতে পাই: {name}। অন্য কারও দোকান বা খামারের তথ্য আমি দেখতে পাই না, দেখাতেও পারি না। "
+          "নিজের হিসাব জানতে \"আমার\" লিখে জিজ্ঞেস করুন, যেমন: এই মাসে আমার বিক্রি কত?",
+    "en": "I can only see this business: {name}. I cannot see or show anyone else's shop or farm. "
+          "To ask about your own records, write \"my\", for example: what are my sales this month?",
 }
 
 
@@ -75,8 +109,68 @@ def _n(x: int | str, lang: str) -> str:
     return s.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")) if lang == "bn" else s
 
 
-def answer(key: str, tb: Toolbox, lang: str) -> str:
+def _range(p: dict, lang: str) -> str:
+    return tk(p["low"], lang) + ("" if p["low"] == p["high"] else "–" + tk(p["high"], lang).removeprefix("Tk "))
+
+
+SELL = re.compile(r"বেচ|\bbech\w*|\bsell", re.IGNORECASE)
+
+
+def market(d: dict, lang: str, question: str = "") -> str:
+    """Market prices, written by code from the government list only, with its place and date."""
     bn = lang == "bn"
+    if d.get("error"):
+        return ("সরকারি বাজারদরের সাইট এখন সাড়া দিচ্ছে না। কিছুক্ষণ পরে আবার জিজ্ঞেস করুন।" if bn
+                else "The government price site is not answering now. Please ask again later.")
+    if not d["goods"]:
+        return ("সরকারি তালিকায় এই পণ্য পাইনি। পণ্যের নাম লিখে আবার জিজ্ঞেস করুন, যেমন: আলুর দাম কত?" if bn
+                else "I did not find these goods in the government list. Ask again with the name, for example: price of potato?")
+
+    def where(g: dict) -> str:
+        place = ("সারা দেশের গড়" if bn else "country average") if g["place"] == "country average" else g["place"]
+        return f"{place}, {_n('-'.join(reversed(g['list_date'].split('-'))), lang)}"
+
+    def one(g: dict, kind: str, word: str) -> str | None:
+        p = g[kind]
+        if not p:
+            return None
+        maund = p.get("maund_40kg")
+        unit = ("কেজি" if bn else "kg") if maund else p["unit"]
+        text = f"{word} {unit} {_range(p, lang)}"
+        if maund and kind == "wholesale":
+            text += f" ({'মণ' if bn else 'maund of 40 kg'} {_range(maund, lang)})"
+        pct = Decimal(p["change_from_a_week_before_pct"] or 0)
+        if pct:
+            n = _n(str(abs(pct)), lang)
+            text += (f", ৭ দিন আগের চেয়ে {n}% {'বেশি' if pct > 0 else 'কম'}" if bn
+                     else f", {n}% {'higher' if pct > 0 else 'lower'} than a week before")
+        return text
+
+    head = where(d["goods"][0])
+    lines = [f"কৃষি বিপণন অধিদপ্তরের তালিকা ({head}):" if bn
+             else f"List of the Department of Agricultural Marketing ({head}):"]
+    for g in d["goods"]:
+        parts = [x for x in (one(g, "wholesale", "পাইকারি" if bn else "wholesale"),
+                             one(g, "retail", "খুচরা" if bn else "retail")) if x]
+        lines.append(f"• {g['name']}: {'; '.join(parts)}" + ("" if where(g) == head else f" [{where(g)}]"))
+    plan = d.get("own_planned_price_per_kg")
+    if plan:
+        word = {"above": ("বেশি", "above"), "below": ("কম", "below"), "within": ("মধ্যেই", "within")}[plan["compared_with_wholesale"]]
+        mine = tk(plan["expected"], lang)
+        lines.append((f"আপনি ধরেছিলেন কেজি {mine}: পাইকারি দামের " + ("মধ্যেই আছে।" if word[0] == "মধ্যেই" else f"চেয়ে {word[0]}।")) if bn
+                     else f"You planned {mine} per kg: {word[1]} the wholesale price.")
+    lines.append("আপনার হাটে দাম আলাদা হতে পারে।" if bn else "Your own market may differ.")
+    if SELL.search(question):
+        lines.append("কখন বেচবেন সেটা আপনার সিদ্ধান্ত; দাম পরে বাড়বে না কমবে তা আমি বলতে পারি না।" if bn
+                     else "When to sell is your decision; I cannot say whether the price will rise or fall.")
+    return "\n".join(lines)
+
+
+def answer(key: str, tb: Toolbox, lang: str, question: str = "") -> str:
+    """question: only the market answer needs it (which goods, which district)."""
+    bn = lang == "bn"
+    if key == "market_prices":
+        return market(tb.data("get_market_prices", {"item": question}), lang, question)
     if key == "next_week_installments":
         d = tb.data("get_upcoming_installments", {"days": 7})
         if d.get("error"):

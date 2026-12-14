@@ -46,4 +46,4 @@ class AdvisorOut(BaseModel):
     language: str
     tools_used: list[str]
     grounded: bool
-    mode: Literal["llm", "template"]
+    mode: Literal["llm", "template", "list", "help"]

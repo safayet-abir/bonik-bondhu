@@ -11,7 +11,7 @@ import { StatusBanner } from "../../components/StatusBanner";
 import type { Lang } from "../../i18n";
 import { useActiveProfile } from "../../state/ActiveProfile";
 
-type Msg = { role: "user" | "assistant"; text: string; mode?: "llm" | "template" | "help" };
+type Msg = { role: "user" | "assistant"; text: string; mode?: "llm" | "template" | "list" | "help" };
 const MAX_HISTORY = 12; // ≤ 6 turns, kept only in this page (the server stores no chat text)
 
 /** SCR-O15 Advisor (FR-ADV-01..08). Answers come only from this profile's

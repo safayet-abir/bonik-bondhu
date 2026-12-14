@@ -25,7 +25,7 @@ export function LanguageSwitch({ large = false, tone = "plate" }: { large?: bool
 
   function choose(lang: Lang) {
     setLanguage(lang);
-    if (me && me.preferred_language !== lang) {
+    if (me && lang !== current) {
       void api("/auth/me", { method: "PATCH", body: { preferred_language: lang } }).catch(() => undefined);
     }
   }

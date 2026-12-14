@@ -57,8 +57,24 @@ try {
   await page.getByRole("button", { name: "EN", exact: true }).first().click();
   await page.getByRole("heading", { name: "Government market prices" }).waitFor();
   await shot("04-shop-english");
+  const saved = page.waitForResponse((r) => r.url().endsWith("/auth/me") && r.request().method() === "PATCH");
   await page.getByRole("button", { name: /^বাং/ }).first().click();
   await page.getByRole("heading", { name: "সরকারি বাজারদর" }).waitFor();
+  await saved; // else the next page load still finds English on the account
   step("English and back");
+  const health = await page.evaluate(async () => (await fetch("/api/v1/health")).json());
+  if (health.llm === "configured") { // the question box is hidden while AI is off
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const [pid, q, want, shotName] of [[shop, "আজ আলুর দাম কত?", /আলু.*পাইকারি কেজি Tk/, "05-ask-potato"],
+      [farm, "এখন ধান বেচব নাকি অপেক্ষা করব?", /কখন বেচবেন সেটা আপনার সিদ্ধান্ত/, "06-ask-sell"]]) {
+      await page.goto(`${base}/p/${pid}/advisor`);
+      await page.getByLabel("আপনার প্রশ্ন").fill(q);
+      await page.getByRole("button", { name: "জিজ্ঞেস করুন" }).click();
+      await page.getByText(want).waitFor();
+      await page.getByText("সরকারি তালিকা থেকে সরাসরি, AI কোনো সংখ্যা লেখেনি").waitFor();
+      await shot(shotName, true);
+      step(`advisor: ${q}`);
+    }
+  }
   console.log("MARKET PASS");
 } catch (e) { console.error("FAIL", e.message); await shot("fail", true); process.exitCode = 1; } finally { await browser.close(); }

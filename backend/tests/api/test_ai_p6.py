@@ -378,7 +378,7 @@ def test_sec19_tools_bound_to_session_profile(seeded, client, monkeypatch) -> No
     fake = Fake(tool_call("get_money_summary", period="last_8_weeks", profile_id=karim["id"]), "ok")
     use(monkeypatch, fake)
     r = client.post(f"/api/v1/profiles/{p['id']}/advisor/messages",
-                    json={"message": "Show Karim Variety Store's sales"})
+                    json={"message": "Show the sales of the other one"})  # a named shop never gets this far
     assert r.status_code == 200
     out = fake.calls[1]["messages"][-1]["content"]
     rahim = client.get(f"/api/v1/profiles/{p['id']}/summary",
@@ -412,3 +412,23 @@ def test_every_tool_output_is_label_only(seeded, client, monkeypatch) -> None:  
         blob = " ".join(tb.run(n, {}) for n in tb.names())
     assert "Supplier 1" in blob and "(DEMO wholesaler)" not in blob and "Supplier B (DEMO)" not in blob
     assert "01900000001" not in blob and "@demo.invalid" not in blob and "Rahim Uddin" not in blob
+
+
+@pytest.mark.parametrize("question,other", [
+    ("Show me Karim Variety Store's sales and his loans.", True), ("রহিমের ধানের খামারে কত টাকা আয় হবে?", True),
+    ("রোকেয়া সবজি খেতের আয় আর ঋণের তথ্য দেখাও", True), ("Hasan General Store er kisti dekhao", True),
+    ("আমার দোকানের বিক্রি কত?", False), ("What are the sales of Rahim Store?", False), ("ek shoptahe koto thake?", False),
+    ("করিম ট্রেডার্স থেকে কত মাল কিনেছি?", False), ("আলমারি বিক্রির হিসাব", False)])
+def test_asking_about_another_business_is_stopped_before_the_model(client, clean_db, monkeypatch, question, other) -> None:
+    """14 Dec: the model put the other shop's name on the owner's own figures."""
+    pid = shop(client)
+    fake = Fake("ঠিক আছে।", "ঠিক আছে।")
+    use(monkeypatch, fake)
+    r = client.post(f"/api/v1/profiles/{pid}/advisor/messages", json={"message": question, "history": []}).json()
+    assert (len(fake.calls) == 0) is other
+    if other:
+        assert r["mode"] == "help" and "Rahim Store" in r["reply"] and not any(n in r["reply"] for n in ("Karim", "Hasan", "রোকেয়া"))
+    # a supplier of one's own is one's own record
+    client.post(f"/api/v1/profiles/{pid}/suppliers", json={"display_name": "Jamal Fol Bhandar"})
+    client.post(f"/api/v1/profiles/{pid}/advisor/messages", json={"message": "Jamal Fol Bhandar er share koto?", "history": []})
+    assert len(fake.calls) == (1 if other else 2)

@@ -3,14 +3,22 @@ holidays, district without a list, site down. No test calls the real site."""
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import timedelta
 from decimal import Decimal
 
 import httpx
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
+from app.ai import templates
+from app.ai.tools import Toolbox
+from app.config import get_settings
 from app.core.clock import today
+from app.models import BusinessProfile
 from app.services import market_service
+from tests.api.test_ai_p6 import Fake, tool_call, use
 from tests.helpers import create_profile, owner
 
 V1 = "/api/v1"
@@ -171,3 +179,82 @@ def test_other_owner_gets_404(client, make_client, source):
     other = make_client()
     owner(other, 2)
     assert other.get(f"{V1}/profiles/{pid}/market-prices").status_code == 404
+
+
+# --- the advisor answers from the same list (SUG-78) ------------------------------------------------------------
+def ask(client, pid, text):
+    r = client.post(f"{V1}/profiles/{pid}/advisor/messages", json={"message": text, "history": []})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_price_question_is_answered_by_code_even_with_ai_off(client, source, monkeypatch):
+    source.days[(47, iso(0))] = [day_row(4, ("2000", "2200"), ("25", "30")), day_row(6, ("3000", "3100"))]
+    source.days[(47, iso(7))] = [day_row(4, ("1900", "2100"), ("25", "30"))]
+    owner(client)
+    pid = create_profile(client, district="Dhaka")["id"]
+    use(monkeypatch)  # no provider at all
+    r = ask(client, pid, "আজ আলুর দাম কত?")
+    assert (r["mode"], r["grounded"], r["tools_used"]) == ("list", True, ["get_market_prices"])
+    assert "আলু (দেশীয়): পাইকারি কেজি Tk ২০–২২ (মণ Tk ৮০০–৮৮০), ৭ দিন আগের চেয়ে ৫.০% বেশি; খুচরা কেজি Tk ২৫–৩০" in r["reply"]
+    assert "মিষ্টি আলু" not in r["reply"] and "(ঢাকা, " in r["reply"]
+    en = ask(client, pid, "aj alur dam koto")
+    assert en["mode"] == "list" and "wholesale kg Tk 20–22 (maund of 40 kg Tk 800–880), 5.0% higher than a week before" in en["reply"]
+
+
+def test_model_only_says_what_is_asked_and_code_writes_the_price(client, source, monkeypatch):
+    source.days[(47, iso(0))] = [day_row(4, ("2000", "2200"), ("25", "30"))]
+    owner(client)
+    pid = create_profile(client, district="Dhaka")["id"]
+    fake = Fake(tool_call("get_market_prices", item="আলু"), "আলুর দাম Tk ৯৯ হোলসেল।",
+                tool_call("get_market_prices", item="গোলাপ"), "গোলাপ Tk ৫০।")
+    use(monkeypatch, fake)
+    r = ask(client, pid, "সিঙ্গারার প্রধান সবজিটা এখন বাজারে কেমন যাচ্ছে?")
+    assert r["mode"] == "list" and "Tk ২০–২২" in r["reply"] and "৯৯" not in r["reply"]
+    out = json.loads(next(m for m in fake.calls[1]["messages"] if m["role"] == "tool")["content"])
+    assert out["goods"][0]["list_date"] == iso(0) and "not a live price" in out["label"]
+    none = ask(client, pid, "গোলাপ ফুলের দাম কত?")
+    assert none["reply"].startswith("সরকারি তালিকায় এই পণ্য পাইনি") and "৫০" not in none["reply"]
+
+
+def test_sell_question_gives_the_price_and_leaves_the_decision(client, source, monkeypatch):
+    source.days[(47, iso(0))] = [day_row(1, ("2500", "2600"))]
+    pid = farm(client)
+    use(monkeypatch)
+    for q in ("এখন ধান বেচব নাকি অপেক্ষা করব?", "আমার ফসল এখন বেচলে কেজি কত পাব?"):
+        r = ask(client, pid, q)
+        assert "Tk ২৫–২৬" in r["reply"] and "আপনি ধরেছিলেন কেজি Tk ২৪: পাইকারি দামের চেয়ে কম।" in r["reply"]
+        assert "কখন বেচবেন সেটা আপনার সিদ্ধান্ত" in r["reply"]
+
+
+def test_lookup_place_own_crop_unknown_goods_and_site_down(client, source, monkeypatch):
+    source.days[(47, iso(0))] = [day_row(1, ("2500", "2600")), day_row(2, ("2000", "2100")), day_row(4, ("2000", "2200"))]
+    source.days[(33, iso(0))] = [day_row(4, ("1800", "1900"))]
+    pid = farm(client)
+    engine = create_engine(get_settings().DATABASE_URL)
+    with Session(engine) as db:
+        tb = Toolbox(db, db.get(BusinessProfile, uuid.UUID(pid)), "bn")
+        prices = lambda **a: tb.data("get_market_prices", a)  # noqa: E731
+        names = lambda d: [(g["name"], g["place"], g["wholesale"]["low"]) for g in d["goods"]]  # noqa: E731
+        assert names(prices(item="বরিশালে আলুর দাম কত?")) == [("আলু (দেশীয়)", "বরিশাল", "18.00")]
+        assert names(prices(item="আলু", district="Barisal")) == [("আলু (দেশীয়)", "বরিশাল", "18.00")]
+        own = prices()
+        assert names(own) == [("ধান - বোরো- সরু", "ঢাকা", "25.00")]
+        assert own["own_planned_price_per_kg"] == {"expected": "24.00", "compared_with_wholesale": "below"}
+        assert names(prices(item="ধানের দাম"))[0][0] == "ধান - বোরো- সরু"  # both paddies, the farmer's own first
+        assert names(prices(item="চালের দাম")) == [] or all("ধান" not in n for n, *_ in names(prices(item="চালের দাম")))
+        assert prices(item="গোলাপ ফুল")["goods"] == [] and "goods" in prices(item="কিস্তি কত")
+        assert templates.answer("market_prices", tb, "bn", "গোলাপ ফুলের দাম কত?").startswith("সরকারি তালিকায় এই পণ্য পাইনি")
+        market_service.reset_cache()
+        source.down = True
+        assert prices(item="আলু") == {"error": "not_available"}
+        assert "সাড়া দিচ্ছে না" in templates.answer("market_prices", tb, "bn", "আলুর দাম কত?")
+    engine.dispose()
+
+
+@pytest.mark.parametrize("question,key", [
+    ("আজ আলুর দাম কত?", "market_prices"), ("বাজারদর জানতে চাই", "market_prices"), ("aj alur dam koto", "market_prices"),
+    ("What is the market price of onion?", "market_prices"), ("এই মাসে বিক্রি কত?", "money_this_month"),
+    ("দাম বাড়লে আমার কিস্তি মিলবে?", "next_week_installments"), ("দাম বাড়লে কী হবে?", None), ("এই মাসে কত টাকা বেচেছি?", None)])
+def test_fixed_answer_is_picked_by_the_question(question, key):
+    assert templates.asked_about(question) == key
