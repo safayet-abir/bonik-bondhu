@@ -178,8 +178,8 @@ function NewsCard({ n, a, lang, profileId, onChanged }: {
       <p lang={n.headline_lang} className="flex items-start gap-2 font-semibold">
         <Newspaper aria-hidden className="mt-1 size-5 shrink-0 text-bb-primary" />{n.headline}
       </p>
-      {n.summary ? {/* an automatic row's summary only repeats the labels above, in English */}
- {n.auto_collected ? null : <p className="text-small">{n.summary}</p>} : null}
+      {/* an automatic row's summary only repeats the labels above, in English */}
+      {n.summary && !n.auto_collected ? <p className="text-small">{n.summary}</p> : null}
       <p className="text-small text-bb-muted">
         {t("news.reported_by", { source: n.source_name, date: formatDate(n.published_date, lang) })}
         {n.event_date && n.event_date !== n.published_date ? ` · ${t("news.event_on", { date: formatDate(n.event_date, lang) })}` : ""}
