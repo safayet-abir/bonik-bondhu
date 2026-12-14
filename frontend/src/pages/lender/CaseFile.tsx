@@ -2,9 +2,10 @@
 import {
   AlertTriangle, CheckCircle2, ChevronDown, Copy, ExternalLink, FileCheck2, Fingerprint as FingerprintIcon, Globe, HandCoins, HelpCircle, IdCard,
   Landmark, ListChecks, Lock, MessageSquare, MinusCircle, Newspaper, NotebookPen, NotebookText, ShieldCheck, Sprout, Store, TrendingUp, Truck,
-  SlidersHorizontal, Umbrella, Wallet, XCircle, type LucideIcon,
+  Printer, SlidersHorizontal, Umbrella, Wallet, XCircle, type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
@@ -25,7 +26,9 @@ import type { Lang } from "../../i18n";
 import { formatDate } from "../../lib/dates";
 import { formatNumber, formatTaka } from "../../lib/format";
 import { benchmarkText } from "../../lib/sharing";
+import { useAuth } from "../../state/Auth";
 import { CaseBrief, whatIfs } from "./CaseBrief";
+import { CasePrint } from "./CasePrint";
 import { LenderShell } from "./LenderShell";
 import { Checklist, TermsTrial } from "./LenderTools";
 
@@ -511,6 +514,21 @@ export function CaseFile() {
   }, [cid]);
   useEffect(load, [load]);
 
+  const { me } = useAuth();
+  const [printing, setPrinting] = useState(false);
+  /** Reads the case again first: the newest checks, a logged read, and no paper once the owner has stopped sharing. */
+  async function print() {
+    try {
+      const fresh = await api<CaseFileT>(`/lender/cases/${cid}`);
+      flushSync(() => { setC(fresh); setPrinting(true); });
+      window.addEventListener("afterprint", () => setPrinting(false), { once: true });
+      window.print();
+    } catch (err) {
+      setC(null);
+      setError(err);
+    }
+  }
+
   const blocked = error instanceof ApiError && error.status === 403;
   return (
     <LenderShell title={c?.snapshot.sections.profile_summary ? (c.snapshot.sections.profile_summary as S).display_name : t("lender.case_file")}
@@ -522,6 +540,8 @@ export function CaseFile() {
       {!c && !error ? <Loading /> : null}
       {c ? (
         <>
+          {printing ? <CasePrint c={c} officer={me?.full_name ?? ""} /> : null}
+          <Button variant="secondary" className="self-end" icon={<Printer aria-hidden className="size-5" />} onClick={() => void print()}>{t("print.button")}</Button>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_350px]">
             <div className="flex min-w-0 flex-col gap-5">
               <Index places={placesOf(c.snapshot.sections as S)} />

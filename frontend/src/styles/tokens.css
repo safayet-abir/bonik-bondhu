@@ -204,3 +204,35 @@ h2 {
     transition-duration: 1ms !important;
   }
 }
+
+/* the lender's committee page (CasePrint.tsx): never on screen, and alone on paper */
+#print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  body:has(> #print-sheet) {
+    background: #fff;
+  }
+
+  body:has(> #print-sheet) > :not(#print-sheet) {
+    display: none;
+  }
+
+  #print-sheet {
+    display: flex;
+    padding: 0;
+    zoom: 0.8;
+    print-color-adjust: exact;
+  }
+
+  #print-sheet .bb-hard {
+    border: 1px solid var(--color-bb-border);
+    box-shadow: none;
+  }
+}

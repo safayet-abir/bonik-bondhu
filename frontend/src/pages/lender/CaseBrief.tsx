@@ -32,7 +32,7 @@ export function whatIfs(a: S, t: ReturnType<typeof useTranslation>["t"], lang: L
 
 /** The half-minute read at the top of a case: what is asked, what the check found, what to look at first and what
  *  holds up. Facts from the shared copy only; never advice to lend or not to lend. */
-export function CaseBrief({ c }: { c: CaseFile }) {
+export function CaseBrief({ c, sheet = false }: { c: CaseFile; sheet?: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const s = c.snapshot.sections as S;
@@ -93,7 +93,7 @@ export function CaseBrief({ c }: { c: CaseFile }) {
     </div>
   );
   return (
-    <section id="brief" aria-label={t("case.nav.brief")} className="bb-hard scroll-mt-20 overflow-hidden rounded-2xl bg-bb-surface">
+    <section id={sheet ? undefined : "brief"} aria-label={t("case.nav.brief")} className="bb-hard scroll-mt-20 overflow-hidden rounded-2xl bg-bb-surface">
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex flex-col gap-4 p-5">
           <div className="flex items-center gap-3">

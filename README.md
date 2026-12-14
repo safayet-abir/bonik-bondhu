@@ -17,7 +17,7 @@ shop and lender is fictional and marked DEMO.
 | **Shop owner** | Record 12 kinds of entries (by hand or from a receipt photo they check), see money in and out, a cash forecast, loans, suppliers and how much depends on each |
 | **Farmer** | Plan a crop season, see costs, break-even price and expected income, and the government's daily market prices next to their own planned price |
 | **Both** | Describe a loan need, test the repayment against their own cash, see "what if" (late supplier, price change, poor harvest, local news), ask questions in Bangla, English or Bangla in Latin letters, and choose exactly what a lender sees, for how long |
-| **Lender officer** | Ask for access, read only what the owner approved, try other terms on that copy, ask questions, record their own decision and agree a meeting |
+| **Lender officer** | Ask for access, read only what the owner approved, try other terms on that copy, ask questions, record their own decision, agree a meeting and print one page for their committee |
 
 **The result of the Check comes from tested code, never from AI.** There are three results: information missing, payments do
 not fit in the careful case, or ready for a lender to review.
@@ -27,7 +27,7 @@ answer), one sorts local news, and three set the size of a "what if". The models
 shipped. Numbers, tests and limits: [`docs/07_Submission/OWN_MODELS.md`](docs/07_Submission/OWN_MODELS.md).
 The app also works with every outside AI service switched off.
 
-**Checks:** about 600 backend tests, 18 browser walkthroughs on phone and desktop sizes, golden numbers for four worked
+**Checks:** about 600 backend tests, 19 browser walkthroughs on phone and desktop sizes, golden numbers for four worked
 examples, and security tests for access, consent and privacy. What is real and what is simulated:
 [`docs/06_Handoff/HACKATHON_DEMO_AND_HANDOFF.md`](docs/06_Handoff/HACKATHON_DEMO_AND_HANDOFF.md).
 
