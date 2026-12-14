@@ -1,8 +1,14 @@
 """App factory: `uvicorn app.main:create_app --factory` (TRD §4)."""
 from __future__ import annotations
 
+import gzip
+import mimetypes
+from pathlib import Path
+from typing import Any
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
@@ -23,10 +29,33 @@ API_V1 = "/api/v1"
 class SPAStaticFiles(StaticFiles):
     """Serves the built React app; unknown non-API paths fall back to
     index.html so client-side routes survive a reload. A missing FILE is a 404.
-    Browsers keep the files, so a second visit asks the server for almost nothing (SUG-86)."""
+    Browsers keep the files, so a second visit asks the server for almost nothing (SUG-86).
+
+    The app's own code and fonts (about 3 MB) stay in memory, the code already compressed: sending 866 KB in small
+    pieces to every new visitor was most of the work on the free host's tenth of a processor."""
+
+    def __init__(self, **kw: Any) -> None:
+        super().__init__(**kw)
+        self._ready: dict[str, tuple[bytes, dict[str, str]]] = {}
+        for f in (Path(kw["directory"]) / "assets").glob("*"):
+            if f.suffix == ".woff":
+                continue  # only very old browsers ask for these
+            head = {"Content-Type": mimetypes.guess_type(f.name)[0] or "application/octet-stream",
+                    "Cache-Control": "public, max-age=31536000, immutable"}
+            body = f.read_bytes()
+            if f.suffix in (".js", ".css"):
+                head |= {"Content-Type": f"text/{'javascript' if f.suffix == '.js' else 'css'}; charset=utf-8",
+                         "Content-Encoding": "gzip", "Vary": "Accept-Encoding"}
+                body = gzip.compress(body, 9, mtime=0)
+            self._ready[f"assets/{f.name}"] = (body, head)
 
     async def get_response(self, path: str, scope: Scope) -> Response:
         path = path.replace("\\", "/")  # Starlette gives the path with the system's separator
+        ready = self._ready.get(path)
+        if ready and scope["method"] == "GET":
+            body, head = ready
+            if "Content-Encoding" not in head or "gzip" in Headers(scope=scope).get("accept-encoding", ""):
+                return Response(body, headers=head)
         try:
             response = await super().get_response(path, scope)
         except StarletteHTTPException as exc:

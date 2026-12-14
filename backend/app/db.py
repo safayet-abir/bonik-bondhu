@@ -24,7 +24,7 @@ def get_engine() -> Engine:
     return create_engine(
         settings.DATABASE_URL,
         pool_pre_ping=True,
-        pool_size=10, max_overflow=MAX_CONNECTIONS - 10,
+        pool_size=10, max_overflow=MAX_CONNECTIONS - 10 + 2,  # two more for the health check and the daily news job
         hide_parameters=True,  # DB error text (logged on 500s) must not carry phones, emails or amounts
         connect_args={"connect_timeout": 5},
     )

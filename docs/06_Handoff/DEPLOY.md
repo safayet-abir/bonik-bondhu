@@ -14,7 +14,7 @@ PostgreSQL with HTTPS works (TRD §8).
 | Single instance | in-process rate limiter (TRD §8.5) | as designed |
 | Neon idle suspend | first query after idle may take a few seconds | — |
 | Proxy headers are trusted (`--forwarded-allow-ips *`) | on a host without Cloudflare in front, a client could forge its address for the per-address login limit; the per-phone lockout still applies | Render sits behind Cloudflare: in production the app reads `CF-Connecting-IP`, which a client cannot set (SUG-86) |
-| Free instance: 0.1 CPU, 512 MB | a crowd waits longer, but is not refused: 200 people at once used 271 MB on a development computer | for a judging day, Render's paid plan is the simplest speed-up; nothing in the code changes |
+| Free instance: 0.1 CPU, 512 MB | a crowd waits: 20 people at once on the live server all got in, half of them after 11 s or more. Render restarts the app when `/api/v1/health` gives no answer in 5 s | for a judging day, Render's paid plan is the simplest speed-up; nothing in the code changes |
 
 ## Steps
 
