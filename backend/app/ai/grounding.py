@@ -32,8 +32,16 @@ _BROKEN = re.compile(r"[\u0900-\u0963\u0966-\u097F\u0A00-\u0DFF\u0600-\u06FF\u30
 _TAKA = re.compile(r"((?:Tk|৳)\s*)([0-9০-৯](?:[0-9০-৯,]*[0-9০-৯])?)|(?<![0-9০-৯,])([0-9০-৯]{1,3}(?:,[0-9০-৯]{2,3})*,[0-9০-৯]{3,4})(?![0-9০-৯])")
 
 
+_QUOTED = re.compile(r"[“\"][^”\"]*[”\"]|https?://\S+")
+
+
 def broken_script(text: str) -> bool:
-    return bool(_BROKEN.search(text or ""))
+    """Letters of another script, or English words left lying in a Bangla sentence ("বাঁקי", "খাবার,transportation", 14 Dec)."""
+    text = text or ""
+    if _BROKEN.search(text) or any(c.isalpha() and not re.match(r"[ঀ-৿\u0964\u0965]|[A-Za-zÀ-ɏ]", c) for c in text):
+        return True
+    rest = _QUOTED.sub(" ", text)  # an English headline in quotes is fine
+    return bool(re.search(r"[ঀ-৿]", rest) and re.search(r"(?<![A-Za-z])[a-z]{3,}(?![A-Za-z])", rest))
 
 
 def tidy(reply: str, lang: str) -> str:
