@@ -156,6 +156,7 @@ function ApproveSheet({ c, list, requests, onDone, onCancel }: {
         <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />{t("share.warning")}
       </p>
       <p className="text-small text-bb-muted">{t("share.snapshot_note")}</p>
+      <p className="text-small text-bb-muted">{t("print.owner_note")}</p>
       <div className="grid grid-cols-2 gap-3">
         <Button variant="secondary" onClick={onCancel}>{t("common.cancel")}</Button>
         <Button busy={busy} disabled={!rid} icon={<Check aria-hidden className="size-4" />} onClick={() => void approve()}>

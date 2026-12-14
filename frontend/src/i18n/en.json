@@ -1336,5 +1336,14 @@
   "market.group": "Type of goods",
   "market.group_all": "All types",
   "market.empty": "Nothing found for this name or type.",
-  "market.err.down": "The government price site is not answering now. Please try again later. Everything else works."
+  "market.err.down": "The government price site is not answering now. Please try again later. Everything else works.",
+  "print.button": "Print for the committee",
+  "print.title": "One page for the committee",
+  "print.by": "Printed by {{name}}, {{date}}",
+  "print.checks": "The officer's own checks",
+  "print.not_checked": "not checked",
+  "print.remarks": "Committee's remarks",
+  "print.sign": "Name and signature",
+  "print.rule": "The owner's permission lasts until {{date}}. Destroy this paper when it ends, or earlier if the owner stops sharing.",
+  "print.owner_note": "If you allow this, the lender can print one page of it. If you stop sharing later, we cannot take back a printed page."
 }
