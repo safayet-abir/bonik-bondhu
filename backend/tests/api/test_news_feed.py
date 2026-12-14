@@ -257,3 +257,9 @@ def test_the_very_same_headline_under_two_kinds_is_one_story() -> None:
                   published_date=date(2026, 12, 12))
     b = NewsEvent(headline=a.headline, event_type="market_eviction_relocation", is_demo=False, published_date=date(2026, 12, 12))
     assert news_service.same_story(a, b)
+
+
+def test_a_dear_market_is_not_a_burning_one() -> None:
+    for h, fire in (("বাজারে আগুন, নাভিশ্বাস ক্রেতার", False), ("সবজির বাজারে আগুন", False), ("মাছের বাজারে আগুন, পুড়ল ১০ দোকান", True),
+                    ("নারায়ণগঞ্জে ইলেকট্রনিক্স মার্কেটে ভয়াবহ আগুন", True)):
+        assert news_feed.evidence_ok(h, "market_fire") is fire, h

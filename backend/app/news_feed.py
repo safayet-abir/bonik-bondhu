@@ -115,7 +115,10 @@ FIRE_PLACE = _nfc(r"\b(?:malls?|markets?|bazaa?rs?|shops?|stalls?|stores?|wareho
 NO_FIRE = _nfc(r"\bdrills?\b|\bfire safety\b|মহড়া")
 REOPEN = _nfc(r"\bre-?open\w*\b|খুলে দেওয়া|খুলেছে|খুলছে|খুলল|আবার চালু|পুনরায় চালু")
 STILL_SHUT = _nfc(r"\b(?:still|remain\w*|lay(?:s|ing)?[- ]?offs?|laid[- ]off)\b|এখনো|এখনও|ছাঁটাই")  # "30 reopen, 20 still shut"
-PRICE_FIRE = _nfc(r"(?<!গু)দাম[^,।:]*আগুন|আগুন[^,।:]*(?<!গু)দাম|\bprices? on fire\b")  # গুদাম = warehouse
+PRICE_FIRE = _nfc(r"(?<!গু)দাম[^,।:]*আগুন|আগুন[^,।:]*(?<!গু)দাম|\bprices? on fire\b|"  # গুদাম = warehouse
+                  # "বাজারে আগুন, নাভিশ্বাস ক্রেতার" = dear, not burning, unless something burnt (14 Dec)
+                  r"^(?!.*(?:পুড়|ভস্মীভূত|ফায়ার)).*(?:নাভিশ্বাস|হিমশিম|দিশেহারা|নিত্যপণ্য|দ্রব্যমূল্য|"
+                  r"(?:সবজি|পেঁয়াজ|মাছ|মাংস|চাল|ডিম|মসলা)(?:ের|র)? বাজারে? আগুন)")
 # 14 Dec, this week's real headlines: winter drizzle was saved as a flood, a slum and a police station as a market eviction
 COLD_RAIN = _nfc(r"বৃষ্টি|\brain\w*\b|drizzl")
 WATER = _nfc(r"বন্যা|জলাবদ্ধ|জলজট|প্লাবিত|পানিবন্দি|পানির নিচে|তলিয়ে|ডুব|হাঁটুপানি|ভাঙন|\b(?:flood\w*|waterlog\w*|inundat\w*|submerg\w*|"
