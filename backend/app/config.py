@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     LLM_VISION_MODEL: str = "gemini-flash-lite-latest"
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "openai/gpt-oss-120b"  # Groq text model
+    # short jobs (which question is asked, purpose -> items): fewer tokens, and Groq counts each model's free quota apart (SUG-87)
+    GROQ_SMALL_MODEL: str = "openai/gpt-oss-20b"
     # Receipt-photo fallback when Gemini fails. Live test 6 Dec 2026: read a receipt in ~1 s.
     GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
     # NVIDIA NIM, run with reasoning off. Test 6 Dec 2026: text 0.9–1.2 s (tools, Bangla purpose),
@@ -65,7 +67,7 @@ class Settings(BaseSettings):
     # Built React app served by FastAPI (TRD §3 "Build"); empty = default path
     FRONTEND_DIST: str = ""
 
-    @field_validator("LLM_MODEL", "LLM_VISION_MODEL", "GROQ_MODEL", "GROQ_VISION_MODEL", "NVIDIA_MODEL",
+    @field_validator("LLM_MODEL", "LLM_VISION_MODEL", "GROQ_MODEL", "GROQ_SMALL_MODEL", "GROQ_VISION_MODEL", "NVIDIA_MODEL",
                      "NVIDIA_VISION_MODEL", mode="before")
     @classmethod
     def _blank_model_means_default(cls, v, info):

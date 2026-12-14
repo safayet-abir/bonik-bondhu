@@ -277,6 +277,6 @@ All values are fictional; they do not represent validated Bangladesh lending out
 |---|---|---|
 | Receipt extraction | the (re-encoded, EXIF-free) image; fixed instructions | user name, phone, email, profile id, other transactions |
 | Purpose parse | purpose text | amounts beyond the text, identity, ledger |
-| Advisor | system instruction, ≤ 6 recent turns typed by the user, tool outputs (aggregates, labels, dates, statuses, news headlines) | passwords, session tokens, NID (not collected), phone/email, full name, supplier names, document images, other profiles' data |
+| Advisor | system instruction, the last 2 turns (SUG-87), tool outputs (aggregates, labels, dates, statuses, news headlines) | passwords, session tokens, NID (not collected), phone/email, full name, supplier names, document images, other profiles' data |
 
 Logged locally: metadata only (SUG-22). Users are told in Settings and at first AI use: "AI features send the minimum needed text/photo to an AI service (Groq, NVIDIA or Google Gemini, whichever is available). Do not use AI features for information you do not want to share." Provider data-use terms must be checked (GAP-05) before real users.

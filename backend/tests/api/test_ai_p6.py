@@ -116,6 +116,8 @@ def test_ai01_ai05_ai06_draft_then_confirm(client, monkeypatch) -> None:
     assert d["status"] == "pending" and d["proposed"]["amount"] == {"value": "12450.00", "confidence": 0.93}
     assert d["matched_supplier_id"] == sup["id"] and d["proposed"]["txn_type"]["value"] == "purchase_cash"
     assert fake.calls[0]["messages"][0]["content"][1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
+    twice = client.post(f"/api/v1/profiles/{pid}/extraction-drafts", json={"document_id": doc["id"], "ai_consent": True})
+    assert twice.json()["id"] == d["id"] and len(fake.calls) == 1  # SUG-87: the same photo is not read twice
     assert client.get(f"/api/v1/profiles/{pid}/transactions").json()["total"] == 0  # AI-01: nothing posted
     body = {"txn_type": "purchase_cash", "amount": "12500", "value_date": "2026-11-10", "supplier_id": sup["id"]}
     t = client.post(f"/api/v1/profiles/{pid}/extraction-drafts/{d['id']}/confirm", json=body)
@@ -222,12 +224,12 @@ def test_sec20_injected_amount_stays_a_draft(client, monkeypatch) -> None:
 def test_ai07_daily_cap(client, monkeypatch) -> None:
     monkeypatch.setattr(get_settings(), "AI_DAILY_LIMIT_EXTRACTION", 2)
     pid = shop(client)
-    doc = upload(client, pid, jpeg()).json()
     use(monkeypatch, Fake(RECEIPT, RECEIPT, RECEIPT))
     url = f"/api/v1/profiles/{pid}/extraction-drafts"
-    for _ in range(2):
-        assert client.post(url, json={"document_id": doc["id"], "ai_consent": True}).status_code == 201
-    r = client.post(url, json={"document_id": doc["id"], "ai_consent": True})
+    docs = [upload(client, pid, jpeg(color)).json()["id"] for color in ("white", "gray", "black")]
+    for doc in docs[:2]:
+        assert client.post(url, json={"document_id": doc, "ai_consent": True}).status_code == 201
+    r = client.post(url, json={"document_id": docs[2], "ai_consent": True})
     assert r.status_code == 429 and r.json()["error"]["code"] == "AI_DAILY_LIMIT"
 
 

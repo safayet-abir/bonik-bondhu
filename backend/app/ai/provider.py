@@ -124,14 +124,16 @@ def providers(feature: str) -> list[Provider]:
     if s.LLM_PROVIDER == "none":
         return []
     vision = feature == "receipt_extraction"
+    small = feature in ("question_pick", "purpose_parse")  # one short JSON answer: small model, little thinking (SUG-87)
     gemini = Provider("gemini", GEMINI_URL, s.GEMINI_API_KEY, s.LLM_VISION_MODEL if vision else s.LLM_MODEL,
                       s.LLM_TIMEOUT_SECONDS) if s.GEMINI_API_KEY else None
-    groq = Provider("groq", GROQ_URL, s.GROQ_API_KEY, s.GROQ_VISION_MODEL if vision else s.GROQ_MODEL,
-                    s.LLM_TIMEOUT_SECONDS) if s.GROQ_API_KEY else None
+    groq = Provider("groq", GROQ_URL, s.GROQ_API_KEY,
+                    s.GROQ_VISION_MODEL if vision else s.GROQ_SMALL_MODEL if small else s.GROQ_MODEL, s.LLM_TIMEOUT_SECONDS,
+                    {"reasoning_effort": "low"} if small and "gpt-oss" in s.GROQ_SMALL_MODEL else {}) if s.GROQ_API_KEY else None
     # NIM models "think" first; with thinking on they spent the whole token budget and returned no answer
     # (6 Dec 2026 test). Longer timeout: one 40-headline news batch took 17 s.
     nvidia = Provider("nvidia", NVIDIA_URL, s.NVIDIA_API_KEY, s.NVIDIA_VISION_MODEL if vision else s.NVIDIA_MODEL,
-                      s.LLM_TIMEOUT_SECONDS if feature == "advisor" else max(s.LLM_TIMEOUT_SECONDS, 45),  # a person is waiting
+                      s.LLM_TIMEOUT_SECONDS if feature in ("advisor", "question_pick") else max(s.LLM_TIMEOUT_SECONDS, 45),  # a person is waiting
                       {"chat_template_kwargs": {"enable_thinking": False}}) \
         if s.NVIDIA_API_KEY else None
     by_name = {"groq": groq, "nvidia": nvidia, "gemini": gemini}

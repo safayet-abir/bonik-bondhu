@@ -135,8 +135,25 @@ def test_unsure_then_a_hosted_model_only_picks_the_row(seeded, client, monkeypat
     assert r["mode"] == "read" and "৬৫.০%" in r["reply"] and len(fake.calls) == 1
     sent = str(fake.calls[0]["messages"])
     assert "baki" in sent and "gap" not in sent and "65" not in sent and "Rahim" not in sent  # best guesses only; no figure, no name
-    r = ask(client, pid, "মাল কোত্থেকে আসে মূলত?")  # a key we did not offer: the hosted model answers as before
+    r = ask(client, pid, " মাল  কোত্থেকে আসে মূলত?")  # SUG-87: this wording is known now, no model is asked
+    assert r["mode"] == "read" and "৬৫.০%" in r["reply"] and len(fake.calls) == 1
+    r = ask(client, pid, "মাল আসে কোত্থেকে মূলত?")  # a key we did not offer: the hosted model answers as before
     assert r["mode"] == "llm" and len(fake.calls) == 3
+    sent = {t["function"]["name"] for t in fake.calls[2]["tools"]}  # only the tools our guesses need go along
+    assert {"get_supplier_dependency", "get_money_summary", "get_help"} <= sent and "get_latest_forecast" not in sent
+
+
+def test_short_jobs_use_the_small_model(monkeypatch) -> None:
+    from app.ai.provider import providers
+    from app.config import get_settings
+    s = get_settings()
+    for k, v in {"LLM_PROVIDER": "groq", "GROQ_API_KEY": "q", "GEMINI_API_KEY": "", "NVIDIA_API_KEY": ""}.items():
+        monkeypatch.setattr(s, k, v)
+    for job in ("question_pick", "purpose_parse"):
+        p, = providers(job)
+        assert (p.model, p.extra) == (s.GROQ_SMALL_MODEL, {"reasoning_effort": "low"})
+    p, = providers("advisor")
+    assert (p.model, p.extra) == (s.GROQ_MODEL, {})
 
 
 def test_a_question_about_one_supplier_is_left_to_the_tools(client, clean_db, monkeypatch) -> None:
