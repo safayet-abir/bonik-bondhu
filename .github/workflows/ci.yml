@@ -36,8 +36,6 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
-      - name: Schema copy matches the reviewed blueprint
-        run: diff db/schema.sql ../docs/03_Technical/schema.sql && diff db/seed_demo.sql ../docs/03_Technical/seed_demo.sql
       - run: python -m pytest -rs
 
   frontend:

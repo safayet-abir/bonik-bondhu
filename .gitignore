@@ -38,3 +38,13 @@ Thumbs.db
 # Downloaded archives (only the frozen extracts in ml/*/data are committed)
 ml/yield_risk/data/raw/
 ml/news_classifier/data/raw/
+
+# the team's private planning documents: kept on our own computers only
+docs/0*/
+docs/archive/
+docs/README.md
+.impeccable/
+PRODUCT.md
+DESIGN.md
+docker-compose.yml
+NEXT_CHAT_MODEL_TRAINING.md

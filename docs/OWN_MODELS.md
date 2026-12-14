@@ -234,8 +234,7 @@ potato −8.3 %, Rajshahi grocery price rise +10.1 %).
 ## Where to look
 
 Model cards: `ml/price_risk/README.md`, `ml/yield_risk/README.md`, `ml/news_classifier/README.md`,
-`ml/crop_price_risk/README.md`. Plans: `docs/05_Development/*_PLAN.md`. Decisions: SUG-67 … SUG-71 in
-`docs/06_Handoff/DECISIONS_ASSUMPTIONS_AND_BACKLOG.md`. News test tables: `F7_model_report.md`,
+`ml/crop_price_risk/README.md`. News test tables: `F7_model_report.md`,
 `NEWS_OWN_C_report.md` and `NEWS_OWN_C_evidence_report.md` in `backend/tests/ai/reports/`. Advisor LLM answers,
 question by question: `B7_own-1.7b-local.md`, `B7_own-4b-local.md` and `B7_vendor-api.md` in the same folder; plan and
-run log (in Bangla): `docs/05_Development/OWN_AI_PLAN.md`.
+run log (in Bangla): kept by the team.

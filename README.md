@@ -31,25 +31,27 @@ A loan with the wrong dates hurts both, and the lender cannot see why, because t
 | | |
 |---|---|
 | **AI reads, code calculates, people decide** | No AI model ever works out a taka figure or the result of the check. Every number comes from tested code |
-| **Five small models we trained ourselves** | One understands the owner's question (Bangla, English or "ei mashe koto bikri holo?"), one sorts local news, three set the size of a "what if". They run inside the app, on a free server, with no GPU. [How we made and tested them](docs/07_Submission/OWN_MODELS.md) |
+| **Five small models we trained ourselves** | One understands the owner's question (Bangla, English or "ei mashe koto bikri holo?"), one sorts local news, three set the size of a "what if". They run inside the app, on a free server, with no GPU. [How we tested them](docs/OWN_MODELS.md) |
 | **It works with outside AI switched off** | Typing entries, the check, sharing and most questions need no outside service |
 | **Made for people who read little** | Twenty silent clips of 8 to 15 seconds at the bottom of the pages show where to tap |
 | **It says "I don't know"** | Too few records gives "more information needed", never a guess |
 
-## For judges: where to look
+## Try it yourself
+
+Open the [live app](https://bonik-bondhu.onrender.com), register with any made-up shop or farm, and try:
+
+1. Add a sale and a cost, and watch the day's money change.
+2. Ask in your own words: "ei mashe koto bikri holo?"
+3. Enter a loan plan and see whether the payments fit.
+4. Open "Sharing" to see how an owner lets a lender in, and stops it.
 
 | To check | Open |
 |---|---|
-| What is real, what is simulated, what is not built | [Honesty table](docs/06_Handoff/HACKATHON_DEMO_AND_HANDOFF.md#2-what-is-real-what-is-simulated-what-is-not-built) |
-| The money rules | [`backend/app/engine/`](backend/app/engine) and the independent [reference calculation](docs/05_Development/reference_calculations.py) it must match |
-| Our own AI: data, tests, and the models we did *not* ship | [OWN_MODELS.md](docs/07_Submission/OWN_MODELS.md), [`ml/`](ml) |
-| Security and privacy | [SECURITY.md](SECURITY.md), [`backend/tests/security/`](backend/tests/security) |
-| Tests | [`backend/tests/`](backend/tests) and [`frontend/e2e/`](frontend/e2e) |
-| Why each decision was made | [Decision register](docs/06_Handoff/DECISIONS_ASSUMPTIONS_AND_BACKLOG.md) |
-| All documents | [docs/README.md](docs/README.md) |
+| What we tested, what passed and what failed | [Test report](docs/TEST_REPORT.md) |
+| Our own AI, with the models we did *not* ship | [Our own models](docs/OWN_MODELS.md) |
+| Security and privacy | [SECURITY.md](SECURITY.md) |
 
-You can register and try everything with your own made-up shop or farm. The ready-made demo accounts are fictional and
-marked DEMO; the team gives their password privately.
+The ready-made demo accounts are fictional and marked DEMO; the team gives their password to judges privately.
 
 ## How it is built
 
@@ -78,7 +80,7 @@ backend/    app/engine    money rules: pure functions, no database, no AI
 frontend/   src/          the app · e2e/  browser walkthroughs · public/howto  the clips
 ml/         how each of our models was trained, with its data and reports
 data/news/  news checked by hand, with source links
-docs/       product, design, technical, security, decisions; docs/archive = old working notes
+docs/       test report and our own models
 ```
 
 ## What we checked, and the limits
@@ -93,51 +95,9 @@ docs/       product, design, technical, security, decisions; docs/archive = old 
   businesses. There is no link to the credit bureau (CIB). Repayment terms are the owner's own proposal, not an offer.
   News and market prices are shown as published, with their date; we do not check them.
 
-## Run it yourself
-
-You need Python 3.11+, Node 20+ and PostgreSQL 16 (or Docker).
-
-```bash
-docker compose up -d db                   # or your own PostgreSQL, see below
-cd backend
-python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env                      # set SECRET_SALT; LLM_PROVIDER=none needs no AI key
-alembic upgrade head
-DEMO_PASSWORD=choose-one python -m app.cli seed-demo     # optional: the fictional demo people
-uvicorn app.main:create_app --factory --reload --port 8000
-
-cd ../frontend                            # in a second terminal
-npm install && npm run dev                # http://localhost:5173
-```
-
-<details><summary>Own PostgreSQL, tests, browser walkthroughs, admin commands</summary>
-
-```sql
-CREATE ROLE bb LOGIN PASSWORD 'bb';
-CREATE DATABASE bonik_bondhu      OWNER bb ENCODING 'UTF8' TEMPLATE template0;
-CREATE DATABASE bonik_bondhu_test OWNER bb ENCODING 'UTF8' TEMPLATE template0;
-```
-
-```bash
-cd backend && python -m pytest            # needs TEST_DATABASE_URL; that database is wiped
-cd frontend && npm run check:i18n && npm run build
-python scripts/check_dist_secrets.py frontend/dist
-
-# Browser walkthroughs (Microsoft Edge). Build the frontend and start the backend on :8000 first.
-cd frontend && node e2e/p1-slice.mjs http://localhost:8000 e2e-shots
-# The others need DEMO_PASSWORD and fresh demo data: python -m app.cli reset-demo
-cd frontend && node e2e/p5-walkthrough.mjs http://localhost:8000 e2e-shots-p5
-
-cd backend
-python -m app.cli create-lender --org "DEMO Bank Ltd (fictional)" --org-type bank \
-    --name "Nasrin Officer (DEMO)" --phone 01900000101 --email l1.nasrin@demo.invalid --demo
-python -m app.cli reset-password --phone 01712345678      # after checking who is asking
-python -m app.cli import-news ../data/news/curated_news.csv
-```
-
-Windows: if SQLAlchemy fails with *"An Application Control policy has blocked this file"*, see the note in
-`backend/requirements.txt`. Deployment: [DEPLOY.md](docs/06_Handoff/DEPLOY.md).
-</details>
+---
 
 Made for the International AI Builders Congress 2026. Photo credits: [CREDITS.md](frontend/public/photos/CREDITS.md).
+
+© 2026 the Bonik Bondhu team. All rights reserved. The code is shown here so that it can be judged; please ask us before
+using or copying any part of it.

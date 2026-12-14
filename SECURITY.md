@@ -20,4 +20,4 @@ not open a public issue, and do not test on other people's accounts.
 | Secrets in the code | Keys live only in the host's settings. A search of the whole Git history on 14 December 2026 found none; CI scans the built frontend | `scripts/check_dist_secrets.py` |
 
 Known gaps: phone and email are not verified, there is no self-service password reset, limits are kept in one process, and
-there has been no legal review. Full threat list: [SECURITY_AND_PRIVACY.md](docs/04_AI_and_Security/SECURITY_AND_PRIVACY.md).
+there has been no legal review.
