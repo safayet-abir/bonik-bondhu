@@ -349,6 +349,7 @@ def test_bangla_place_endings(title, districts, upazilas):
     ("Laid-off Ashulia factory workers demand reopening, due wages", "factory_closure_layoffs", True),
     ("গুঁড়ি গুঁড়ি বৃষ্টি আর হিমেল হাওয়া, রাজশাহীতে বেড়েছে শীতের দাপট", "flood_waterlogging", False),
     ("টানা বৃষ্টিতে সিলেটে জলাবদ্ধতা", "flood_waterlogging", True),
+    ("Commerce minister rules out another soybean oil price increase before Ramadan", "price_shock", False),
     ("হাজী মাজার বস্তি উচ্ছেদ করে হবে থানা", "market_eviction_relocation", False),
     ("টঙ্গী বাজারে অবৈধ দোকান উচ্ছেদ", "market_eviction_relocation", True)])
 def test_headline_evidence(title, event, ok):

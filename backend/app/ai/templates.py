@@ -24,6 +24,8 @@ ASKED = [(key, re.compile(words, re.IGNORECASE)) for key, words in (
     ("market_prices", r"বাজার\s?দর|(?:দাম|দর) (?:এখন |আজ )?কত|কত (?:দাম|দর)|দাম কি\b|\bdam koto\b|\bkoto dam\b|\bmarket prices?\b|"
                       r"\bprice of\b|বেচব|বেচলে|\b(?:bechbo|bechle)\b|\bsell (?:now|today|my)\b"),
     ("money_this_month", r"বিক্রি|খরচ|\bbikri\b|\bkhoroch\b|\bsales\b|\bexpenses?\b"))]
+# the owner's own cost, break-even or loan: not a question about the market's price
+OWN_COST = re.compile(r"খরচ|লোকসান|লস|গায়ে|পোষাবে|ঋণ|লোন|কিস্তি|শোধ|\b(?:loss|loan|kisti|khoroch|gaye|cost|break[- ]?even|repay\w*)\b", re.IGNORECASE)
 OTHER_PERIOD = re.compile(r"গত |আগের|\b(?:last|previous|goto|ager)\b", re.IGNORECASE)  # the fixed answers are about now
 TITLES = {
     "next_week_installments": ("আগামী ৭ দিনের কিস্তি", "Installments in the next 7 days"),
@@ -78,7 +80,8 @@ def asked_about(question: str) -> str | None:
     """The fixed answer that fits the question's own words, or None."""
     if OTHER_PERIOD.search(question):
         return None
-    return next((key for key, words in ASKED if words.search(question)), None)
+    return next((key for key, words in ASKED if words.search(question)
+                 and not (key == "market_prices" and OWN_COST.search(question))), None)
 
 
 # Reply when the model's answer used a forbidden phrase (often by repeating "approved?/eligible?" from the question)

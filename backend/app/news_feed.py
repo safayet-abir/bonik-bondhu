@@ -84,7 +84,7 @@ NO_RISE = _nfc(r"\bno\b[^.:;|]*\bhikes?\b|\bno reason\b|\bnot (?:be )?(?:raised|
                r"\b(?:cheaper|price cut)\b|"
                r"\bhikes?\b[^.:;|]*\b(?:held back|on hold|deferred|postponed|shelved|suspended|scrapped|rejected|"
                r"withdrawn|rolled back|ruled out|rumou?rs?)\b|"  # live, 13 Dec: "price hike held back after talks"
-               r"\b(?:defers?|postpones?|shelves?|suspends?|scraps?|rejects?|withdraws?|rules? out)\b[^.:;|]*\bhikes?\b|"
+               r"\b(?:defers?|postpones?|shelves?|suspends?|scraps?|rejects?|withdraws?|rules? out)\b[^.:;|]*\b(?:hikes?|increases?|rises?)\b|"
                r"(?:দাম|মূল্য)[^,।:]*(?:বাড়ানো|বৃদ্ধি)[^,।:]*(?:স্থগিত|প্রত্যাহার|নাকচ)|"
                r"বাড়বে না|বাড়ছে না|বাড়েনি|বাড়ানো হবে না|বাড়ানো যাবে না|বাড়ার কোনো কারণ নেই|স্থিতিশীল|"
                r"(?<!অ)স্থির|অপরিবর্তিত|দাম[^,।:]*কম(?:েছে|ল|লো|ছে|বে|ানো)|নিম্নমুখী")

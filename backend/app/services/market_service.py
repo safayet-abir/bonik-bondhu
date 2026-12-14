@@ -143,7 +143,13 @@ def _national() -> tuple[date, Prices]:
         prices = _rows(body["data"], ("retail",))
         for cid, p in _rows(body["datasWholeSale"], ("wholesale",)).items():
             prices.setdefault(cid, {}).update(p)
-        return max(date.fromisoformat(r["price_date"]) for r in body["data"]), prices
+        # in the morning only some markets have reported (14 Dec, 10 am: no paddy at all): the last full day instead
+        older = body.get("prevPrice") or []
+        before = _rows(older, ("retail", "wholesale"))
+        rows = body["data"]
+        if len(before) > len(prices) * 5 // 4:
+            prices, rows = before, older
+        return max(date.fromisoformat(r["price_date"]) for r in rows), prices
     return _cached("national", 1_800, load)
 
 
