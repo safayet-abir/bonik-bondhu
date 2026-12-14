@@ -138,6 +138,19 @@ FOREIGN = _nfc(r"\b(?-i:US|U\.S\.|USA|UK)\b|\b(?:American?|India\w*|China|Chines
                r"world market|international|gallon)\b|\$|ভারত|যুক্তরাষ্ট্র|চীন|পাকিস্তান|বিশ্ববাজার|আন্তর্জাতিক")
 
 
+GOODS_SAID = {c: _nfc(p) for cs, p in (
+    (("rice",), r"\b(?:rice|paddy)\b|চাল|ধান"), (("edible oil", "soybean oil"), r"\boils?\b|soybean|তেল|সয়াবিন"), (("onion",), r"onion|পেঁয়াজ|পিঁয়াজ"),
+    (("potato",), r"potato|আলু"), (("lentil",), r"lentil|pulses?\b|\bdal\b|ডাল"), (("sugar",), r"sugar|চিনি"), (("egg",), r"\beggs?\b|ডিম"),
+    (("fertiliser", "fertilizer", "urea"), r"fertili|urea|সার|ইউরিয়া"), (("diesel",), r"diesel|fuel|ডিজেল|জ্বালানি")) for c in cs}
+
+
+def goods_named(title: str, commodities) -> list[str]:
+    """The goods the headline itself names. 14 Dec, live: an AI filed "Garment wage rises to 17,000 taka, Dhaka prices still bite"
+    as a rise in diesel prices, and a farmer was shown it."""
+    text = unicodedata.normalize("NFC", title)
+    return [c for c in commodities if c not in GOODS_SAID or GOODS_SAID[c].search(text)]
+
+
 def evidence_ok(title: str, event_type: str) -> bool:
     """False when the headline cannot carry this event (CHECKS above: a price rise needs a rise word and no 'stable
     / no hike / price fell' wording, a closure a closure word, a blockade a blockade/hartal/worker-protest word,
@@ -187,13 +200,14 @@ def watch_places(db: Session) -> list[tuple[str, str | None]]:
     rows = list(db.execute(select(BusinessProfile.district, BusinessProfile.upazila)
                            .where(BusinessProfile.archived_at.is_(None))))
     rows += list(db.execute(select(Supplier.district, Supplier.upazila).where(Supplier.is_active.is_(True))))
-    seen: dict[tuple[str, str], tuple[str, str | None]] = {}
+    # an upazila typed in Bangla and in English is one place, but each spelling finds its own language's headlines
+    seen: dict[tuple[str, str, bool], tuple[str, str | None]] = {}
     for district, upazila in rows:
         if district and district.strip():
-            seen.setdefault((canon(district), canon(upazila)),
+            seen.setdefault((canon(district), canon(upazila), bd_geo.english(upazila or "").isascii()),
                             (bd_geo.english(district), bd_geo.english(upazila or "") or None))
-    with_upazila = {d for d, u in seen if u}
-    return sorted(v for (d, u), v in seen.items() if u or d not in with_upazila)
+    with_upazila = {d for d, u, _ in seen if u}
+    return sorted(v for (d, u, _), v in seen.items() if u or d not in with_upazila)
 
 
 def _names(place: str) -> re.Pattern:
@@ -291,6 +305,7 @@ def decide(c: dict, label, min_confidence: float = news_classify.MIN_CONFIDENCE)
                                                                            label.upazilas + label.districts}:
         return None  # a Bangla headline: the AI must name the place we searched for
     commodities = [x for x in dict.fromkeys(cm.casefold() for cm in label.commodities) if x in COMMODITIES]
+    commodities = goods_named(c["title"], commodities) if c.get("title") else commodities
     if label.event_type == "price_shock" and not commodities:
         return None
     if label.event_type != "price_shock":
@@ -401,6 +416,8 @@ def fetch(db: Session, today: date) -> ImportReport:
 
 def still_supported(e) -> bool:
     """An auto-saved event the current rules would still save (used to clear rows saved before a rule existed)."""
+    if e.event_type == "price_shock" and e.commodities and not goods_named(e.headline, e.commodities):
+        return False
     return evidence_ok(e.headline, e.event_type) and not (
         not e.districts and e.event_type == "price_shock" and foreign_price(e.headline))
 

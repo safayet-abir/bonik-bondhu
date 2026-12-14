@@ -27,9 +27,12 @@ export function formatDate(iso: string, lang: Lang): string {
   }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-/** A moment in Bangladesh time: "Tue, 15 Dec, 11:00 am" / "মঙ্গল, ১৫ ডিসে, ১১:০০ AM". */
+/** A moment in Bangladesh time: "Tue, 15 Dec, 11:00 am" / "মঙ্গল, ১৫ ডিসে, সকাল ১১:০০". */
 export function formatWhen(iso: string, lang: Lang): string {
-  return new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", {
+  const bn = lang === "bn";
+  const s = new Intl.DateTimeFormat(bn ? "bn-BD" : "en-GB", {
     weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Dhaka",
+    ...(bn && { dayPeriod: "short" as const }),
   }).format(new Date(iso));
+  return bn ? s.replace(/(\S+)\s+([^\s\d০-৯]+)$/, "$2 $1") : s; // "৩:০০ দুপুর" → "দুপুর ৩:০০", as it is said
 }

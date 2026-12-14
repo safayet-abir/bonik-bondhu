@@ -123,7 +123,8 @@ def providers(feature: str) -> list[Provider]:
     # NIM models "think" first; with thinking on they spent the whole token budget and returned no answer
     # (6 Dec 2026 test). Longer timeout: one 40-headline news batch took 17 s.
     nvidia = Provider("nvidia", NVIDIA_URL, s.NVIDIA_API_KEY, s.NVIDIA_VISION_MODEL if vision else s.NVIDIA_MODEL,
-                      max(s.LLM_TIMEOUT_SECONDS, 45), {"chat_template_kwargs": {"enable_thinking": False}}) \
+                      s.LLM_TIMEOUT_SECONDS if feature == "advisor" else max(s.LLM_TIMEOUT_SECONDS, 45),  # a person is waiting
+                      {"chat_template_kwargs": {"enable_thinking": False}}) \
         if s.NVIDIA_API_KEY else None
     by_name = {"groq": groq, "nvidia": nvidia, "gemini": gemini}
     order = [s.LLM_PROVIDER] + [n for n in ("groq", "nvidia", "gemini") if n != s.LLM_PROVIDER]

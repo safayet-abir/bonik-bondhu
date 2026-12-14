@@ -42,7 +42,7 @@ CSV_COLUMNS = ("headline", "headline_lang", "summary", "source_name", "source_ur
 ALIASES = {
     "chittagong": "chattogram", "comilla": "cumilla", "barisal": "barishal", "jessore": "jashore",
     "bogra": "bogura", "chapai nawabganj": "chapainawabganj", "nawabganj": "chapainawabganj",
-    "kaliakoir": "kaliakair", "dhamrae": "dhamrai", "saver": "savar", "ashulia": "savar",
+    "kaliakoir": "kaliakair", "singiar": "singair", "dhamrae": "dhamrai", "saver": "savar", "ashulia": "savar",
 }
 # Farm inputs: a price shock on these is a cost rise for a farm (not on its own crop).
 FARM_INPUT_WORDS = ("fertilizer", "fertiliser", "urea", "seed", "pesticide", "diesel", "fuel", "irrigation", "tsp",
@@ -59,7 +59,7 @@ def canon(value: str | None) -> str:
     """One spelling per place, whether the owner typed it in Bangla (the form's own example) or in English."""
     if not value:
         return ""
-    v = re.sub(r"\s+", " ", bd_geo.english(value)).strip().casefold()
+    v = re.sub(r"\s+", " ", bd_geo.upazila(bd_geo.english(value))).strip().casefold()
     v = re.sub(r"\s+(upazila|district|zila|sadar)$", "", v)
     return ALIASES.get(v, v)
 
@@ -121,10 +121,12 @@ def _title(e: NewsEvent) -> tuple[set[str], set[str]]:
 def same_story(a: NewsEvent, b: NewsEvent) -> bool:
     """The same headline saved again on another day. Every number must agree: "over 50 factories shut" and "over
     115 factories shut" share 82 % of their words but are two reports."""
-    if a.event_type != b.event_type or a.is_demo != b.is_demo or abs((a.published_date - b.published_date).days) > 7:
+    if a.is_demo != b.is_demo or abs((a.published_date - b.published_date).days) > 7:
         return False
     (wa, na), (wb, nb) = _title(a), _title(b)
-    return na == nb and len(wa & wb) >= 0.8 * len(wa | wb)
+    if wa == wb:
+        return True  # the very same headline, even when it was filed under two kinds (14 Dec, live)
+    return a.event_type == b.event_type and na == nb and len(wa & wb) >= 0.8 * len(wa | wb)
 
 
 def _once(matches: list[Match], pinned: Collection[uuid.UUID]) -> list[Match]:

@@ -166,7 +166,8 @@ def _fold(w: str) -> str:
     return unicodedata.normalize("NFC", w).casefold().replace("ী", "ি").replace("ূ", "ু").replace("ঙ্গ", "ংগ")
 
 
-OTHER_NAMES = {"eggplant": "brinjal", "corn": "maize", "chilli": "chili", "chillies": "chili", "tomatoes": "tomato",
+OTHER_NAMES = {"টমেটো": "tomato", "ফুলকপি": "cauliflower", "fulkopi": "cauliflower", "বাঁধাকপি": "cabbage", "badhakopi": "cabbage",
+               "eggplant": "brinjal", "corn": "maize", "chilli": "chili", "chillies": "chili", "tomatoes": "tomato",
                "মরিচ": "chili", "শিম": "bean", "শীম": "bean", "beans": "bean", "ডাল": "dal", "dal": "dal",
                "মশুর": "lentil", "masur": "lentil", "তৈল": "oil", "soyabin": "soybean", "পিয়াজ": "onion",
                "গুড়": "gur", "ভুসি": "husk", "ভুষি": "husk", "খড়": "straw"}
@@ -191,6 +192,11 @@ def _split(text: str) -> list[str]:
 
 def _tokens(text: str) -> set[str]:
     return {NAMES.get(w, w) for w in _split(text)}
+
+
+def crop_words(text: str) -> set[str]:
+    """The crop names in a text, one word per crop in any script, without endings (টমেটোর, tomato te -> tomato)."""
+    return {NAMES.get(f, f) for w in _split(text) for f in _forms(w)} - (NOT_A_CROP - {"rice"})
 
 
 def crop_goods(crop: str, season_name: str, goods: dict[int, dict]) -> list[int]:

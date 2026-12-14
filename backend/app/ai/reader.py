@@ -12,7 +12,8 @@ import unicodedata
 from pathlib import Path
 
 from . import news_model, own_view
-from .answers import A
+from ..services import market_service
+from .answers import A, news
 from .grounding import BN_DIGITS
 from .templates import LENDER_DECIDES, PRODUCT
 
@@ -26,6 +27,24 @@ APPROVAL = re.compile(
     r"\b(?:approv\w*|eligib\w*|qualif\w*|(?:credit|loan) score|score out of|probability of default|chance of default\w*)\b|"
     r"অনুমোদন|অনুমোদিত|(?<!পরিশোধ)(?<!উল্লেখ)যোগ্য|ক্রেডিট স্কোর|ঋণের স্কোর|(?:ঋণ|লোন)\S* (?:কি )?(?:পাস|মঞ্জুর|পাব|পাওয়া যাবে|দেবে)|"
     r"\b(?:loan|rin)\b.{0,12}\b(?:pass|confirm|monjur|pabo|pamu|dibe|debe)\b", re.IGNORECASE)
+# Plain words for one thing only, read before the model (14 Dec live rehearsal: "after the loan, how much do I still owe?" was
+# taken for "will I get a loan?", and "any news of the fire?" was answered with other news)
+OWED = re.compile(r"(?:ঋণ|লোন|দেনা|কিস্তি|মহাজন|সমিতি|ডিলার|\b(?:loans?|rin|deb[nt]a?|debts?|kisti|mohajon|somiti|dealer)\b).{0,30}"
+                  r"(?:বাকি|বকেয়া|\b(?:baki|bokeya|owed?|overdue|left|remaining)\b)|"
+                  r"\b(?:owe|overdue)\b.{0,30}\b(?:loans?|lenders?|bank|dealer)\b", re.IGNORECASE)
+PAID = re.compile(r"পরিশোধ|মিটিয়ে|শোধ (?:কর|দি)|\b(?:re)?pa(?:y\w*|id)\b|\b(?:after|cleared|shesh|shodh)\b", re.IGNORECASE)  # "left after paying": another row
+HOW_AM_I = re.compile(r"আমার (?:এখন |দোকানের |ব্যবসার |টাকার )?অবস্থা (?:এখন )?(?:কী|কি|কেমন)(?![ঀ-৿])|\bamar (?:ekhon |dokaner? |babshar )?obost\w* (?:ki|kemon)\b",
+                      re.IGNORECASE)
+NEWS = re.compile(r"খবর|সংবাদ|\b(?:news|kh[ao]bor)\b", re.IGNORECASE)
+NEWS_KINDS = [(kind, re.compile(words, re.IGNORECASE)) for kind, words in (
+    ("market_fire", r"আগুন|অগ্নি|\b(?:fires?|agun\w*)\b"),
+    ("hartal_road_blockade", r"অবরোধ|হরতাল|ধর্মঘট|রাস্তা|সড়ক|বোমা|\b(?:blockade|hartal|strike|roads?|rasta\w*|obor[ou]dh?|bom(?:b|a|ar)?)\b"),
+    ("disease_outbreak", r"রোগ|\b(?:disease|rog(?:er)?)\b"), ("flood_waterlogging", r"বন্যা|জলাবদ্ধ|ডুব|\b(?:floods?|bonna\w*)\b"),
+    ("market_eviction_relocation", r"উচ্ছেদ|\b(?:eviction|ucched)\b"), ("factory_closure_layoffs", r"কারখানা|\b(?:factory|factories|karkhana)\b"))]
+IF = re.compile(r"(?:থাকলে|হলে|গেলে|যদি).*(?:কী|কি) হবে|\b(?:thakle|hole|gele|jodi)\b.*\bki hobe\b|\bwhat (?:will )?happens?\b.*\bif\b|"
+                r"\bif\b.*\bwhat (?:will )?happens?\b", re.IGNORECASE)
+PRICE = re.compile(r"দাম|দর|উঠ|\b(?:price|dam|dor|per kg|cover|break[- ]?even|uth\w*)\b", re.IGNORECASE)
+COST = re.compile(r"খরচ|\b(?:costs?|khoro?ch\w*|spend|spent)\b", re.IGNORECASE)
 NAMED = [(period, re.compile(words, re.IGNORECASE)) for period, words in (  # looked for in this order
     ("yesterday", r"গতকাল|গত ?কাল|(?<![ঀ-৿])কাল(?:কে|কের)?(?![ঀ-৿])|\b(?:yesterday|g\w{1,4}[ -]?kal\w*|kal(?:ke?r?)?)\b"),
     # any spelling of "goto mash": gat, gor, ghot, gelo, gittir ...
@@ -145,15 +164,36 @@ def names_a_supplier(tb, question: str) -> bool:
     return any(p.search(question) for p, _ in tb.patterns)
 
 
+def said(tb, question: str) -> str | None:
+    """What is asked, when the words leave no doubt."""
+    if OWED.search(question) and not PAID.search(question) and not FUTURE.search(question):
+        return "debt_total"
+    if HOW_AM_I.search(question):
+        return "all"
+    if NEWS.search(question) and any(words.search(question) for _, words in NEWS_KINDS):
+        return "news_any"
+    if tb.shop and IF.search(question) and dict(NEWS_KINDS)["hartal_road_blockade"].search(question):
+        return "scn_delay"  # "what happens to me if the road is closed?": the main supplier's goods come late
+    if not tb.shop and COST.search(question) and not PRICE.search(question) and days_in(question) is None and not any(w.search(question) for _, w in NAMED):
+        crop = (tb.data("get_season_summary", {}).get("season") or {}).get("crop_name") or ""
+        if market_service.crop_words(crop) & market_service.crop_words(question):
+            return "season_paid"  # the season's own costs, paid and planned; the ledger row is the whole farm's month
+    return None
+
+
 def write(tb, base: str, question: str, lang: str) -> tuple[str, list[str]] | None:
     """The answer for what is asked, by code; None when no row has that time or the records cannot say."""
     key = row(base, question)
     if key is None:
         return None
-    views = {name: own_view.view(name, tb.data(name, args)) for name, args in A[key]["tools"]}
+    kinds = [kind for kind, words in NEWS_KINDS if words.search(question)] if base.startswith("news") else []
+    data = {name: tb.data(name, args) for name, args in A[key]["tools"]}
+    if kinds and "signals" in data["get_news_signals"]:
+        data["get_news_signals"] = {"signals": [s for s in data["get_news_signals"]["signals"] if s["event_type"] in kinds]}
+    views = {name: own_view.view(name, d) for name, d in data.items()}
     if any(v.get("error") for v in views.values()):
         return None
-    made = A[key]["fn"](views, lang)
+    made = (news(kinds, "এমন কোনো খবর", "No such news") if kinds else A[key]["fn"])(views, lang)
     return (made[0], [name for name, _ in A[key]["tools"]]) if made and made[0] else None
 
 
@@ -163,6 +203,9 @@ def answer(tb, question: str, lang: str) -> tuple[str, list[str]] | None:
         return LENDER_DECIDES[lang], []
     if names_a_supplier(tb, question):
         return None
+    sure = said(tb, question)
+    if sure and (made := write(tb, sure, question, lang)):
+        return made
     ours = guesses(question, tb.shop)
     if not ours:
         return None
