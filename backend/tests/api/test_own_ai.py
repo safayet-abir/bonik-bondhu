@@ -31,7 +31,7 @@ def test_own_first_for_advisor_only(monkeypatch) -> None:
     assert plist[0].url == "https://own.example/v1" and plist[0].timeout >= 45
     assert plist[0].extra == {"chat_template_kwargs": {"enable_thinking": False}}
     for feature in ("receipt_extraction", "purpose_parse", "news_classify"):
-        assert [p.name for p in providers(feature)] == ["groq"]
+        assert {p.name for p in providers(feature)} == {"groq"}
     monkeypatch.setattr(s, "OWN_AI_URL", "")
     assert [p.name for p in providers("advisor")] == ["groq"]  # empty URL = off, exactly as before
     monkeypatch.setattr(s, "OWN_AI_URL", "https://own.example/v1")

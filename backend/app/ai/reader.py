@@ -41,6 +41,14 @@ NEWS_KINDS = [(kind, re.compile(words, re.IGNORECASE)) for kind, words in (
     ("hartal_road_blockade", r"অবরোধ|হরতাল|ধর্মঘট|রাস্তা|সড়ক|বোমা|\b(?:blockade|hartal|strike|roads?|rasta\w*|obor[ou]dh?|bom(?:b|a|ar)?)\b"),
     ("disease_outbreak", r"রোগ|\b(?:disease|rog(?:er)?)\b"), ("flood_waterlogging", r"বন্যা|জলাবদ্ধ|ডুব|\b(?:floods?|bonna\w*)\b"),
     ("market_eviction_relocation", r"উচ্ছেদ|\b(?:eviction|ucched)\b"), ("factory_closure_layoffs", r"কারখানা|\b(?:factory|factories|karkhana)\b"))]
+# "How much came in and how much went out?": both halves must be there, and nothing about loans, baki or one season
+MONEY_IN = re.compile(r"ঢুক|ঢোক|এসেছে|আসছে|আসলো?(?![ঀ-৿])|এলো?(?![ঀ-৿])|আসা|\b(?:dh[uo]k\w*|es[ec]+he\w*|ashs?chh?e|ash?lo|ashar?|(?:came|coming|come|money|cash) in)\b",
+                      re.IGNORECASE)
+MONEY_OUT = re.compile(r"খরচ|বের|বাইরে গে|গেছে|গেলো?(?![ঀ-৿])(?! মাস| সপ্তা)|যাওয়া|\b(?:khoro?ch\w*|ber|beri\w*|bair\w*|gech?e|g[ae]s[ei]|jaoa\w*|(?:went|going|go|money|cash) out)\b",
+                       re.IGNORECASE)
+MONEY = re.compile(r"টাকা|\b(?:taka|tk|money|cash)\b", re.IGNORECASE)
+NOT_ALL = re.compile(r"ঋণ|লোন|কিস্তি|বাকি|বকেয়া|সরবরাহ|মৌসুম|ফসল|অনুমান|\b(?:loans?|rin|kisti|baki|suppliers?|season\w*|mousum\w*|crop|forecast|estimate)\b",
+                     re.IGNORECASE)
 IF = re.compile(r"(?:থাকলে|হলে|গেলে|যদি).*(?:কী|কি) হবে|\b(?:thakle|hole|gele|jodi)\b.*\bki hobe\b|\bwhat (?:will )?happens?\b.*\bif\b|"
                 r"\bif\b.*\bwhat (?:will )?happens?\b", re.IGNORECASE)
 # "How do I split my money?", "how can I sell more?": no row is about that, and a guess gave "go to Sharing" (14 Dec, live)
@@ -68,7 +76,7 @@ OTHER_TIME = re.compile(
 WORDS = {w: n for n, ws in {1: "এক one ek", 2: "দুই দু two dui du", 3: "তিন three tin", 7: "সাত seven sat", 8: "আট eight at aat",
                             14: "চৌদ্দ fourteen choddo", 15: "পনেরো fifteen ponero", 30: "ত্রিশ thirty trish", 60: "ষাট sixty shat",
                             90: "নব্বই ninety nobboi"}.items() for w in ws.split()}
-UNIT = re.compile(r"(?:(\d+|" + "|".join(sorted(WORDS, key=len, reverse=True)) + r")[\s-]*(?:টা |ti )?)?"
+UNIT = re.compile(r"(?:(\d+|(?<![a-zঀ-৿])(?:" + "|".join(sorted(WORDS, key=len, reverse=True)) + r"))[\s-]*(?:টা |ti )?)?"
                   r"(দিন|days?\b|din(?:e|er)?\b|সপ্তাহ|weeks?|s?h?[oa]pta|মাস|months?|\bma(?:s|sh)(?:er|e)?\b)", re.IGNORECASE)
 
 
@@ -187,7 +195,8 @@ def said(tb, question: str) -> str | None:
     """What is asked, when the words leave no doubt."""
     if OWED.search(question) and not PAID.search(question) and not FUTURE.search(question):
         return "debt_total"
-    if HOW_AM_I.search(question):
+    nfc = unicodedata.normalize("NFC", question)
+    if HOW_AM_I.search(question) or all(w.search(nfc) for w in (MONEY, MONEY_IN, MONEY_OUT)) and not NOT_ALL.search(nfc):
         return "all"
     if NEWS.search(question) and any(words.search(question) for _, words in NEWS_KINDS):
         return "news_any"

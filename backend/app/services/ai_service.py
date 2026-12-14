@@ -36,6 +36,8 @@ log = logging.getLogger("bonik.ai")
 CAP_SETTING = {"advisor": "AI_DAILY_LIMIT_ADVISOR", "receipt_extraction": "AI_DAILY_LIMIT_EXTRACTION",
                "purpose_parse": "AI_DAILY_LIMIT_PURPOSE"}
 _BANGLA = re.compile(r"[ঀ-৿]")
+NOT_CHECKED = {"bn": "এই প্রশ্নের যাচাই করা উত্তর দিতে পারিনি। নিচের বোতামগুলো দেখুন।",
+               "en": "I could not give a checked answer to this. Please use the buttons below."}
 _LATIN = re.compile(r"[A-Za-z]")
 # Bangla typed in Latin letters ("aj amar bikri koto"): the owner reads Bangla
 ADVISOR_SECONDS = 15  # a person is waiting: no further vendor is tried after this (14 Dec, live: one answer took 43 s)
@@ -214,7 +216,7 @@ def parse_purpose(db: Session, user: User, profile: BusinessProfile, rid: uuid.U
 # --------------------------------------------------------------------------- advisor
 # Which question a wording means is the same for every owner, so a hosted model is asked once per wording (SUG-87). Holds only
 # a hash and the name of a row in answers.py. shortcut: in-process, emptied at 5,000 and at a restart
-_PICKED: dict[str, str | None] = {}
+_PICKED: dict[str, str] = {}
 
 
 def language(message: str, user: User) -> str:
@@ -257,7 +259,7 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
         raise _unavailable(extra={"help_topics": help_payload(tb, lang)})
     before = [t.text for t in data.history if t.role == "user"][-2:]
     wording = hashlib.sha256(json.dumps([tb.shop, " ".join(data.message.lower().split()), before]).encode()).hexdigest()
-    if _PICKED.get(wording) and (made := reader.write(tb, _PICKED[wording], data.message, lang)):
+    if wording in _PICKED and (made := reader.write(tb, _PICKED[wording], data.message, lang)):
         record(db, user, profile, "advisor", "fallback", tools=made[1])
         return {"reply": made[0], "language": lang, "tools_used": made[1], "grounded": True, "mode": "read"}
     _limit_check(db, user, profile, "advisor", extra={"help_topics": help_payload(tb, lang)})
@@ -271,7 +273,7 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
             continue
         if len(_PICKED) >= 5000:
             _PICKED.clear()
-        if base or got and "other" in got.text:  # an unreadable reply is not remembered
+        if base:  # "other" is not remembered: asked again, the same model often finds the row
             _PICKED[wording] = base
         made = reader.write(tb, base, data.message, lang) if base else None
         if made:
@@ -316,11 +318,13 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
         or templates.asked_about(data.message)
     if has_forbidden(ans.text):
         reply = templates.LENDER_DECIDES[lang]
+    elif key == "money_this_month" and reader.row("all", data.message) != "all:this_month":
+        made = reader.write(tb, "all", data.message, lang)  # another time was asked: never this month's figures for it
+        reply = made[0] if made else NOT_CHECKED[lang]
     elif key:
         reply = templates.answer(key, tb, lang, data.message)
     else:
-        reply = ("এই প্রশ্নের যাচাই করা উত্তর দিতে পারিনি। নিচের বোতামগুলো দেখুন।" if lang == "bn"
-                 else "I could not give a checked answer to this. Please use the buttons below.")
+        reply = NOT_CHECKED[lang]
     return {"reply": reply, "language": lang, "tools_used": ans.tools_used, "grounded": False, "mode": "template"}
 
 

@@ -6,7 +6,7 @@ import pytest
 from app.ai import reader
 from app.ai.answers import A
 from app.ai.grounding import has_forbidden, numbers
-from tests.api.test_ai_p6 import Fake, demo_profile, seeded, shop, use  # noqa: F401
+from tests.api.test_ai_p6 import Fake, demo_profile, seeded, shop, tool_call, use  # noqa: F401
 
 V1 = "/api/v1"
 
@@ -85,10 +85,38 @@ def test_today_yesterday_and_last_month_are_their_own_figures(client, clean_db, 
     ("fc_low", "তিন মাস মানে ৯০ দিনের সাবধানী হিসাব", "fc_low90"), ("fc_use", "next 45 days", None), ("fc_low", "সামনের ৬০ দিনে", "fc_low60"),
     ("inst", "আগামী সপ্তাহে কত কিস্তি", "inst7"), ("inst", "এক মাসের মধ্যে কিস্তি", "inst30"), ("inst", "next 10 days", None),
     ("scn_delay", "mahajon dui soptah mal na dile", "scn_delay14"), ("scn_delay", "৭ দিন দেরি করলে", "scn_delay7"),
-    ("sup_top", "এই মাসে কার কাছ থেকে বেশি কিনি", "sup_top")])
+    ("sup_top", "এই মাসে কার কাছ থেকে বেশি কিনি", "sup_top"),
+    ("all", "Gat mashe koto dhuklo ar ber holo", "all:last_month"), ("all", "gat at soptahe hisab", "all:last_8_weeks")])  # "gat" is not "at" (8)
 def test_the_time_is_read_by_code(base, q, want) -> None:
     assert reader.row(base, q) == want
     assert want is None or want in A
+
+
+@pytest.mark.parametrize("q,want", [
+    ("Last 7 days e koto taka dhukeche ar koto taka ber hoyeche?", "গত ৭ দিনে: "), ("গত ৭ দিনে কত টাকা ঢুকেছে আর কত টাকা বের হয়েছে?", "গত ৭ দিনে: "),
+    ("How much money came in and went out in the last 7 days?", "In the last 7 days: "),
+    ("Gat mashe dukane dhuke ashar taka ar baireye jaoar taka r ekta hisab dekhaben?", "গত মাসে: "),
+    ("এই মাসে কত টাকা এল আর কত গেল?", "এই মাসে এ পর্যন্ত: "), ("Ei 8 soptah-e taka koto ashlo ar koto khorch holo?", "গত ৮ সপ্তাহে: "),
+    ("গত ৮ সপ্তাহে টাকা কতটা আসল আর কতটা খরচ হলো", "গত ৮ সপ্তাহে: ")])
+def test_money_in_and_out_needs_no_model_and_keeps_its_time(seeded, client, monkeypatch, q, want) -> None:  # noqa: F811
+    use(monkeypatch)
+    r = ask(client, demo_profile(client, "01900000001", "Rahim Store")["id"], q)
+    assert r["mode"] == "own" and r["reply"].startswith(want), r
+
+
+@pytest.mark.parametrize("q", ["মাল বেচে কত টাকা এল এই মাসে?", "গেল মাসে কত টাকা ঢুকল?", "ঋণের কত টাকা এসেছে আর কত গেছে?", "Did the loan money come in or go out?"])
+def test_one_half_or_a_loan_is_not_money_in_and_out(q) -> None:
+    assert not (all(w.search(q) for w in (reader.MONEY, reader.MONEY_IN, reader.MONEY_OUT)) and not reader.NOT_ALL.search(q))
+
+
+def test_a_failed_reply_never_gives_this_month_for_another_time(seeded, client, monkeypatch) -> None:  # noqa: F811
+    pid = demo_profile(client, "01900000001", "Rahim Store")["id"]
+    monkeypatch.setattr(reader, "answer", lambda *_: None)
+    monkeypatch.setattr(reader, "pick", lambda *_: (None, None))
+    for q, want in (("গত ৭ দিনের হিসাব দেখাও", "গত ৭ দিনে: "), ("গত বছরের হিসাব দেখাও", "এই প্রশ্নের যাচাই করা উত্তর দিতে পারিনি")):
+        use(monkeypatch, Fake(tool_call("get_money_summary"), "আপনার বিক্রি Tk 987654."))
+        r = ask(client, pid, q)
+        assert r["mode"] == "template" and r["reply"].startswith(want), r
 
 
 def test_every_answer_is_grounded_in_the_tools_it_read(seeded, client) -> None:  # noqa: F811
@@ -150,8 +178,7 @@ def test_short_jobs_use_the_small_model(monkeypatch) -> None:
     for k, v in {"LLM_PROVIDER": "groq", "GROQ_API_KEY": "q", "GEMINI_API_KEY": "", "NVIDIA_API_KEY": ""}.items():
         monkeypatch.setattr(s, k, v)
     for job in ("question_pick", "purpose_parse"):
-        p, = providers(job)
-        assert (p.model, p.extra) == (s.GROQ_SMALL_MODEL, {"reasoning_effort": "low"})
+        assert [(p.model, p.extra) for p in providers(job)] == [(m, {"reasoning_effort": "low"}) for m in (s.GROQ_SMALL_MODEL, s.GROQ_MODEL)]
     p, = providers("advisor")
     assert (p.model, p.extra) == (s.GROQ_MODEL, {})
 

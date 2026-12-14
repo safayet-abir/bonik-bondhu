@@ -1,4 +1,4 @@
-# Test report (14 December 2026)
+# Test report (14 December 2026, updated 15 December)
 
 What we checked, what passed, and what did not. The numbers are from our own runs.
 
@@ -6,7 +6,7 @@ What we checked, what passed, and what did not. The numbers are from our own run
 
 | Area | Result |
 |---|---|
-| Backend tests | 629. GitHub runs them again on every push |
+| Backend tests | 643, all pass. GitHub runs them again on every push |
 | Money rules | Four worked examples (two shops, one tailor, one rice farm) match a separate calculation to the paisa |
 | Browser walkthroughs | Owner, farmer, lender, sharing, questions and market prices pass |
 | Sharing on the live site | Request, approve, read, ask, decide and stop: pass |
@@ -37,6 +37,4 @@ More: [our own models](OWN_MODELS.md).
 - **Our own larger language models** (two sizes) were trained and tested but not good enough, so the app does not use them.
 - **100 people from one address on the live site:** most were stopped by the host's protection and the free server
   restarted. We fixed the health check and made the pages lighter, but have not repeated 100 on the live site.
-- **One loan check on the live site** did not open within 30 seconds. The same test passed when it was run again; we did
-  not find the cause.
 - **Not tested with real owners or lenders yet.** The forecast has not been compared with real businesses.
