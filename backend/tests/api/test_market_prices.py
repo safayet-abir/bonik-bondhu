@@ -258,7 +258,9 @@ def test_lookup_place_own_crop_unknown_goods_and_site_down(client, source, monke
 @pytest.mark.parametrize("question,key", [
     ("আজ আলুর দাম কত?", "market_prices"), ("বাজারদর জানতে চাই", "market_prices"), ("aj alur dam koto", "market_prices"),
     ("What is the market price of onion?", "market_prices"), ("এই মাসে বিক্রি কত?", "money_this_month"),
-    ("দাম বাড়লে আমার কিস্তি মিলবে?", "next_week_installments"), ("দাম বাড়লে কী হবে?", None), ("এই মাসে কত টাকা বেচেছি?", None),
+    ("দাম বাড়লে আমার কিস্তি মিলবে?", "next_week_installments"), ("দাম বাড়লে কী হবে?", None), ("How much did I sell today?", None), ("Should I sell now or wait?", "market_prices"), ("রাজশাহীতে চালের বাজার কেমন?", "market_prices"),
+    ("সয়াবিন তেলের দাম কি গত সপ্তাহের চেয়ে বেড়েছে?", "market_prices"), ("peyajer dam bere gese naki", "market_prices"),
+    ("চালের দাম নিয়ে কোনো খবর আছে?", "news_latest"), ("ধানের দাম কমলে কী হবে?", None), ("এই মাসে কত টাকা বেচেছি?", None),
     ("এই মৌসুমে কেজিপ্রতি কত দামে আমার খরচ ওঠে?", "money_this_month"),
     ("আমার কেজিপ্রতি খরচ ওঠার দাম কত?", "money_this_month"),
     ("dhan koto kore bechle amar gaye lagbe na, mane loss hobe na?", None)])

@@ -14,7 +14,7 @@ from pathlib import Path
 from . import news_model, own_view
 from .answers import A
 from .grounding import BN_DIGITS
-from .templates import LENDER_DECIDES
+from .templates import LENDER_DECIDES, PRODUCT
 
 log = logging.getLogger("bonik.reader")
 PATH = Path(__file__).resolve().parents[1] / "data" / "reader_v1.json"
@@ -38,11 +38,6 @@ OTHER_TIME = re.compile(
     r"বছর|তারিখে|পরশু|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|(?<![ঀ-৿])মে মাস|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|"
     r"\b(?:years?|bochor\w*|tarikh\w*|porshu|january|february|march|april|june|july|august|september|october|november|december)\b|"
     r"\d+[-/]\d+[-/]\d+|\b20[12]\d\b|\d+ ?(?:মে|may)(?![ঀ-৿\w])", re.IGNORECASE)
-# one product's sales or cost is not the total (the ledger does not hold it per product)
-PRODUCT = re.compile(
-    r"(?<![ঀ-৿])(?:চাল|ধান|আলু|পেঁয়াজ|পিঁয়াজ|চিনি|ডিম|তেল|ডাল|আটা|ময়দা|লবণ|দুধ|মাছ|মাংস|মুরগি|সবজি|মরিচ|রসুন|সাবান|বিস্কুট|চা|কাপড়|শাড়ি|সার|ওষুধ)"
-    r"(?:ের|র|ে|টা)?(?![ঀ-৿])|\b(?:chal|dhan|alur?|peyaj\w*|chini|dim|tel|dal|ata|dudh|mach|murgi|sobji|sabji|shaban|biscuits?|rice|potato\w*|"
-    r"onions?|sugar|eggs?|oil|flour|milk|fish|chicken|soap|cloth|sarees?|fertili[sz]er)\b", re.IGNORECASE)
 WORDS = {w: n for n, ws in {1: "এক one ek", 2: "দুই দু two dui du", 3: "তিন three tin", 7: "সাত seven sat", 8: "আট eight at aat",
                             14: "চৌদ্দ fourteen choddo", 15: "পনেরো fifteen ponero", 30: "ত্রিশ thirty trish", 60: "ষাট sixty shat",
                             90: "নব্বই ninety nobboi"}.items() for w in ws.split()}
