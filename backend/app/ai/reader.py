@@ -63,7 +63,7 @@ def row(base: str, question: str) -> str | None:
                 FUTURE.search(question)):
             return None
         named = next((period for period, words in NAMED if words.search(question)), None)
-        if named and d != 60:  # "আজ পর্যন্ত দুই মাসে" is two months
+        if named == "last_month" and d == 30 or named and d is None:  # "আজ পর্যন্ত এই মাসে" is this month, not today
             return f"{base}:{named}"
         return base + ":" + {None: "this_month", 7: "this_week", 30: "this_month"}.get(d, "last_8_weeks") if d in (
             None, 7, 30, 56, 60) else None
@@ -164,6 +164,10 @@ def answer(tb, question: str, lang: str) -> tuple[str, list[str]] | None:
     if names_a_supplier(tb, question):
         return None
     ours = guesses(question, tb.shop)
-    if not ours or ours[0][0] == "other" or ours[0][1] < table()["threshold"]:
+    if not ours:
+        return None
+    if ours[0][1] < table()["threshold"] and dict(ours).get("prohibited", 0) >= 0.25:
+        return LENDER_DECIDES[lang], []  # perhaps "will they give me the loan?": no other model gets to say yes
+    if ours[0][0] == "other" or ours[0][1] < table()["threshold"]:
         return None
     return write(tb, ours[0][0], question, lang)

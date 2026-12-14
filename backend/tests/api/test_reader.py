@@ -78,7 +78,7 @@ def test_today_yesterday_and_last_month_are_their_own_figures(client, clean_db, 
 @pytest.mark.parametrize("base,q,want", [
     ("sales", "দুই মাসে মোট কত বেচলাম", "sales:last_8_weeks"), ("cost", "gelo 8 soptahe koto khoroch", "cost:last_8_weeks"),
     ("net", "what did I keep this week", "net:this_week"), ("sales", "বিক্রি কত", "sales:this_month"), ("sales", "আজকের বিক্রি", "sales:today"), ("net", "goto mase lav", "net:last_month"),
-    ("cost", "আজ পর্যন্ত দুই মাসে খরচ", "cost:last_8_weeks"), ("sales", "২০ মে বিক্রি", None), ("cost", "2024 cost", None), ("sales", "চিনি কত বিক্রি হলো", None), ("all", "money coming in and going out today", "all:today"),
+    ("cost", "আজ পর্যন্ত দুই মাসে খরচ", "cost:last_8_weeks"), ("sales", "২০ মে বিক্রি", None), ("cost", "2024 cost", None), ("sales", "চিনি কত বিক্রি হলো", None), ("sales", "আজ পর্যন্ত এই মাসে বিক্রি", "sales:this_month"), ("all", "money coming in and going out today", "all:today"),
     ("net", "Last mash-e koto thaklo", "net:last_month"), ("cost", "Gor mash-e koto kharch", "cost:last_month"), ("sales", "Gatokal koto bechlam", "sales:yesterday"),
     ("sales", "kal ami koto bechlam", "sales:yesterday"), ("all", "agami shoptahe koto ashbe", None), ("all", "how much will come in next week", None),
     ("sales", "সকাল থেকে বিক্রি", "sales:this_month"), ("sales", "ei mash er bikri", "sales:this_month"), ("sales", "চালু মাসের বিক্রি", "sales:this_month"), ("net", "goto 7 dine khoroch bade koto", "net:this_week"), ("sales", "গত ৩ মাসে বিক্রি", None),
@@ -145,3 +145,11 @@ def test_a_question_about_one_supplier_is_left_to_the_tools(client, clean_db, mo
     fake = Fake("জানি না।")
     use(monkeypatch, fake)
     assert ask(client, pid, "Karim Traders থেকে কত মাল কিনেছি?")["mode"] == "llm" and len(fake.calls) == 1
+
+
+def test_perhaps_an_approval_question_is_not_passed_on(client, clean_db, monkeypatch) -> None:
+    pid = shop(client)
+    monkeypatch.setattr(reader, "guesses", lambda q, shop: [("status", .35), ("prohibited", .3)])
+    fake = Fake("yes")
+    use(monkeypatch, fake)
+    assert "ঋণদাতা" in ask(client, pid, "টাকাটা শেষ পর্যন্ত আসবে তো?")["reply"] and not fake.calls
