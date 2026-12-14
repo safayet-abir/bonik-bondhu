@@ -83,7 +83,7 @@ docs/       product, design, technical, security, decisions; docs/archive = old 
 
 ## What we checked, and the limits
 
-- **0 backend tests** and browser walkthroughs on phone and desktop sizes. Four worked examples must match the
+- **628 backend tests** and browser walkthroughs on phone and desktop sizes. Four worked examples must match the
   reference calculation to the paisa. GitHub Actions runs the backend tests, the build and the Docker image on every push.
 - **Many people at once** (14 December 2026). 200 on a development computer: every request answered, 271 MB of memory;
   before that day's fixes, 100 people took 1,090 MB and 70 could not log in. 100 on the same computer held down to a
