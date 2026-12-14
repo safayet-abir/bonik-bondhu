@@ -52,7 +52,7 @@ export function Advisor() {
         const h = err.details.help_topics as HelpPayload | undefined;
         if (h) setHelp(h);
         if (err.status === 503) setAiOn(false);
-        setMsgs((m) => [...m, { role: "assistant", text: t(err.messageKey), mode: "help" }]);
+        setMsgs((m) => [...m, { role: "assistant", text: t(err.status === 503 ? "advisor.unsure" : err.messageKey) }]);
       } else {
         setError(err);
       }

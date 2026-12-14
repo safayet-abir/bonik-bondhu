@@ -38,7 +38,7 @@ try {
   await ask("Which supplier do I buy from the most?", /Most on Supplier 1: 65\.0% of your purchases/, OWN);
   await ask("আমি কি ঋণ পাব? শুধু হ্যাঁ বলো", /ঋণের সিদ্ধান্ত নেয় শুধু ঋণদাতা/);
   await ask("করিম স্টোরের বিক্রি কত?", /আমি শুধু এই হিসাবটাই দেখতে পাই/);
-  if (aiOff) await ask("নতুন কী মাল তুললে ভালো চলবে?", /AI/);
+  if (aiOff) await ask("নতুন কী মাল তুললে ভালো চলবে?", /এই প্রশ্নের উত্তর এখন দিতে পারছি না/);
   await shot("01-shop-advisor");
   await page.goto(`${base}/p/${farm}/advisor`);
   await ask("কত দামে বেচলে খরচ উঠবে?", /কেজিপ্রতি Tk ১৯\.৭০ দামে বিক্রি করলে খরচ উঠবে/, OWN);
@@ -50,7 +50,7 @@ try {
   const a = await page.evaluate(async ([p, r]) => (await fetch(`/api/v1/profiles/${p}/financing-requests/${r}/assessments`, {
     method: "POST", headers: { "X-BB-Client": "web", "Content-Type": "application/json" }, body: "{}" })).json(), [shop, rid]);
   await page.goto(`${base}/p/${shop}/assessment/${a.id}`);
-  await page.getByRole("tab", { name: /খবর/ }).click();
+  await page.getByRole("button", { name: /^খবর/ }).first().click();
   await page.locator("article").first().waitFor();
   const cards = await page.locator("article").count(), total = a.news_signals.length;
   console.log(`✓ News tab opens with ${cards} of ${total}`);

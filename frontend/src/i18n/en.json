@@ -127,6 +127,7 @@
   "advisor.ask": "Your question",
   "advisor.ask_hint": "For example: How much do I owe next week? What is the price of potato?",
   "advisor.send": "Ask",
+  "advisor.unsure": "I cannot answer this one now. Try other words, or use the buttons above.",
   "advisor.thinking": "Looking at your records…",
   "advisor.topics": "Help",
   "advisor.mode.llm": "AI answer — numbers checked against your records and the lists",
