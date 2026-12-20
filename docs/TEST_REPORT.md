@@ -6,7 +6,7 @@ What we checked, what passed, and what did not. The numbers are from our own run
 
 | Area | Result |
 |---|---|
-| Backend tests | 643, all pass. GitHub runs them again on every push |
+| Backend tests | 645, all pass. GitHub runs them again on every push |
 | Money rules | Four worked examples (two shops, one tailor, one rice farm) match a separate calculation to the paisa |
 | Browser walkthroughs | Owner, farmer, lender, sharing, questions and market prices pass |
 | Sharing on the live site | Request, approve, read, ask, decide and stop: pass |
