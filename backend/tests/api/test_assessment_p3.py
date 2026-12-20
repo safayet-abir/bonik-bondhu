@@ -119,7 +119,9 @@ def test_d2_not_affordable_base_case(seeded, client) -> None:
     assert (a["funding_gap"], a["request_minus_gap"]) == ("70000.00", "10000.00")
     assert {"request_exceeds_gap", "weak_price_evidence"} <= set(a["flags"])
     b = a["base_result"]
-    assert len(b["checks"]) == 27 and b["min_balance_after_payment"] == "-69216.63"
+    # 13 weekly + 3 monthly + 12 new installments; on some days two fall on one date (30 Feb -> 28 Feb), so count the money
+    assert sum(float(c["paid"]) for c in b["checks"]) == 13 * 2500 + 3 * 3000 + 12 * 7000 and len(b["checks"]) in (26, 27)
+    assert b["min_balance_after_payment"] == "-69216.63"
     fs = b["first_shortfall"]
     assert (fs["date"], fs["balance_after"], fs["shortfall_vs_reserve"]) == (plus(7), "-746.97", "2746.97")
     assert_no_forbidden(a)

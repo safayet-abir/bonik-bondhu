@@ -125,8 +125,13 @@ export function Checklist({ cid, checks, onChange }: { cid: string; checks: Case
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [error, setError] = useState<unknown>(null);
+  const last = useRef<Promise<void>>(Promise.resolve());
   const done = checks.filter((k) => k.state).length;
-  async function put(item: string, state: CaseCheck["state"], note: string | null) {
+  /** One save after the other: every answer is the whole list, so a late one would undo a newer tick. */
+  function put(item: string, state: CaseCheck["state"], note: string | null) {
+    last.current = last.current.then(() => save(item, state, note));
+  }
+  async function save(item: string, state: CaseCheck["state"], note: string | null) {
     setBusy(item);
     setError(null);
     try {
@@ -149,9 +154,9 @@ export function Checklist({ cid, checks, onChange }: { cid: string; checks: Case
               <span className="font-semibold">{t(`check.${k.item}`)}</span>
               <span role="group" aria-label={t(`check.${k.item}`)} className="grid grid-cols-2 gap-2">
                 {([["ok", Check, "bg-bb-success"], ["problem", AlertTriangle, "bg-bb-danger"]] as const).map(([s, Icon, on]) => (
-                  <button key={s} type="button" aria-pressed={k.state === s} disabled={busy === k.item}
-                          onClick={() => void put(k.item, k.state === s ? null : s, note || null)}
-                          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 text-small font-semibold disabled:opacity-60 ${k.state === s ? `border-bb-iron text-white ${on}` : "border-bb-border hover:border-bb-wall"}`}>
+                  <button key={s} type="button" aria-pressed={k.state === s} aria-busy={busy === k.item}
+                          onClick={() => put(k.item, k.state === s ? null : s, note || null)}
+                          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 text-small font-semibold aria-busy:opacity-60 ${k.state === s ? `border-bb-iron text-white ${on}` : "border-bb-border hover:border-bb-wall"}`}>
                     <Icon aria-hidden className="size-4" />{t(`check.state.${s}`)}</button>
                 ))}
               </span>
@@ -159,7 +164,7 @@ export function Checklist({ cid, checks, onChange }: { cid: string; checks: Case
                 <>
                   <input aria-label={t("check.note", { item: t(`check.${k.item}`) })} placeholder={t("check.note_hint")} value={note} maxLength={300}
                          onChange={(e) => setNotes({ ...notes, [k.item]: e.target.value })}
-                         onBlur={() => { if ((note.trim() || null) !== k.note) void put(k.item, k.state, note || null); }}
+                         onBlur={() => { if ((note.trim() || null) !== k.note) put(k.item, k.state, note || null); }}
                          className="min-h-11 rounded-lg border border-bb-border px-2.5 text-small" />
                   <span className="text-caption text-bb-muted">{k.officer} · {k.at ? formatDate(k.at.slice(0, 10), lang) : ""}</span>
                 </>

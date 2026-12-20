@@ -215,7 +215,7 @@ export function Sharing() {
   const lang = i18n.language as Lang;
   const p = useActiveProfile();
   const [list, setList] = useState<ConsentList | null>(null);
-  const [requests, setRequests] = useState<FinancingRequest[]>([]);
+  const [requests, setRequests] = useState<FinancingRequest[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -275,7 +275,7 @@ export function Sharing() {
             </div>
           ) : null}
           <p className="text-small text-bb-muted">{day(c.created_at, lang)}</p>
-          {open === c.id && list ? (
+          {open === c.id && !requests && !error ? <Loading /> : open === c.id && list && requests ? (
             <ApproveSheet c={c} list={list} requests={requests} onCancel={() => setOpen(null)}
                           onDone={() => { setOpen(null); load(); }} />
           ) : (
