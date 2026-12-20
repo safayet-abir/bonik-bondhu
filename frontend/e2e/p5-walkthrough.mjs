@@ -65,6 +65,8 @@ try {
   await A.getByRole("button", { name: "Check" }).click();
   await A.waitForURL(/\/assessment\//);
   await see(A, "Ready for lender review");
+  // a slow phone line: "Allow" is tapped before the financing requests have arrived
+  await A.route(/financing-requests$/, async (r) => { await new Promise((ok) => setTimeout(ok, 2500)); await r.continue(); });
   await A.goto(`${base}/p/${pid}/sharing`);
   await A.getByRole("button", { name: "EN", exact: true }).click();
   await see(A, "7KQ2M-9XA4P");

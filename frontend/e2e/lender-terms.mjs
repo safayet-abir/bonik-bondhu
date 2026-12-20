@@ -61,10 +61,19 @@ try {
   await b.getByRole("button", { name: "সিদ্ধান্ত", exact: true }).click();
   await b.getByRole("button", { name: "CIB এখনো দেখা হয়নি" }).click();
   const row = (t) => b.locator("#review li", { hasText: t });
+  let slow = 0; // a slow phone line: the note's answer comes back after the next tap's
+  await b.route("**/checks/*", async (r) => { await new Promise((ok) => setTimeout(ok, 400)); await r.continue(); });
+  await b.route("**/checks/cib", async (r) => { const res = await r.fetch(); if (slow++ === 1) await new Promise((ok) => setTimeout(ok, 1500)); await r.fulfill({ response: res }); });
   await row("CIB রিপোর্ট দেখেছি").getByRole("button", { name: "সমস্যা" }).click();
   await row("CIB রিপোর্ট দেখেছি").getByRole("textbox").fill("একটা পুরনো ঋণ আছে");
   await row("দোকান বা জমি দেখেছি").getByRole("button", { name: "ঠিক আছে" }).click();
   await b.getByText("২/৬ দেখা হয়েছে").waitFor();
+  await b.waitForTimeout(2000);
+  must(await b.getByText("২/৬ দেখা হয়েছে").isVisible(), "a late answer undid the second tick");
+  await row("দোকান বা জমি দেখেছি").getByRole("textbox").fill("দোকান খোলা ছিল"); // then a tap in the same row
+  await row("দোকান বা জমি দেখেছি").getByRole("button", { name: "সমস্যা" }).click();
+  await row("দোকান বা জমি দেখেছি").locator("button[aria-pressed=true]", { hasText: "সমস্যা" }).waitFor();
+  must((await row("দোকান বা জমি দেখেছি").getByRole("textbox").inputValue()) === "দোকান খোলা ছিল", "the second note was lost");
   await b.screenshot({ path: join(shots, "02-checklist.png") });
   await b.reload();
   await b.getByRole("button", { name: "যাচাই", exact: true }).click();

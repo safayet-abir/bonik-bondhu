@@ -78,7 +78,9 @@ try {
   check("sale 9,200 − rent 1,200 = 8,000 today", s0.net_operating_cash === "8000.00", s0.net_operating_cash);
 
   // supplier on screen in English, its place typed in Bangla
+  const saved = page.waitForResponse((r) => r.url().endsWith("/auth/me") && r.request().method() === "PATCH");
   await btn("EN").click();
+  await saved;
   await page.goto(`${base}/p/${pid}/suppliers`);
   await btn("Add supplier").click();
   await page.getByLabel("Supplier name").fill("হাজী চাল ভান্ডার");
