@@ -350,7 +350,7 @@ function Sections({ c, onWrite }: { c: CaseFileT; onWrite: (text: string) => voi
               <div key={key}>
                 <dt className="text-bb-muted">{t(`applicant.${key}`)}</dt>
                 <dd>{s.applicant_details[key] == null ? "—" : key === "date_of_birth"
-                  ? day(s.applicant_details[key]) : String(s.applicant_details[key])}</dd>
+                  ? day(s.applicant_details[key]) : key === "years_in_business" ? num(s.applicant_details[key]) : String(s.applicant_details[key])}</dd>
               </div>
             ))}
           </dl>
