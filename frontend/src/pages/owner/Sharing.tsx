@@ -128,7 +128,7 @@ function ApproveSheet({ c, list, requests, onDone, onCancel }: {
         <p className="text-small">{t("share.no_request")} <Link className="font-semibold underline" to={`/p/${p.id}/financing/new`}>{t("fin.new")}</Link></p>
       ) : (
         <SelectField label={t("share.which_request")} value={rid} onChange={setRid}
-                     options={requests.map((r) => ({ value: r.id, label: `${formatTaka(r.requested_amount, lang)} ·${r.purpose_text.slice(0, 40)}` }))} />
+                     options={requests.map((r) => ({ value: r.id, label: `${formatTaka(r.requested_amount, lang)} · ${r.purpose_text.slice(0, 40)}` }))} />
       )}
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 font-semibold">{t("share.what_to_show")}</legend>
@@ -150,7 +150,7 @@ function ApproveSheet({ c, list, requests, onDone, onCancel }: {
       <div className="flex flex-col gap-1">
         <p className="font-semibold">{t("share.how_long")}</p>
         <Chips label={t("share.how_long")} value={days} onChange={setDays}
-               options={list.valid_days.map((d) => ({ value: String(d), label: t("share.days", { n: d }) }))} />
+               options={list.valid_days.map((d) => ({ value: String(d), label: t("share.days", { n: formatNumber(String(d), lang) }) }))} />
       </div>
       <p className="flex gap-2 text-small font-semibold text-bb-warning">
         <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />{t("share.warning")}
@@ -297,7 +297,7 @@ export function Sharing() {
           <p className="text-small">{t("share.showing")}: {(c.approved_sections ?? []).map((s) => t(`section.${s}`)).join(", ")}</p>
           {c.latest_report ? (
             <p className="break-all text-caption text-bb-muted">
-              {t("share.version", { n: c.latest_report.version })} · SHA-256 {shortHash(c.latest_report.snapshot_sha256)}
+              {t("share.version", { n: formatNumber(String(c.latest_report.version), lang) })} · SHA-256 {shortHash(c.latest_report.snapshot_sha256)}
             </p>
           ) : null}
           {c.review_status ? <p className="text-small">{t("share.review_status")}: {t(`review.${c.review_status}`)}</p> : null}

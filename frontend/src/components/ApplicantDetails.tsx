@@ -90,7 +90,7 @@ export function ApplicantDetails() {
       {!saved && !error ? <Loading /> : null}
       {saved ? <>
         <p id="applicant-completeness" className="text-small font-semibold">{t("applicant.completeness", {
-          completed: saved.completeness.completed, total: saved.completeness.total,
+          completed: n(saved.completeness.completed), total: n(saved.completeness.total),
         })}</p>
         <div role="progressbar" aria-labelledby="applicant-completeness" aria-valuemin={0} aria-valuemax={total}
              aria-valuenow={done} className="bb-hard-sm h-3.5 overflow-hidden rounded-full bg-bb-bg">

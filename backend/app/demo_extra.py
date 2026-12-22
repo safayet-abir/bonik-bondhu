@@ -316,10 +316,10 @@ def seed_extra(db: Session, password: str) -> dict[str, str]:
     # F5: fictional declarations only; no real applicant identity is seeded.
     db.execute(text("""INSERT INTO applicant_details
         (profile_id, full_legal_name, date_of_birth, nid_number, address, nominee_name, nominee_relation, years_in_business)
-        SELECT id, display_name || ' (DEMO)', DATE '1990-01-01',
-               (1990000000000 + row_number() OVER (ORDER BY id))::text,
+        SELECT bp.id, u.full_name, DATE '1990-01-01',
+               (1990000000000 + row_number() OVER (ORDER BY bp.id))::text,
                'Fictional address (DEMO)', 'Nominee (DEMO)', 'Sibling (DEMO)', 5
-        FROM business_profiles WHERE is_demo
+        FROM business_profiles bp JOIN users u ON u.id = bp.owner_user_id WHERE bp.is_demo
         ON CONFLICT (profile_id) DO NOTHING"""))
 
     return status

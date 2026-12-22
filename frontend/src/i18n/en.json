@@ -209,7 +209,7 @@
   "news.signal_only": "For your information — no what-if for this kind of news",
   "news.more": "Show {{n}} more",
   "news.none": "No matching news in our list",
-  "news.curated_note": "From a small list of news checked by our team (not live news). Old items drop off after 30 days.",
+  "news.curated_note": "From a small news list: some items were added by our team, the rest are collected automatically — each item says which. Not live news. Items older than 30 days drop off.",
   "asm.tab_risks": "Risks",
   "asm.tab_news": "News",
   "asm.err.stale": "Your information changed. Check again first.",
