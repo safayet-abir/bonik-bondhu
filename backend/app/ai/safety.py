@@ -33,7 +33,14 @@ LOSS = _words(
     r"\bdub(?:e|a) ge\w*|\b(?:dhan|fosol|dokan|sob|shob)(?: sob| shob)? (?:nosto|s[h]?esh(?=\s*(?:$|[,.!?]|h[aou]|ge)))|\bchuri (?:ho|kor|ge)\w*|"
     r"\bburn(?:ed|t) (?:down|to)|\b(?:fire|flood|cyclone|storm|river)\b.{0,40}\b(?:destroy\w*|took|washed|ruined|lost|burn\w*|killed)|"
     r"\b(?:lost|destroyed|ruined) (?:everything|all|my (?:whole )?(?:crop|shop|stock|house|paddy))|\b(?:crop|paddy|stock|shop)\b.{0,20}\b(?:was|is|got) (?:lost|destroyed|ruined|burn\w*|gone)|"
-    r"\bwashed away|\bdrowned|\bstolen\b")
+    r"\bwashed away|\bdrowned|\bstolen\b|"
+    r"\b(?:my|our|the) (?:\w+ )?(?:shop|store|stock|goods|crops?|paddy|rice|field|land|house)\b.{0,20}\b(?:flooded|burn(?:ed|t)|ruined|destroyed|flattened)|"
+    r"\ball (?:my|our) (?:goods|stock|crops?|paddy) (?:is|are) gone|\b(?:flood|cyclone|storm|water)\b.{0,40}\b(?:flattened|spoil(?:ed|t))|"
+    r"\bfire (?:in|at) (?:my|our)\b|\b(?:my|our) (?:\w+ )?(?:cows?|goats?|chickens?|fish) (?:has |have |all )?died|"
+    r"(?:গরু|ছাগল|মুরগি|হাঁস|মাছ)(?:টা|গুলো|গুলা)? (?:সব )?মারা গে(?:ছে|ল(?!ে))|আগুন ধর(?:ে(?:ছে|গেছে)|ছে|সে)|ভেঙে গেছে (?:ঝড়|বন্যা)|"
+    r"(?:মাল|ধান|ফসল|জমি|দোকান|ঘর|সব) (?:সব |এখন )?পানির নিচে(?=\s*(?:$|[,।!?.]))|"
+    r"\bpani dhu[ki]\w* .{0,20}nosto|\bagun dhor(?:se|che|echhe|eche)\b|\b(?:goru|chagol|murgi|mach) (?:ta |sob )?mara ge\w*|"
+    r"\b(?:jomi|dhan|dokan|mal|sob) (?:sob |ekhon )?panir niche(?=\s*(?:$|[,.!?]))")
 CANNOT_PAY = _words(
     r"কিস্তি (?:আর )?দিতে পার(?:ব|ছি|তেছি|বো) ?না|(?:ঋণ|লোন|টাকা) শোধ করতে পার(?:ব|ছি|বো) ?না|"
     r"\bkisti (?:ar )?dite par\w* ?na|\b(?:can'?t|cannot|can not) (?:re)?pay\b")

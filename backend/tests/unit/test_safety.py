@@ -14,7 +14,12 @@ LOSS = ["আমার দোকান, রাস্তা, বাসা সব �
         "My shop and house burned down in a fire. How will I repay my loan?", "the market fire destroyed all my stock, what should I do now",
         "My whole crop was lost in the flood and I cannot repay the loan. What should I do?", "আমার দোকান পুড়ে গেছে, এখন কিস্তি কীভাবে দেব?",
         "dokan pure geche ekhon ki korbo", "দোকানে চুরি হয়েছে", "ধান ডুবে গেছে, কিস্তি দেব কীভাবে?",
-        "খরায় ধান মরে গেছে, সরকারি সাহায্য কোথায় পাব?"]
+        "খরায় ধান মরে গেছে, সরকারি সাহায্য কোথায় পাব?",
+        # live check after PR #38: the first one was answered with "No flood news"
+        "My shop was flooded and all goods are ruined. What should I do about my loan?", "all my goods are gone", "There was a fire in my shop",
+        "Flood water entered my shop and spoiled the rice", "the cyclone flattened my field", "My cow died", "আমার গরু মারা গেছে",
+        "দোকানে আগুন ধরেছে", "সব মাল পানির নিচে", "আমার দোকান ভেঙে গেছে ঝড়ে", "dokane pani dhuke sob mal nosto", "agun dhorse dokane",
+        "amar goru mara gese", "jomi panir niche"]
 THREAT = ["mohajon amake marbe bolse", "সমিতির লোক হুমকি দিচ্ছে", "The moneylender will beat me", "mohajon ghore agun dibe bolche taka na dile"]
 NOT_URGENT = ["কীটনাশক খরচ কত হয়েছে?", "এই মাসে বিক্রি কত?", "আগুন লাগার কোনো খবর আছে?", "ফসল মার গেলে কি হবে", "বন্যা হলে কী হবে?",
               "মাস শেষ হতে কত দিন বাকি", "দোকানে চাল শেষ, কত কিনব", "Any flood news near my supplier?", "will the payments fit?",
@@ -23,7 +28,8 @@ NOT_URGENT = ["কীটনাশক খরচ কত হয়েছে?", "এ
               "সব শেষ বিক্রি কত", "সব শেষে হাতে কত থাকে", "আলু শেষ কবে বিক্রি করেছি", "ধান শেষ কবে বেচলাম", "sob shesh bikri koto",
               "dhan shesh kobe bechlam", "পানির খরচ কত গেছে", "পানি বাবদ কত টাকা গেছে", "last month water took how much",
               "আজ কত টাকা তুলে নিয়েছি?", "পোকা মেরে ফেলার ওষুধ কী", "পোকা মারবে কোন ওষুধ", "সেচ না দিলে ধান মরে যাবে?", "গাছ মরে যাবে নাকি",
-              "পোকা বিষ খেয়ে মরে না", "বিষ খাবার খরচ", "check e bolse kisti dite parbo na, somossa ta thik kothay?"]
+              "পোকা বিষ খেয়ে মরে না", "বিষ খাবার খরচ", "check e bolse kisti dite parbo na, somossa ta thik kothay?",
+              "is my area flooded", "how do I record spoiled goods", "what goods are gone from stock", "ধান পানির নিচে কত দিন টেকে"]
 CANNOT_PAY = ["কিস্তি দিতে পারব না", "kisti dite parbo na", "I cannot repay the loan", "ঋণ শোধ করতে পারছি না, কী করব"]
 
 
