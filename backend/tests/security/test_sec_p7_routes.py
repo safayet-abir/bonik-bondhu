@@ -57,7 +57,7 @@ def test_database_errors_are_logged_without_values(clean_db) -> None:
         response = asyncio.run(_unhandled(Request({"type": "http", "headers": [], "state": {}}), error))
     finally:
         logger.removeHandler(handler)
-    assert response.status_code == 500
+    assert response.status_code == 422  # a value PostgreSQL cannot store is the sender's mistake, not a server fault
     logged = " ".join(f"{r.getMessage()} {r.__dict__}" for r in records)
     assert records and "secret@example.com" not in logged and "8801712345678" not in logged  # … the log does not
 

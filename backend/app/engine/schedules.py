@@ -56,14 +56,16 @@ def existing_debt_schedule(installment: Decimal | None, outstanding: Decimal, fr
     Dates before `as_of` are skipped (owner has not updated the debt; the
     caller flags `existing_debt_dates_outdated`). Skipped dates do NOT use up
     the outstanding balance, so the remaining payments still fall inside the
-    horizon — the cautious reading."""
+    horizon — the cautious reading. A `single` debt has no later date to fall
+    back on, so a passed date means the whole balance is due on `as_of`."""
     rows: list[Row] = []
     remaining = outstanding
     if next_due is None or remaining <= 0:
         return rows
     if freq == "single":
-        if next_due <= horizon_end and (as_of is None or next_due >= as_of):
-            rows.append((next_due, money(remaining)))
+        due = next_due if as_of is None else max(next_due, as_of)
+        if due <= horizon_end:
+            rows.append((due, money(remaining)))
         return rows
     if installment is None or installment <= 0:
         raise ValueError("installment required")

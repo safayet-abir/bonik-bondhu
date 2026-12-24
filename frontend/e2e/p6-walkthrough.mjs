@@ -84,7 +84,7 @@ try {
   await text("Our own AI read the question; code wrote the answer from your records", true);
   await page.getByRole("button", { name: "Installments in the next 7 days" }).click();
   await text("Known installments in the next 7 days");
-  await text("Fixed answer from your records", true);
+  await text("Fixed answer, not written by AI", true);
   await page.getByRole("button", { name: "Supplier dependency" }).click();
   await text("of your purchases go to Supplier 1");
   if (await page.getByText("Supplier A (DEMO wholesaler)").count()) throw new Error("supplier name shown in advisor");

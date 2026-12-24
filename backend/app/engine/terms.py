@@ -63,4 +63,5 @@ def farm(base: dict, repayment: Decimal) -> dict:
     extra = repayment - Decimal(base["repayment_due"])
     return {"kind": "crop_harvest", "available_at_due_date": _s(available), "repayment_due": _s(repayment),
             "surplus_or_shortfall": _s(available - repayment), "due_date": base["due_date"], "fits": available >= repayment,
-            "loan_cover_price_per_unit": _s(Decimal(base["loan_cover_price_per_unit"]) + extra / output)}
+            "loan_cover_price_per_unit": _s(Decimal(base["loan_cover_price_per_unit"]) + extra / output)
+            if base["loan_cover_price_per_unit"] is not None else None}

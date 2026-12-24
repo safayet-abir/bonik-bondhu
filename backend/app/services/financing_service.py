@@ -72,6 +72,7 @@ def create(db: Session, profile: BusinessProfile, data: FinancingCreate) -> Fina
 def update(db: Session, profile: BusinessProfile, rid: uuid.UUID, patch: FinancingPatch) -> FinancingRequest:
     r = get(db, profile, rid)
     sent = patch.model_fields_set & set(PATCHABLE)
+    before = {n: getattr(r, n) for n in PATCHABLE}
     if "season_id" in sent:
         _check_season(db, profile, patch.season_id)
     if "first_due_date" in sent and patch.first_due_date is not None and patch.first_due_date < today():
@@ -94,6 +95,8 @@ def update(db: Session, profile: BusinessProfile, rid: uuid.UUID, patch: Financi
         r.installment_frequency = None
     elif r.schedule_type == "equal_installments" and r.installment_frequency is None:
         raise field_error("installment_frequency", "fin.err.frequency_required")
+    if before == {n: getattr(r, n) for n in PATCHABLE}:
+        return r  # a step opened and left as it was: the last check stays good
     r.updated_at = utcnow()
     bump_data_version(profile)
     db.flush()
@@ -136,6 +139,10 @@ def add_item(db: Session, profile: BusinessProfile, rid: uuid.UUID, data: ItemCr
         )
     if item.price_date is not None and item.price_date > today():
         raise field_error("price_date", "entry.err.future_date")
+    if any((i.item_name, i.quantity, i.unit, i.unit_price, i.source_season_cost_item_id) ==
+           (item.item_name, item.quantity, item.unit, item.unit_price, item.source_season_cost_item_id)
+           for i in list_items(db, profile, r)):
+        raise AppError("CONFLICT", 409, "fin.err.same_item")  # Save pressed again after a lost answer
     db.add(item)
     r.updated_at = utcnow()
     bump_data_version(profile)

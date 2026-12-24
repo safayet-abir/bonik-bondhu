@@ -1,5 +1,5 @@
 import { HandCoins, NotebookText, TrendingUp } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 
@@ -71,7 +71,8 @@ export function Home() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<unknown>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError(null);
     const today = todayDhaka();
     Promise.all([
       api<Summary>(`/profiles/${p.id}/summary?from=${today}&to=${today}`),
@@ -81,8 +82,9 @@ export function Home() {
       .then(([todayS, month, recent]) => setData({ today: todayS, month, recent: recent.items }))
       .catch(setError);
   }, [p.id]);
+  useEffect(load, [load]);
 
-  if (error) return <PageShell><ErrorBanner error={error} /></PageShell>;
+  if (error) return <PageShell><ErrorBanner error={error} onRetry={load} /></PageShell>;
   if (!data) return <Loading />;
 
   const add = (type: TxnType) => navigate(`/p/${p.id}/entries/new?type=${type}`);

@@ -32,21 +32,26 @@ def crop_check(output_low: Decimal, price_low: Decimal, output_exp: Decimal, tot
                remaining_costs_outside_request: Decimal, start_balance: Decimal, debts_due_by_due: Decimal,
                reserve: Decimal, repayment_total: Decimal, harvest_date: date, due_date: date,
                price_factor: Decimal = ONE, yield_factor: Decimal = ONE, cost_factor: Decimal = ONE,
-               household_to_harvest: Decimal = ZERO, household_after_harvest: Decimal = ZERO) -> dict:
+               household_to_harvest: Decimal = ZERO, household_after_harvest: Decimal = ZERO,
+               debts_before_harvest: Decimal = ZERO) -> dict:
     """Harvest-time repayment check on the LOW case.
 
     `household_to_harvest` / `household_after_harvest` are the owner-declared
     household withdrawals of THIS profile (DEC-37) between as_of and harvest
     and between harvest and the due date. They default to 0, which is exactly
     the reference formula; a farm with no other income before harvest must
-    still feed the household, so the service passes the declared amount."""
+    still feed the household, so the service passes the declared amount.
+
+    `debts_before_harvest`: the part of `debts_due_by_due` payable before any
+    crop money comes in. It lowers the cash before harvest, once."""
     if harvest_date > due_date:
         return {"status": "insufficient_information", "reason": "repayment_due_before_expected_harvest"}
     out_low = output_low * yield_factor
     income_low = out_low * price_low * price_factor
     remaining = remaining_costs_outside_request * cost_factor
-    pre_harvest = start_balance - remaining - household_to_harvest
-    available = pre_harvest + income_low - household_after_harvest - debts_due_by_due - reserve
+    own_cash = start_balance - remaining - household_to_harvest
+    pre_harvest = own_cash - debts_before_harvest
+    available = own_cash + income_low - household_after_harvest - debts_due_by_due - reserve
     required = (repayment_total + debts_due_by_due + reserve + remaining + household_to_harvest
                 + household_after_harvest - start_balance)
     return {
@@ -57,6 +62,6 @@ def crop_check(output_low: Decimal, price_low: Decimal, output_exp: Decimal, tot
         "repayment_due": money(repayment_total),
         "covered": available >= repayment_total,
         "surplus_or_shortfall": money(available - repayment_total),
-        "loan_cover_price_per_unit": money(required / out_low),
+        "loan_cover_price_per_unit": money(required / out_low) if out_low > 0 else None,  # nothing to sell
         "break_even_price_per_unit": break_even_price(total_planned_costs, output_exp),
     }

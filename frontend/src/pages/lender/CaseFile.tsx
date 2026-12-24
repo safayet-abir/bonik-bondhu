@@ -125,7 +125,7 @@ function CashSection({ fr }: { fr: S }) {
       <p className="text-small text-bb-muted">{t("cash.careful")}</p>
       <PairBars rows={[{ label: t("asm.available_at_due"), value: b.available_at_due_date }, { label: t("lender.repayment"), value: b.repayment_due, tone: "brass" }]} />
       <KV rows={[[t("asm.income_low"), tk(b.income_low)], [t("season.break_even"), tk(b.break_even_price_per_unit)],
-                 [t("season.loan_cover_title"), tk(b.loan_cover_price_per_unit)]]} />
+                 [t("season.loan_cover_title"), b.loan_cover_price_per_unit ? tk(b.loan_cover_price_per_unit) : t("season.no_crop_left")]]} />
     </Section>
   );
   return <Section title={t("cash.title")} icon={Wallet} tone="teal"><p className="text-small">{t("cash.none")}</p></Section>;
@@ -264,6 +264,7 @@ function Sections({ c, onWrite }: { c: CaseFileT; onWrite: (text: string) => voi
       {s.season_summary ? (
         <Section title={t("section.season_summary")} icon={Sprout} tone="leaf">
           <KV rows={[[t("lender.crop"), s.season_summary.season?.crop_name], [t("season.harvest"), day(s.season_summary.season?.expected_harvest_date)],
+                     ...(s.season_summary.season?.actual_harvest_date ? [[t("season.actual_harvest"), `${num(s.season_summary.season.actual_output)} kg · ${day(s.season_summary.season.actual_harvest_date)}`] as [string, string]] : []),
                      [t("lender.income_range"), `${tk(s.season_summary.income_range?.low)} – ${tk(s.season_summary.income_range?.high)}`],
                      [t("lender.planned_cost"), tk(s.season_summary.planned_cost_total)], [t("lender.paid_cost"), tk(s.season_summary.paid_cost_total)],
                      [t("season.break_even"), tk(s.season_summary.break_even_price_per_kg)], [t("season.loan_cover_title"), tk(s.season_summary.loan_cover_price_per_kg)]]} />

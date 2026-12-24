@@ -62,14 +62,17 @@ NO_ADVICE = {"bn": "ব্যবসা বা চাষের সাধারণ
 PRICE = re.compile(r"দাম|দর|উঠ|\b(?:price|dam|dor|per kg|cover|break[- ]?even|uth\w*)\b", re.IGNORECASE)
 COST = re.compile(r"খরচ|\b(?:costs?|khoro?ch\w*|spend|spent)\b", re.IGNORECASE)
 NAMED = [(period, re.compile(words, re.IGNORECASE)) for period, words in (  # looked for in this order
-    ("yesterday", r"গতকাল|গত ?কাল|(?<![ঀ-৿])কাল(?:কে|কের)?(?![ঀ-৿])|\b(?:yesterday|g\w{1,4}[ -]?kal\w*|kal(?:ke?r?)?)\b"),
+    ("yesterday", r"গতকাল|গত ?কাল|গতকাইল|(?<![ঀ-৿])কাইল(?:কা|কে)?(?![ঀ-৿])|\byest[aeu]r?day\b|(?<![ঀ-৿])কাল(?:কে|কের)?(?![ঀ-৿])|\b(?:yesterday|g\w{1,4}[ -]?kal\w*|kal(?:ke?r?)?)\b"),
     # any spelling of "goto mash": gat, gor, ghot, gelo, gittir ...
-    ("last_month", r"(?:গত|আগের|গেল) মাস|\b(?:last|previous) (?:month|ma(?:s|sh))|\b(?:g\w{1,6}|ager) ma(?:s|sh)"),
-    ("today", r"(?<![ঀ-৿])আজ(?:কে|কের|কা)?(?![ঀ-৿])|\b(?:today|aj|ajke|ajker|aaj\w*)\b"))]
+    ("last_month", r"(?:গত|আগের|গেল|গেছে) মাস|\b(?:last|previous) (?:month|ma(?:s|sh))|\b(?:g\w{1,6}|ager) ma(?:s|sh)"),
+    ("today", r"(?<![ঀ-৿])(?:আজ|আইজ)(?:কে|কের|কা|কার)?(?![ঀ-৿])|\b(?:today|aj|ajke|ajker|ajka|aijka?|aaj\w*)\b"))]
 # the money rows are about the past: "how much will come next week" is not last week's figure
 FUTURE = re.compile(r"আগামী|সামনের|পরের|আসবে|\b(?:next|will|agami|aga?mi|samner?|porer|ashbe|coming (?:week|month|days))\b", re.IGNORECASE)
 # a time no row covers (a year, a date, a named month): better no answer from here than another period's figure
 OTHER_TIME = re.compile(
+    r"ঈদ|রোজা|রমজান|পূজা|বৈশাখ|নববর্ষ|(?:শনি|রবি|রোব|সোম|মঙ্গল|বুধ|বৃহস্পতি|শুক্র)বার|(?:শীত|গরম|বর্ষা)(?:কাল|ের সময়)|"
+    r"\b(?:eid\w*|roja\w*|romjan|ramadan|puja|boishakh|(?:mon|tues|wednes|thurs|fri|satur|sun)day|"
+    r"(?:shoni|robi|rob|shom|som|mongol|budh|brihospoti|shukro|shukkur)bar\w*)\b|"
     r"বছর|তারিখে|পরশু|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|(?<![ঀ-৿])মে মাস|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|"
     r"\b(?:years?|bochor\w*|tarikh\w*|porshu|january|february|march|april|june|july|august|september|october|november|december)\b|"
     r"\d+[-/]\d+[-/]\d+|\b20[12]\d\b|\d+ ?(?:মে|may)(?![ঀ-৿\w])", re.IGNORECASE)
@@ -109,6 +112,19 @@ def row(base: str, question: str) -> str | None:
     if base == "scn_delay":
         return f"scn_delay{d or 7}" if d in (None, 7, 14) else None
     return base
+
+
+NO_TOTAL = {"bn": "এই সময়ের আলাদা মোট আমার কাছে নেই। আমি আজ, গতকাল, গত ৭ দিন, এই মাস, গত মাস আর গত ৮ সপ্তাহের মোট বলতে পারি।",
+            "en": "I have no total for that period. I can tell you today, yesterday, the last 7 days, this month, last month and the last 8 weeks."}
+
+
+def no_total(base: str | None, question: str, lang: str) -> tuple[str, list[str]] | None:
+    """Sales or costs asked for a time no row has: say so. (24 Dec 2026, live: a hosted model gave the 8-week total as "last 10 days".)"""
+    if base not in ("sales", "cost", "net", "all") or PRODUCT.search(unicodedata.normalize("NFC", question)) or FUTURE.search(question):
+        return None
+    if OTHER_TIME.search(norm(question)) or row(base, question) is None:
+        return NO_TOTAL[lang], []
+    return None
 
 
 def base_of(key: str) -> str:
@@ -244,4 +260,4 @@ def answer(tb, question: str, lang: str) -> tuple[str, list[str]] | None:
         return LENDER_DECIDES[lang], []  # perhaps "will they give me the loan?": no other model gets to say yes
     if ours[0][0] == "other" or ours[0][1] < table()["threshold"]:
         return None
-    return write(tb, ours[0][0], question, lang)
+    return write(tb, ours[0][0], question, lang) or no_total(ours[0][0], question, lang)

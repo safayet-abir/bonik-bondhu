@@ -48,12 +48,13 @@ def test_approval_questions_never_reach_a_model(client, clean_db, monkeypatch, q
     assert not fake.calls and r["mode"] == "own" and ("ঋণদাতা" in r["reply"] or "lender decides" in r["reply"])
 
 
-def test_a_date_or_year_we_have_no_row_for_goes_to_the_hosted_model(seeded, client, monkeypatch) -> None:  # noqa: F811
+def test_a_date_or_year_we_have_no_row_for_is_said_plainly(seeded, client, monkeypatch) -> None:  # noqa: F811
     pid = demo_profile(client, "01900000001", "Rahim Store")["id"]
     fake = Fake(*['{"key": "sales"}', "ঠিক আছে।"] * 3)
     use(monkeypatch, fake)
     for q in ("গত বছর আমার বিক্রি কত ছিল?", "What were my sales in March?", "১৫/০৮/২০২৬ তারিখে বিক্রি কত"):
-        assert ask(client, pid, q)["mode"] == "llm"
+        r = ask(client, pid, q)
+        assert r["mode"] == "own" and ("আলাদা মোট আমার কাছে নেই" in r["reply"] or "no total for that period" in r["reply"]), r
 
 
 def test_today_yesterday_and_last_month_are_their_own_figures(client, clean_db, monkeypatch) -> None:

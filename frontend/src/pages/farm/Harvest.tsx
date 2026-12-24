@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 
 import { api, ApiError, type FieldErrors } from "../../api/client";
 import { AmountInput } from "../../components/AmountInput";
@@ -9,6 +9,7 @@ import { Field } from "../../components/Field";
 import { ErrorBanner, PageShell } from "../../components/PageShell";
 import { StatusBanner } from "../../components/StatusBanner";
 import { addDays, todayDhaka } from "../../lib/dates";
+import { editable } from "../../lib/financing";
 import { useActiveProfile } from "../../state/ActiveProfile";
 
 /** SCR-F04 Record harvest (FR-SEA-06), then prompt to record the sale. */
@@ -18,8 +19,9 @@ export function Harvest() {
   const { sid } = useParams();
   const navigate = useNavigate();
   const today = todayDhaka();
-  const [date, setDate] = useState(today);
-  const [output, setOutput] = useState("");
+  const saved = useLocation().state as { date?: string; output?: string } | null; // correcting a recorded harvest
+  const [date, setDate] = useState(saved?.date ?? today);
+  const [output, setOutput] = useState(editable(saved?.output));
   const [fields, setFields] = useState<FieldErrors>({});
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);

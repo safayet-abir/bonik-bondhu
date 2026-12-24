@@ -147,12 +147,12 @@ def test_receipt_falls_back_to_second_provider(client, monkeypatch) -> None:
     doc = upload(client, pid, jpeg("black")).json()
     r = client.post(url, json={"document_id": doc["id"], "ai_consent": True})
     assert r.status_code == 503 and r.json()["error"]["code"] == "AI_UNAVAILABLE"
-    # 3 owner actions (6 provider rows) use 3 of the daily receipt calls, not 6
+    # 2 photos read (4 provider rows) use 2 of the daily receipt calls; the photo no vendor could read uses none
     uid = client.get("/api/v1/auth/me").json()["id"]
     from app.db import get_sessionmaker
     from app.models import User
     with get_sessionmaker()() as db:
-        assert ai_service.used_today(db, db.get(User, uid), "receipt_extraction") == 3
+        assert ai_service.used_today(db, db.get(User, uid), "receipt_extraction") == 2
 
 
 def test_provider_failure_logs_category_only(monkeypatch) -> None:

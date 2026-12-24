@@ -9,8 +9,6 @@ import { Button } from "../../components/Button";
 import { ErrorBanner, PageShell } from "../../components/PageShell";
 import { useActiveProfile } from "../../state/ActiveProfile";
 
-const UNSURE = 0.8; // UI-only threshold (UI spec SCR-O05)
-
 /** SCR-O05 Entry from a receipt photo (FR-EXT-01..05). The photo is always
  *  kept as evidence; reading it with AI is optional and needs consent for this
  *  upload. Nothing is saved until the owner checks and confirms the entry form. */
@@ -56,8 +54,7 @@ export function Photo() {
           if (f.value_date.value) q.set("date", f.value_date.value);
           if (f.note.value) q.set("note", f.note.value);
           if (d.matched_supplier_id) q.set("supplier_id", d.matched_supplier_id);
-          const unsure = (["amount", "value_date"] as const).filter((k) => f[k].confidence < UNSURE);
-          if (unsure.length) q.set("low", unsure.join(","));
+          q.set("low", "amount,value_date"); // always: 24 Dec 2026 a 4,250 was read as 8,250 with confidence 0.99
         } catch (err) {
           // FR-EXT-04: AI off, failed or over the daily limit -> manual form, photo still attached
           q.set("notice", err instanceof ApiError ? err.messageKey : "ai.err.unavailable");

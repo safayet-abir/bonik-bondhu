@@ -1,5 +1,5 @@
 import { Building2, CalendarCheck2, CalendarClock, CalendarX2, Plus, Send, Store, Video, X, type LucideIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ApiError, type FieldErrors } from "../api/client";
@@ -44,11 +44,13 @@ export function Talk({ items, side, them, open, draft = "", onSend }: {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const [body, setBody] = useState(draft);
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => { list.current?.scrollTo(0, list.current.scrollHeight); }, [items.length]);  // the newest message is the one to read
   const { busy, error, fields, run } = useSend();
   return (
     <div className="flex flex-col gap-3">
       {items.length ? (
-        <ol aria-label={t("talk.title")} className="flex max-h-80 flex-col gap-2.5 overflow-y-auto pr-1" tabIndex={0}>
+        <ol ref={list} aria-label={t("talk.title")} className="flex max-h-80 flex-col gap-2.5 overflow-y-auto pr-1" tabIndex={0}>
           {items.map((m, i) => {
             const mine = m.from === side;
             return (

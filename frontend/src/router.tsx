@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Outlet, ScrollRestoration } from "react-router";
 
 import { Login } from "./pages/auth/Login";
 import { Register } from "./pages/auth/Register";
@@ -36,7 +36,7 @@ import { GuestOnly, RequireRole } from "./state/Guards";
 
 // Routes per TRD §3. Only screens with working endpoints exist (MP §17 rule 10);
 // the advisor arrives in P6.
-export const router = createBrowserRouter([
+export const router = createBrowserRouter([{ element: <><ScrollRestoration /><Outlet /></>, children: [
   { path: "/", element: <GuestOnly><Welcome /></GuestOnly> },
   { path: "/register", element: <GuestOnly><Register /></GuestOnly> },
   { path: "/login", element: <Login /> },
@@ -76,4 +76,4 @@ export const router = createBrowserRouter([
   { path: "/lender/cases/:cid", element: <RequireRole role="lender_officer"><CaseFile /></RequireRole> },
   { path: "/lender/request", element: <RequireRole role="lender_officer"><RequestAccess /></RequireRole> },
   { path: "*", element: <NotFound /> },
-]);
+] }]);

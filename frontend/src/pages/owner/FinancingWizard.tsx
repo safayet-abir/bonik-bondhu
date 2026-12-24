@@ -1,5 +1,5 @@
 import { Check, CheckCircle2, ClipboardCheck, Copy, Landmark, PlusCircle, Sparkles, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -31,6 +31,7 @@ function useAutosave(pid: string, rid: string, body: Record<string, unknown>, se
   const [error, setError] = useState<unknown>(null);
   const json = JSON.stringify(body);
   const first = useRef(true);
+  const unsaved = useRef<(() => Promise<boolean>) | null>(null);
 
   const save = useCallback(async (): Promise<boolean> => {
     try {
@@ -50,9 +51,11 @@ function useAutosave(pid: string, rid: string, body: Record<string, unknown>, se
       first.current = false;
       return;
     }
-    const timer = setTimeout(() => void save(), 600);
+    unsaved.current = save;
+    const timer = setTimeout(() => { unsaved.current = null; void save(); }, 600);
     return () => clearTimeout(timer);
   }, [save]);
+  useEffect(() => () => void unsaved.current?.(), []); // Back pressed within the 0.6 s: save it now
 
   return { fields, error, save };
 }
@@ -80,7 +83,8 @@ function GapBox({ req, lang }: { req: FinancingRequest; lang: Lang }) {
 }
 
 // ------------------------------------------------------------------ step 1
-function ProfileMiniForm({ onDone }: { onDone: () => void }) {
+/** `pending` lets Next save what was typed here too. */
+function ProfileMiniForm({ onDone, pending }: { onDone: () => void; pending: RefObject<(() => Promise<boolean>) | null> }) {
   const { t } = useTranslation();
   const p = useActiveProfile();
   const reload = useReloadProfile();
@@ -101,12 +105,20 @@ function ProfileMiniForm({ onDone }: { onDone: () => void }) {
       });
       await reload();
       onDone();
+      return true;
     } catch (err) {
       if (err instanceof ApiError) setFields(err.fields);
+      return false;
     } finally {
       setBusy(false);
     }
   }
+  const typed = household !== editable(p.household_withdrawal_monthly) || district !== (p.district ?? "")
+    || upazila !== (p.upazila ?? "") || category !== (p.business_category ?? "");
+  useEffect(() => {
+    pending.current = typed ? save : null;
+    return () => { pending.current = null; };
+  });
 
   return (
     <Card className="flex flex-col gap-3">
@@ -140,6 +152,7 @@ function StepPurpose({ req, onCreated, setReq, next }: Partial<StepProps> & { on
   const [busy, setBusy] = useState(false);
   const [editProfile, setEditProfile] = useState(false);
   const profileOk = p.household_declared && !!p.district && !!p.upazila;
+  const profileSave = useRef<(() => Promise<boolean>) | null>(null);
 
   useEffect(() => {
     if (isFarm) api<Page<Season>>(`/profiles/${p.id}/seasons`).then((r) => setSeasons(r.items)).catch(() => setSeasons([]));
@@ -152,6 +165,7 @@ function StepPurpose({ req, onCreated, setReq, next }: Partial<StepProps> & { on
     if (!amount || Number(amount) <= 0) return setFields({ requested_amount: "entry.err.amount" });
     setBusy(true);
     setFields({});
+    if (profileSave.current && !(await profileSave.current())) return setBusy(false);
     const body = { requested_amount: amount, purpose_text: purpose, purpose_category: category,
                    desired_start_date: orNull(start), season_id: isFarm ? orNull(seasonId) : null };
     try {
@@ -173,7 +187,7 @@ function StepPurpose({ req, onCreated, setReq, next }: Partial<StepProps> & { on
     <>
       <ErrorBanner error={error} />
       {!profileOk || editProfile ? (
-        <ProfileMiniForm onDone={() => setEditProfile(false)} />
+        <ProfileMiniForm onDone={() => setEditProfile(false)} pending={profileSave} />
       ) : (
         <p className="flex items-center gap-2 text-small text-bb-muted">
           <CheckCircle2 aria-hidden className="size-4 text-bb-success" />

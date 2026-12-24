@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 
 from ..config import Settings
 from ..db import MAX_CONNECTIONS
-from .errors import error_body
+from .errors import _unhandled, error_body
 
 log = logging.getLogger("bonik.access")
 
@@ -46,7 +46,10 @@ def install_middleware(app: FastAPI, settings: Settings) -> None:
         if not path.startswith(API_PREFIX) or path.endswith("/health"):
             return await call_next(request)
         async with gate:
-            return await call_next(request)
+            try:
+                return await call_next(request)
+            except Exception as exc:  # noqa: BLE001 - an error that reaches uvicorn closes the connection (the host then
+                return await _unhandled(request, exc)  # answers 502 to whoever is next) and prints the row, phone included
 
     @app.middleware("http")
     async def csrf_header_check(request: Request, call_next: Handler) -> Response:

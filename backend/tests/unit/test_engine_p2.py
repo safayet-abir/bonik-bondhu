@@ -51,7 +51,8 @@ def test_past_dates_are_skipped_and_flagged() -> None:
     assert [d for d, _ in rows] == [AS_OF, AS_OF + timedelta(days=7), AS_OF + timedelta(days=14)]
     assert schedules.dates_outdated(stale, AS_OF) is True
     assert schedules.dates_outdated(AS_OF, AS_OF) is False
-    assert schedules.existing_debt_schedule(None, D(500), "single", stale, H_END, AS_OF) == []
+    # a one-time loan has no later date: once its date has passed it is due now (24 Dec 2026: it used to vanish)
+    assert schedules.existing_debt_schedule(None, D(500), "single", stale, H_END, AS_OF) == [(AS_OF, D(500))]
 
 
 def test_zero_outstanding_has_no_rows() -> None:

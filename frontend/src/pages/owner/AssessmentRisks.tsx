@@ -103,7 +103,7 @@ function ResultLine({ s, lang }: { s: Scenario; lang: Lang }) {
         </p>
       ) : null}
       <p className="text-small">{t("asm.available_at_due")}: {formatTaka(r.available_at_due_date, lang)}</p>
-      <p className="text-small">{t("season.loan_cover_title")}: {t("season.per_kg", { amount: formatTaka(r.loan_cover_price_per_unit, lang) })}</p>
+      <p className="text-small">{t("season.loan_cover_title")}: {r.loan_cover_price_per_unit ? t("season.per_kg", { amount: formatTaka(r.loan_cover_price_per_unit, lang) }) : t("season.no_crop_left")}</p>
     </div>
   );
 }

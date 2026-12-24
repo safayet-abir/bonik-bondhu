@@ -110,7 +110,8 @@ def harvest(db: Session, profile: BusinessProfile, sid: uuid.UUID, data: Harvest
 
 
 def _income(s: FarmingSeason) -> IncomeRangeOut | None:
-    out = tuple(getattr(s, n) for n in OUTPUT)
+    done = s.status in ("harvested", "closed") and s.actual_output is not None  # the real kilos replace the three estimates
+    out = (s.actual_output,) * 3 if done else tuple(getattr(s, n) for n in OUTPUT)
     price = tuple(getattr(s, n) for n in PRICE)
     if any(v is None for v in (*out, *price)):
         return None

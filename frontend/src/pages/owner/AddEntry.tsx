@@ -177,9 +177,9 @@ export function AddEntry() {
         ) : null}
 
         <AmountInput label={t("entry.amount")} value={amount} onChange={setAmount}
-                     hint={unsure.has("amount") ? t("photo.unsure") : t("entry.amount_hint")} errorKey={fields.amount} />
+                     hint={unsure.has("amount") ? t("photo.compare") : t("entry.amount_hint")} errorKey={fields.amount} />
         <Field label={t("entry.date")} type="date" value={date} max={addDays(today, 1)}
-               hint={unsure.has("value_date") ? t("photo.unsure") : undefined}
+               hint={unsure.has("value_date") ? t("photo.compare") : undefined}
                onChange={(e) => setDate(e.target.value)} errorKey={fields.value_date} />
 
         {showCategory ? (

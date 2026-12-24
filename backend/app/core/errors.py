@@ -12,7 +12,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DataError, DBAPIError, IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 log = logging.getLogger("bonik.errors")
@@ -116,6 +116,12 @@ async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
                                            "sqlstate": getattr(exc.orig, "sqlstate", None)})
     else:
         log.exception("unhandled error", extra={"request_id": rid})
+    if isinstance(exc, IntegrityError) and getattr(exc.orig, "sqlstate", None) == "23505":  # somebody was a moment faster
+        return JSONResponse(status_code=409, content=error_body(request, "CONFLICT", "err.conflict"))
+    if isinstance(exc, DataError):  # a value PostgreSQL cannot store: too large, or a NUL character
+        return JSONResponse(status_code=422, content=error_body(request, "VALIDATION_ERROR", "err.value_not_storable"))
+    if isinstance(exc, DBAPIError) and exc.connection_invalidated:
+        return JSONResponse(status_code=503, content=error_body(request, "SERVICE_UNAVAILABLE", "err.network"))
     return JSONResponse(status_code=500, content=error_body(request, "INTERNAL_ERROR", "err.generic"))
 
 
