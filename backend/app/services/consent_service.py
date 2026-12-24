@@ -33,8 +33,10 @@ def _state_error() -> AppError:
     return AppError("CONSENT_STATE_INVALID", 409, "consent.err.state")
 
 
-def get(db: Session, profile: BusinessProfile, cid: uuid.UUID) -> Consent:
-    c = db.scalar(select(Consent).where(Consent.profile_id == profile.id, Consent.id == cid))
+def get(db: Session, profile: BusinessProfile, cid: uuid.UUID, *, lock: bool = False) -> Consent:
+    """lock: two answers at the same moment (Approve on one phone, Decline on another) wait for each other."""
+    q = select(Consent).where(Consent.profile_id == profile.id, Consent.id == cid)
+    c = db.scalar(q.with_for_update() if lock else q)
     if c is None:
         raise not_found()
     return c
@@ -84,7 +86,7 @@ class ApproveIn:
 
 def approve(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID, data: ApproveIn,
             request: Request | None = None) -> SharedReport:
-    c = get(db, profile, cid)
+    c = get(db, profile, cid, lock=True)
     if c.status != "requested":
         raise _state_error()
     allowed = snapshot_service.allowed_sections(profile)
@@ -115,7 +117,7 @@ def approve(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID, d
 
 
 def decline(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID, request: Request | None = None) -> Consent:
-    c = get(db, profile, cid)
+    c = get(db, profile, cid, lock=True)
     if c.status != "requested":
         raise _state_error()
     c.status, c.declined_at = "declined", utcnow()
@@ -126,7 +128,7 @@ def decline(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID, r
 
 
 def revoke(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID, request: Request | None = None) -> Consent:
-    c = get(db, profile, cid)
+    c = get(db, profile, cid, lock=True)
     if c.status != "approved":
         raise _state_error()
     c.status, c.revoked_at = "revoked", utcnow()
@@ -141,7 +143,7 @@ def reshare(db: Session, user: User, profile: BusinessProfile, cid: uuid.UUID,
             request: Request | None = None) -> SharedReport:
     """FR-CON-09: a new snapshot version from the latest non-stale assessment
     of the same request. Sections and validity stay as approved."""
-    c = get(db, profile, cid)
+    c = get(db, profile, cid, lock=True)
     if c.status != "approved" or is_expired(c):
         raise _state_error()
     r, a = _usable_assessment(db, profile, c.financing_request_id)

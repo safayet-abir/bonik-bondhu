@@ -17,7 +17,8 @@ from .money import ZERO, money
 COLLECTION_TYPES = frozenset({"sale_cash", "receivable_collection"})
 PAYMENT_TYPES = frozenset({"purchase_cash", "payable_payment", "operating_expense"})
 PURCHASE_TYPES = frozenset({"purchase_cash", "payable_payment"})
-RECORD_TYPES = COLLECTION_TYPES | PAYMENT_TYPES  # "operating" types = has_records
+CREDIT_TYPES = frozenset({"sale_credit", "purchase_credit"})  # no cash moved, but the shop was open and wrote it down
+RECORD_TYPES = COLLECTION_TYPES | PAYMENT_TYPES | CREDIT_TYPES  # has_records
 HORIZONS = (7, 30, 60, 90)
 METHOD_VERSION = "weekly-baseline-v1"
 
@@ -51,6 +52,16 @@ class Baseline:
     def ok(self) -> bool:
         return self.status == "ok"
 
+    @property
+    def empty_latest_weeks(self) -> int:
+        """Weeks without any record up to yesterday: a shop that burnt down or shut looks exactly like this."""
+        n = 0
+        for b in reversed(self.blocks):
+            if b.has_records:
+                break
+            n += 1
+        return n
+
 
 def weekly_blocks(as_of: date, entries: Iterable[tuple[date, str, Decimal]], window_weeks: int = 8) -> list[WeekBlock]:
     """Aggregate confirmed (value_date, txn_type, amount) rows into blocks,
@@ -70,7 +81,7 @@ def weekly_blocks(as_of: date, entries: Iterable[tuple[date, str, Decimal]], win
         b.has_records = True
         if txn_type in COLLECTION_TYPES:
             b.collections += amount
-        else:
+        elif txn_type in PAYMENT_TYPES:
             b.payments += amount
             if txn_type in PURCHASE_TYPES:
                 b.purchases += amount

@@ -231,6 +231,8 @@ export function SeasonDetail() {
             date: season.actual_harvest_date ? formatDate(season.actual_harvest_date, lang) : "",
             kg: formatNumber(season.actual_output ?? "0", lang),
           })}
+          <Link to={`${base}/harvest`} state={{ date: season.actual_harvest_date, output: season.actual_output }}
+                className="flex min-h-12 items-center font-semibold text-bb-primary underline">{t("season.fix_harvest")}</Link>
         </Card>
       )}
       <Link to={`/p/${p.id}/entries`} className="text-center text-small font-semibold text-bb-primary underline">

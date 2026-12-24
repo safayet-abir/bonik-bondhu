@@ -50,9 +50,13 @@ MISSING_TEXT = {
     "season_incomplete": "Link a crop season with output and price estimates",
     "repayment_due_before_expected_harvest": "Repayment is due before the expected harvest — choose a later date",
     "profile_location_missing": "Add your district and upazila",
+    "recent_records_missing": "Nothing is recorded for the last two weeks or more. Write those weeks; if you were shut, write what you spent",
 }
 FLAG_TEXT = {
     "request_exceeds_gap": "You asked for more than the estimated need",
+    "supplier_dues_open": "Goods taken on supplier credit are still unpaid; the check does not count that money",
+    "request_below_gap": "You asked for less than the estimated need; the rest must come from somewhere else",
+    "debt_due_after_repayment": "Another debt falls due within 30 days after the last payment, more than the money left then",
     "over_request_explained": "You asked for more than the estimated need and explained why",
     "weak_price_evidence": "All prices are your own estimates — a supplier quote makes the case stronger",
     "high_supplier_dependency": "Most purchases come from one supplier",
@@ -64,6 +68,9 @@ FLAG_TEXT = {
     "existing_debt_overdue": "An existing loan is overdue — the overdue amount is counted as due today",
     "existing_debt_dates_outdated": "A loan's next due date is in the past — please update it",
     "news_signal_single_source": "A news signal comes from one source only",
+    "no_records_last_week": "Nothing is recorded for the last week; the check uses older weeks",
+    "harvest_recorded": "The harvest is recorded: the check counts the real kilos, and after the first sale only the cash in hand",
+    "harvest_date_passed": "The expected harvest date has passed and no harvest is recorded",
 }
 
 

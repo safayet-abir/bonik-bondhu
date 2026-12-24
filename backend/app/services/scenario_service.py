@@ -34,8 +34,8 @@ NEWS_DELAY_DAYS = 7                  # SUG-12 mapping
 SUPPLY_EVENTS = ("hartal_road_blockade", "flood_waterlogging", "market_fire")
 
 
-def _s(x: Decimal) -> str:
-    return f"{money(x):.2f}"
+def _s(x: Decimal | None) -> str | None:
+    return None if x is None else f"{money(x):.2f}"
 
 
 def _shop_rise(profile: BusinessProfile, as_of: date) -> dict:
@@ -70,7 +70,8 @@ def compute(kind: str, params: dict, extra: dict) -> tuple[dict, set[str]]:
                "input_price_rise": {"cost_factor": 1 + pct}}[kind]
     c = crop_check(i["output_low"], i["price_low"], i["output_exp"], i["total_planned_costs"], i["remaining"],
                    i["start"], i["debts_due"], i["reserve"], i["repayment"], i["harvest"], i["due"],
-                   household_to_harvest=i["hh_to_harvest"], household_after_harvest=i["hh_after"], **factors)
+                   household_to_harvest=i["hh_to_harvest"], household_after_harvest=i["hh_after"],
+                   debts_before_harvest=i["before_harvest"], **factors)
     result = {"kind": "crop_harvest", **{k: (v if isinstance(v, bool) else _s(v)) for k, v in c.items()}}
     flags = set()
     if not c["covered"]:
@@ -112,7 +113,8 @@ def create_for_assessment(db: Session, profile: BusinessProfile, a: FinancialAss
         yld = yield_risk_service.yield_shortfall(i["crop_name"], i["season_name"], profile.district, i["harvest"])
         for kind, params in (("harvest_price_fall", fall), ("yield_shortfall", yld),
                              ("input_price_rise", {"pct": str(PRICE_RISE)})):
-            flags |= _add(db, profile, a, kind, "auto", params, extra)
+            if kind == "input_price_rise" or not i["harvested"] or kind == "harvest_price_fall" and i["output_low"] > 0:
+                flags |= _add(db, profile, a, kind, "auto", params, extra)  # a crop already cut cannot yield less
     else:
         return flags  # base case not computable -> nothing to stress, no proposals
     seen: set[tuple] = set()
@@ -121,6 +123,8 @@ def create_for_assessment(db: Session, profile: BusinessProfile, a: FinancialAss
         proposal = news_proposal(m, profile, conc, as_of)
         if proposal:
             kind, params, supplier_id = proposal
+            if kind == "yield_shortfall" and extra["crop_inputs"]["harvested"]:
+                continue
             key = (kind, tuple(sorted(params.items())), supplier_id)
             if key in seen:
                 continue

@@ -25,7 +25,7 @@ def _new_share_code(db: Session) -> str:
 def bump_data_version(profile: BusinessProfile) -> None:
     """Call from every service that changes assessment inputs; assessments
     built on an older version become stale (FR-ASM-09)."""
-    profile.data_version += 1
+    profile.data_version = BusinessProfile.data_version + 1  # counted by the database: two saves at once are two steps
     profile.updated_at = utcnow()
 
 

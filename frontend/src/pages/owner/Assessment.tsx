@@ -108,7 +108,7 @@ function CropBlock({ r, lang }: { r: CropResult; lang: Lang }) {
         <Row label={t("asm.available_at_due")} value={formatTaka(r.available_at_due_date, lang)} strong />
         <Row label={t("asm.repayment")} value={formatTaka(r.repayment_due, lang)} />
         <Row label={t("season.break_even")} value={perKg(r.break_even_price_per_unit)} />
-        <Row label={t("season.loan_cover_title")} value={perKg(r.loan_cover_price_per_unit)} strong />
+        <Row label={t("season.loan_cover_title")} value={r.loan_cover_price_per_unit ? perKg(r.loan_cover_price_per_unit) : t("season.no_crop_left")} strong />
       </Card>
       <p className="text-small text-bb-muted">{t("season.loan_cover")}</p>
     </>

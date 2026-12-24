@@ -18,7 +18,7 @@ from time import monotonic
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..ai import advisor, extraction, news_classify, own_view, purpose, reader, templates
+from ..ai import advisor, extraction, news_classify, own_view, purpose, reader, safety, templates
 from ..ai.grounding import broken_script, grounded, has_forbidden, has_raw_code, tidy
 from ..ai.provider import AIUnavailable, Provider, image_part, json_object, providers
 from ..ai.tools import HELP, Toolbox
@@ -52,7 +52,8 @@ def used_today(db: Session, user: User, feature: str) -> int:
     # transaction, so a fallback does not use up two of the owner's daily calls
     return db.scalar(select(func.count(func.distinct(AiInteraction.created_at))).where(
         AiInteraction.user_id == user.id, AiInteraction.feature == feature, AiInteraction.created_at >= start,
-        AiInteraction.status.in_(("ok", "error")))) or 0
+        # a photo no vendor could read is our failure, not one of the owner's 10 (24 Dec 2026: 2 read, 8 failed, locked out)
+        AiInteraction.status.in_(("ok",) if feature == "receipt_extraction" else ("ok", "error")))) or 0
 
 
 def record(db: Session, user: User, profile: BusinessProfile, feature: str, status: str, p: Provider | None = None,
@@ -91,6 +92,8 @@ def extract(db: Session, user: User, profile: BusinessProfile, document_id: uuid
                                                       ExtractionDraft.status == "pending"))
     if waiting:  # this photo was read already: no second AI call
         return waiting, _known_supplier(db, profile, waiting)
+    if not document_service.path(doc).is_file():
+        raise not_found()
     _limit_check(db, user, profile, "receipt_extraction")
     messages = [{"role": "user", "content": [{"type": "text", "text": extraction.PROMPT},
                                              image_part(document_service.path(doc).read_bytes(), doc.mime_type)]}]
@@ -241,6 +244,8 @@ def _from_list(found: dict, lang: str, question: str) -> dict:
 
 def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -> dict:
     lang = language(data.message, user)
+    if urgent := safety.answer(data.message, lang, profile.activity_type == "shop"):  # before the limit and any model
+        return {"reply": urgent, "language": lang, "tools_used": [], "grounded": True, "mode": "help"}
     tb = Toolbox(db, profile, lang)
     if templates.asks_about_other(data.message, profile.display_name) and not any(p.search(data.message) for p, *_ in tb.patterns):
         return {"reply": templates.ONLY_YOURS[lang].format(name=profile.display_name), "language": lang, "tools_used": [],
@@ -275,7 +280,7 @@ def advise(db: Session, user: User, profile: BusinessProfile, data: AdvisorIn) -
             _PICKED.clear()
         if base:  # "other" is not remembered: asked again, the same model often finds the row
             _PICKED[wording] = base
-        made = reader.write(tb, base, data.message, lang) if base else None
+        made = reader.write(tb, base, data.message, lang) or reader.no_total(base, data.message, lang) if base else None
         if made:
             record(db, user, profile, "advisor", "ok", p, input_tokens=got.input_tokens, output_tokens=got.output_tokens,
                    latency_ms=got.latency_ms, tools=made[1])

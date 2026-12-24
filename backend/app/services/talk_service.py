@@ -118,6 +118,10 @@ def reply(db: Session, user: User, c: Consent, rv: LenderReview | None, data: Re
     body = data.body.strip()
     if not body:
         raise _field("body", "lender.err.body")
+    last = db.scalar(select(CaseReply).where(CaseReply.consent_id == c.id, CaseReply.user_id == user.id)
+                     .order_by(CaseReply.created_at.desc()).limit(1))
+    if last and last.body == body and last.created_at > utcnow() - timedelta(minutes=2):
+        return  # Send pressed again after a lost answer
     reply_limiter.hit(str(user.id))
     db.add(CaseReply(consent_id=c.id, user_id=user.id, body=body))
     if rv and rv.status == "info_requested":

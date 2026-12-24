@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from ..core.clock import today, utcnow
 from ..core.errors import AppError, field_error, not_found
 from ..engine.schedules import dates_outdated, existing_debt_schedule, horizon_end
-from ..models import BusinessProfile, DebtFacility, FarmingSeason
+from ..models import BusinessProfile, DebtFacility, FarmingSeason, Transaction
 from ..schemas.debt import DebtCreate, DebtOut, DebtPatch, Installment
 from .profile_service import bump_data_version
 
@@ -65,6 +65,10 @@ def get(db: Session, profile: BusinessProfile, did: uuid.UUID) -> DebtFacility:
     return d
 
 
+SAME_DEBT = ("lender_type", "lender_label", "original_principal", "outstanding_balance", "installment_amount",
+             "installment_frequency", "next_due_date")
+
+
 def create(db: Session, profile: BusinessProfile, data: DebtCreate) -> DebtFacility:
     values = dict(data)  # raw Decimals (model_dump would serialise money to strings)
     values["outstanding_as_of"] = values["outstanding_as_of"] or today()
@@ -73,6 +77,8 @@ def create(db: Session, profile: BusinessProfile, data: DebtCreate) -> DebtFacil
         values["installment_amount"] = None  # whole outstanding once
     d = DebtFacility(profile_id=profile.id, status="active", **values)
     _validate(db, profile, d)
+    if any(x.status == "active" and all(getattr(x, n) == getattr(d, n) for n in SAME_DEBT) for x in list_debts(db, profile)):
+        raise AppError("CONFLICT", 409, "debt.err.same_exists")  # Save pressed again after a lost answer: never count it twice
     db.add(d)
     # A declared debt replaces an earlier "I have no current loans" (FR-DEBT-02).
     profile.no_debt_declared_at = None
@@ -90,6 +96,8 @@ def update(db: Session, profile: BusinessProfile, did: uuid.UUID, patch: DebtPat
         if name == "overdue_amount" and value is None:
             value = Decimal(0)
         setattr(d, name, value)
+    if "outstanding_balance" in patch.model_fields_set and patch.outstanding_as_of is None:
+        d.outstanding_as_of = today()  # a balance typed today is today's balance; the lender sees this date
     if d.installment_frequency == "single":
         d.installment_amount = None
     _validate(db, profile, d)
@@ -145,6 +153,12 @@ def obligation_flags(db: Session, profile: BusinessProfile, as_of) -> list[str]:
         flags.append("existing_debt_overdue")
     if any(dates_outdated(d.next_due_date, as_of) for d in active):
         flags.append("existing_debt_dates_outdated")
+    if not any(d.lender_type in ("supplier_credit", "dealer_credit") for d in active):
+        dues = dict(db.execute(select(Transaction.txn_type, func.sum(Transaction.amount)).where(
+            Transaction.profile_id == profile.id, Transaction.status == "confirmed",
+            Transaction.txn_type.in_(("purchase_credit", "payable_payment"))).group_by(Transaction.txn_type)).all())
+        if dues.get("purchase_credit", 0) > dues.get("payable_payment", 0):
+            flags.append("supplier_dues_open")  # goods taken on credit have no due date in the entries, so no day of the check pays them
     return flags
 
 

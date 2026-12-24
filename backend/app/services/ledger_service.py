@@ -86,6 +86,9 @@ def create(db: Session, user: User, profile: BusinessProfile, data: TransactionC
             Transaction.client_request_id == data.client_request_id,
         ))
         if existing is not None:
+            if (existing.txn_type, existing.amount, existing.value_date) != (data.txn_type, data.amount, data.value_date):
+                # the first save arrived, its answer got lost, and the owner changed the form: never say "saved" (24 Dec 2026)
+                raise AppError("CONFLICT", 409, "entry.err.saved_before_change")
             return existing, False
 
     if data.settlement_date is not None and data.settlement_date < data.value_date:

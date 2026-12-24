@@ -15,25 +15,26 @@ import { SelectField } from "../../components/SelectField";
 import { StatusBanner } from "../../components/StatusBanner";
 import type { Lang } from "../../i18n";
 import { formatDate, todayDhaka } from "../../lib/dates";
+import { editable } from "../../lib/financing";
 import { formatTaka } from "../../lib/format";
 import { useActiveProfile } from "../../state/ActiveProfile";
 
 const LENDER_TYPES: LenderType[] = ["bank", "mfi", "ngo", "samity", "mohajon", "supplier_credit", "dealer_credit", "other"];
 const FREQS: DebtFrequency[] = ["weekly", "monthly", "single"];
 
-function DebtForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => void }) {
+function DebtForm({ d, onSaved, onCancel }: { d?: Debt; onSaved: () => void; onCancel: () => void }) {
   const { t } = useTranslation();
   const p = useActiveProfile();
-  const [lenderType, setLenderType] = useState<LenderType>("mfi");
-  const [label, setLabel] = useState("");
-  const [principal, setPrincipal] = useState("");
-  const [outstanding, setOutstanding] = useState("");
-  const [freq, setFreq] = useState<DebtFrequency>("weekly");
-  const [installment, setInstallment] = useState("");
-  const [nextDue, setNextDue] = useState("");
-  const [overdue, setOverdue] = useState(false);
-  const [overdueAmount, setOverdueAmount] = useState("");
-  const [note, setNote] = useState("");
+  const [lenderType, setLenderType] = useState<LenderType>(d?.lender_type ?? "mfi");
+  const [label, setLabel] = useState(d?.lender_label ?? "");
+  const [principal, setPrincipal] = useState(editable(d?.original_principal));
+  const [outstanding, setOutstanding] = useState(editable(d?.outstanding_balance));
+  const [freq, setFreq] = useState<DebtFrequency>(d?.installment_frequency ?? "weekly");
+  const [installment, setInstallment] = useState(editable(d?.installment_amount));
+  const [nextDue, setNextDue] = useState(d?.next_due_date ?? "");
+  const [overdue, setOverdue] = useState(d?.is_overdue ?? false);
+  const [overdueAmount, setOverdueAmount] = useState(d?.is_overdue ? editable(d.overdue_amount) : "");
+  const [note, setNote] = useState(d?.interest_fee_note ?? "");
   const [fields, setFields] = useState<FieldErrors>({});
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -43,8 +44,8 @@ function DebtForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
     setBusy(true);
     setFields({});
     try {
-      await api(`/profiles/${p.id}/debts`, {
-        method: "POST",
+      await api(`/profiles/${p.id}/debts${d ? `/${d.id}` : ""}`, {
+        method: d ? "PATCH" : "POST",
         body: {
           lender_type: lenderType, lender_label: label, original_principal: principal,
           outstanding_balance: outstanding, installment_frequency: freq,
@@ -66,6 +67,7 @@ function DebtForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
   return (
     <Card>
       <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
+        {d ? <p className="font-semibold">{t("debt.edit_title")}</p> : null}
         <ErrorBanner error={error} />
         <SelectField label={t("debt.lender_type")} value={lenderType} onChange={(v) => setLenderType(v as LenderType)}
                      options={LENDER_TYPES.map((lt) => ({ value: lt, label: t(`lender_type.${lt}`) }))}
@@ -105,10 +107,12 @@ function DebtForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => 
   );
 }
 
-function DebtCard({ d, onClose }: { d: Debt; onClose: (d: Debt) => void }) {
+function DebtCard({ d, onClose, onSaved }: { d: Debt; onClose: (d: Debt) => void; onSaved: () => void }) {
+  const [mode, setMode] = useState<"view" | "edit" | "close">("view");
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const closed = d.status === "closed";
+  if (mode === "edit") return <DebtForm d={d} onSaved={() => { setMode("view"); onSaved(); }} onCancel={() => setMode("view")} />;
   return (
     <Card className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-2">
@@ -151,10 +155,19 @@ function DebtCard({ d, onClose }: { d: Debt; onClose: (d: Debt) => void }) {
       <p className="text-caption text-bb-muted">{t("debt.declared_by_owner")}</p>
       {closed ? (
         <p className="text-small font-semibold text-bb-muted">{t("debt.closed")}</p>
+      ) : mode === "close" ? (
+        <div role="group" aria-label={t("debt.close_ask")} className="flex flex-col gap-2">
+          <p className="font-semibold">{t("debt.close_ask")}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="secondary" onClick={() => setMode("view")}>{t("common.cancel")}</Button>
+            <Button onClick={() => { setMode("view"); onClose(d); }}>{t("debt.close_yes")}</Button>
+          </div>
+        </div>
       ) : (
-        <button type="button" onClick={() => onClose(d)} className="min-h-12 self-start text-small font-semibold text-bb-primary underline">
-          {t("debt.mark_closed")}
-        </button>
+        <div className="flex flex-wrap gap-x-6 text-small font-semibold text-bb-primary underline">
+          <button type="button" onClick={() => setMode("edit")} className="min-h-12">{t("debt.edit_title")}</button>
+          <button type="button" onClick={() => setMode("close")} className="min-h-12">{t("debt.mark_closed")}</button>
+        </div>
       )}
     </Card>
   );
@@ -213,7 +226,7 @@ export function Debts() {
       ) : null}
       {data?.items.map((d) => (
         <DebtCard key={d.id} d={d} onClose={(x) => void run(() =>
-          api(`/profiles/${p.id}/debts/${x.id}`, { method: "PATCH", body: { status: "closed" } }))} />
+          api(`/profiles/${p.id}/debts/${x.id}`, { method: "PATCH", body: { status: "closed" } }))} onSaved={load} />
       ))}
       <p className="flex gap-2 text-small text-bb-muted">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />

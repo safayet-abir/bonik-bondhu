@@ -32,6 +32,7 @@ from . import (
 )
 
 CaseFilter = Literal["pending", "active", "closed"]
+event_limiter = SlidingWindowLimiter(limit=200, window_seconds=3600)  # per officer: messages, notes, decisions
 access_request_limiter = SlidingWindowLimiter(limit=20, window_seconds=3600)  # 20/hour/officer (SUG-05 family)
 GENERIC = {"message_key": "lender.request_sent_if_valid"}
 
@@ -108,7 +109,8 @@ def access_request(db: Session, lender: LenderContext, data: AccessRequestIn, re
     access_request_limiter.hit(str(lender.user.id))
     code = normalize_code(data.share_code)
     profile = db.scalar(select(BusinessProfile).where(BusinessProfile.share_code == code,
-                                                      BusinessProfile.archived_at.is_(None))) if code else None
+                                                      BusinessProfile.archived_at.is_(None))
+                        .with_for_update()) if code else None  # two officers of one bank at once: one request
     common = dict(request=request, actor_user_id=lender.user.id, actor_role="lender_officer",
                   lender_organization_id=lender.organization.id)
     if profile is None:
@@ -179,7 +181,8 @@ def list_cases(db: Session, lender: LenderContext, status: CaseFilter | None) ->
     for c, profile in rows:
         shared = c.status in ("approved", "revoked")  # the owner did share this case at some point
         a = db.get(FinancialAssessment, c.assessment_id) if c.assessment_id and shared else None
-        r = db.get(FinancingRequest, c.financing_request_id) if c.financing_request_id and shared else None
+        rep = consent_service.latest_report(db, c) if shared else None  # DEC-31: the shared copy, never the owner's later edits
+        copy = rep.snapshot["sections"] if rep else {}
         rv = consent_service.review(db, c)
         read, replied = _last_read(db, lender, c.id), talk_service.last_reply_at(db, c) if shared else None
         mt = talk_service.latest(db, c) if shared else None
@@ -189,10 +192,10 @@ def list_cases(db: Session, lender: LenderContext, status: CaseFilter | None) ->
             consent_id=c.id, status=c.status, is_expired=consent_service.is_expired(c), valid_until=c.valid_until,
             requested_sections=list(c.requested_sections), created_at=c.created_at,
             # Applicant identity is hidden until the owner approves (API spec §4.15).
-            applicant=ApplicantOut(display_name=profile.display_name, activity_type=profile.activity_type,
+            applicant=ApplicantOut(display_name=copy.get("profile_summary", {}).get("display_name") or "", activity_type=profile.activity_type,
                                    is_demo=profile.is_demo) if shared else None,
             assessment_status=a.status if a else None,
-            requested_amount=f"{r.requested_amount:.2f}" if r else None,
+            requested_amount=copy.get("financing_request", {}).get("requested_amount"),
             review_status=rv.status if rv else None, decision=rv.decision if rv else None,
             last_read_at=read,
         ))
@@ -257,6 +260,7 @@ def add_event(db: Session, lender: LenderContext, cid: uuid.UUID, data: EventIn,
         db.flush()
     body = (data.body or "").strip()
     now = utcnow()
+    event_limiter.hit(str(lender.user.id))
     if data.event_type == "status_change":
         if data.status is None:
             raise _field("status", "lender.err.status")
@@ -272,6 +276,8 @@ def add_event(db: Session, lender: LenderContext, cid: uuid.UUID, data: EventIn,
         rv.status, rv.decision, rv.decision_reason = "decision_recorded", data.decision, body
         rv.decided_by, rv.decided_at = lender.user.id, now
         body = f"{data.decision}: {body}"
+        if data.decision != "proceed":
+            talk_service.cancel_open(db, c)  # no meeting about a loan that is no longer going ahead
     else:
         if not body:
             raise _field("body", "lender.err.body")

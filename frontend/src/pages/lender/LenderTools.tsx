@@ -19,7 +19,7 @@ type Result = {
   kind: "shop_due_dates" | "crop_harvest"; fits: boolean | null; total: string; installments: { due_date: string; amount: string }[];
   checks?: CashCheck[]; first_shortfall?: { date: string; shortfall_vs_reserve: string } | null; start_balance?: string; reserve?: string;
   min_balance_after_payment?: string; beyond_window?: number; window_end?: string;
-  available_at_due_date?: string; repayment_due?: string; surplus_or_shortfall?: string; loan_cover_price_per_unit?: string; due_date?: string;
+  available_at_due_date?: string; repayment_due?: string; surplus_or_shortfall?: string; loan_cover_price_per_unit?: string | null; due_date?: string;
 };
 const plain = (v: string | null | undefined) => (v ?? "0").replace(/\.00$/, "");
 const field = "min-h-12 w-full rounded-lg border-2 border-bb-border bg-bb-surface px-3 tabular focus:border-bb-wall";
@@ -104,7 +104,7 @@ export function TermsTrial({ c, onWrite }: { c: CaseFile; onWrite: (text: string
         {res && res.kind === "crop_harvest" ? (
           <>
             <PairBars rows={[{ label: t("asm.available_at_due"), value: res.available_at_due_date! }, { label: t("lender.repayment"), value: res.repayment_due!, tone: "brass" }]} />
-            <p className="text-small">{t("terms.farm_price", { own: tk(base.loan_cover_price_per_unit), mine: tk(res.loan_cover_price_per_unit!) })}</p>
+            {res.loan_cover_price_per_unit ? <p className="text-small">{t("terms.farm_price", { own: tk(base.loan_cover_price_per_unit), mine: tk(res.loan_cover_price_per_unit) })}</p> : null}
           </>
         ) : null}
         <p className="text-small text-bb-muted">{t("terms.note")}</p>

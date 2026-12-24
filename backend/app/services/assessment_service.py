@@ -11,7 +11,7 @@ import hashlib
 import json
 import uuid
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -28,24 +28,28 @@ from ..engine.projection import DAYS_PER_YEAR, household_daily, shop_due_date_ch
 from ..engine.schedules import HORIZON_DAYS, horizon_end
 from ..models import (
     BusinessProfile, FarmingSeason, FinancialAssessment, FinancingRequest, FinancingRequestItem, RiskScenario,
-    SeasonCostItem,
+    SeasonCostItem, Transaction,
 )
 from ..schemas.assessment import AssessmentOut, ScenarioOut
 from . import debt_service, financing_service, forecast_service, news_service, scenario_service, supplier_service
-from .season_service import _paid_by_item
+from .season_service import SALE_TYPES, _paid_by_item
 
 ENGINE_VERSION = "assess-v1"
 
 MISSING_ORDER = (
     "debts_not_declared", "household_withdrawal_not_declared", "purpose_items_missing", "gap_inputs_missing",
     "terms_incomplete", "forecast_insufficient_history", "term_beyond_forecast_horizon", "season_incomplete",
-    "repayment_due_before_expected_harvest", "profile_location_missing",
+    "repayment_due_before_expected_harvest", "profile_location_missing", "recent_records_missing",
 )
 FLAG_ORDER = (
     "request_exceeds_gap", "over_request_explained", "weak_price_evidence", "high_supplier_dependency",
     "scenario_shortfall", "pre_harvest_cash_shortfall", "starting_cash_unknown", "reserve_zero",
     "interest_fees_unknown", "existing_debt_overdue", "existing_debt_dates_outdated", "news_signal_single_source",
+    "no_records_last_week", "harvest_recorded", "harvest_date_passed", "request_below_gap", "debt_due_after_repayment",
+    "supplier_dues_open",
 )
+SILENT_WEEKS = 2  # this many empty weeks up to yesterday: the older weeks no longer describe the shop
+AFTER_DAYS = 30  # a farm has no crop money after the harvest: name the debts due this soon after the last payment
 SEASON_FIELDS = ("expected_output_low", "expected_output_expected", "expected_price_low")
 
 
@@ -89,6 +93,22 @@ def _season(db: Session, profile: BusinessProfile, r: FinancingRequest) -> Farmi
                                                  FarmingSeason.id == r.season_id))
 
 
+def _harvest_date(s: FarmingSeason) -> date:
+    return s.actual_harvest_date or s.expected_harvest_date
+
+
+def _crop_left_to_sell(db: Session, s: FarmingSeason) -> Decimal:
+    """Low-case kg still to be sold. Once the harvest is recorded the estimate is over: the real kg count, and after
+    the first recorded sale none do (the money is in the owner's cash; kg sold are not recorded, so counting the
+    crop again could only make the result look better)."""
+    if s.status not in ("harvested", "closed"):
+        return s.expected_output_low
+    sold = db.scalar(select(Transaction.id).where(
+        Transaction.profile_id == s.profile_id, Transaction.season_id == s.id, Transaction.status == "confirmed",
+        Transaction.txn_type.in_(SALE_TYPES)).limit(1))
+    return ZERO if sold is not None or s.actual_output is None else s.actual_output
+
+
 def _formula(key: str, expr: str, values: str) -> dict:
     return {"key": key, "expr": expr, "values": values}
 
@@ -122,14 +142,24 @@ def evaluate(db: Session, profile: BusinessProfile, r: FinancingRequest, as_of: 
         season = _season(db, profile, r)
         if season is None or any(getattr(season, n) is None for n in SEASON_FIELDS):
             missing.add("season_incomplete")
-        elif new_rows and season.expected_harvest_date > new_rows[0][0]:
+        elif new_rows and _harvest_date(season) > new_rows[0][0]:
             missing.add("repayment_due_before_expected_harvest")
     else:
         baseline = forecast_service.compute(db, profile, as_of)
         if not baseline.ok:
             missing.add("forecast_insufficient_history")
+        elif baseline.empty_latest_weeks >= SILENT_WEEKS:
+            missing.add("recent_records_missing")
+        elif baseline.empty_latest_weeks:
+            flags.add("no_records_last_week")
         if new_rows and any(d > horizon_end(as_of) for d, _ in new_rows):
             missing.add("term_beyond_forecast_horizon")
+
+    if season is not None:
+        if season.status in ("harvested", "closed"):
+            flags.add("harvest_recorded")
+        elif season.expected_harvest_date < as_of:
+            flags.add("harvest_date_passed")
 
     gap = None
     if items and financing_service.gap_inputs_complete(r):
@@ -137,6 +167,8 @@ def evaluate(db: Session, profile: BusinessProfile, r: FinancingRequest, as_of: 
                           r.liquidity_buffer, r.cash_safely_available, r.committed_financing, r.requested_amount)
         if gap.exceeds:
             flags.add("over_request_explained" if r.over_request_explanation else "request_exceeds_gap")
+        elif gap.request_minus_gap < 0:
+            flags.add("request_below_gap")
     if items and all(i.price_source_type == "owner_estimate" for i in items):
         flags.add("weak_price_evidence")
     if r.current_cash_balance is None:
@@ -161,6 +193,8 @@ def evaluate(db: Session, profile: BusinessProfile, r: FinancingRequest, as_of: 
             base_result, extra = _farm_check(db, profile, r, season, items, new_rows, as_of, start, reserve, household)
             if Decimal(base_result["pre_harvest_shortfall"]) > 0:
                 flags.add("pre_harvest_cash_shortfall")
+            if Decimal(base_result["debts_due_after"]) > max(ZERO, Decimal(base_result["surplus_or_shortfall"]) + reserve):
+                flags.add("debt_due_after_repayment")
             affordable = base_result["covered"] and Decimal(base_result["pre_harvest_shortfall"]) == 0
         else:
             existing = debt_service.obligation_rows(db, profile, as_of, horizon_end(as_of))
@@ -201,25 +235,32 @@ def _farm_check(db: Session, profile: BusinessProfile, r: FinancingRequest, seas
     remaining = sum((max(ZERO, c.total_cost - paid.get(c.id, ZERO)) for c in cost_items if c.id not in in_request),
                     ZERO)
     planned = sum((c.total_cost for c in cost_items), ZERO)
-    debts = debt_service.obligation_rows(db, profile, as_of, due)
+    debts = debt_service.obligation_rows(db, profile, as_of, due + timedelta(days=AFTER_DAYS))
+    debts_after = sum((a for _, rows in debts for d, a in rows if d > due), ZERO)
     debts_due = sum((a for _, rows in debts for d, a in rows if d <= due), ZERO)
-    harvest = season.expected_harvest_date
+    harvest = _harvest_date(season)
+    output_low = _crop_left_to_sell(db, season)
+    before_harvest = sum((a for _, rows in debts for d, a in rows if d < harvest), ZERO)
     hh = household_daily(household)
     hh_to_harvest = hh * max(0, (harvest - as_of).days)
     hh_after = hh * max(0, (due - max(harvest, as_of)).days)
-    c = crop_check(season.expected_output_low, season.expected_price_low, season.expected_output_expected, planned,
+    c = crop_check(output_low, season.expected_price_low, season.expected_output_expected, planned,
                    remaining, start, debts_due, reserve, repayment, harvest, due,
-                   household_to_harvest=hh_to_harvest, household_after_harvest=hh_after)
+                   household_to_harvest=hh_to_harvest, household_after_harvest=hh_after,
+                   debts_before_harvest=before_harvest)
     result = {
         "kind": "crop_harvest", "start_balance": _s(start), "reserve": _s(reserve),
         "expected_harvest_date": harvest.isoformat(), "due_date": due.isoformat(),
         "first_due_date": new_rows[0][0].isoformat(), "installments": len(new_rows),
-        "output_low": _s(season.expected_output_low), "price_low": _s(season.expected_price_low),
+        "output_low": _s(output_low), "price_low": _s(season.expected_price_low),
         "remaining_costs_outside_request": _s(remaining), "total_planned_costs": _s(planned),
-        "debts_due_by_due_date": _s(debts_due), "household_until_due": _s(hh_to_harvest + hh_after),
+        "debts_due_by_due_date": _s(debts_due), "debts_before_harvest": _s(before_harvest),
+        "debts_due_after": _s(debts_after),
+        "harvested": season.status in ("harvested", "closed"), "household_until_due": _s(hh_to_harvest + hh_after),
         **{k: (v if isinstance(v, bool) else _s(v)) for k, v in c.items()},
     }
-    return result, {"crop_inputs": dict(output_low=season.expected_output_low, price_low=season.expected_price_low,
+    return result, {"crop_inputs": dict(harvested=season.status in ("harvested", "closed"), before_harvest=before_harvest,
+                                         output_low=output_low, price_low=season.expected_price_low,
                                          output_exp=season.expected_output_expected, total_planned_costs=planned,
                                          remaining=remaining, start=start, debts_due=debts_due, reserve=reserve,
                                          repayment=repayment, harvest=harvest, due=due,
@@ -251,7 +292,7 @@ def schedule_options(db: Session, profile: BusinessProfile, r: FinancingRequest,
     if is_farm:
         season = _season(db, profile, r)
         items = financing_service.counted_items(financing_service.list_items(db, profile, r))
-        candidates = schedule_search.farm_candidates(as_of, season.expected_harvest_date)
+        candidates = schedule_search.farm_candidates(as_of, _harvest_date(season))
 
         def check(rows):
             res, _ = _farm_check(db, profile, r, season, items, list(rows), as_of, start, reserve, household)
@@ -342,15 +383,15 @@ def _explain(profile, r, items, gap, baseline, base_result, new_rows, start, res
         formulas += [
             _formula("formula.income_low", "income_low = output_low × price_low",
                      f"{b['output_low']} × {b['price_low']} = {b['income_low']}"),
-            _formula("formula.pre_harvest", "pre_harvest = start − remaining_costs − household_to_harvest",
+            _formula("formula.pre_harvest", "pre_harvest = start − remaining_costs − household_to_harvest − debts_before_harvest",
                      f"= {b['pre_harvest_balance']}"),
             _formula("formula.available_at_due",
-                     "available = pre_harvest + income_low − household_after_harvest − debts_due − reserve",
+                     "available = start − remaining_costs − household + income_low − debts_due − reserve",
                      f"= {b['available_at_due_date']} (repayment {b['repayment_due']})"),
             _formula("formula.break_even", "break_even = planned_costs ÷ output_expected",
                      f"= {b['break_even_price_per_unit']} Tk/kg"),
             _formula("formula.loan_cover", "loan_cover = (repayment + debts_due + reserve + remaining + household − "
-                     "start) ÷ output_low", f"= {b['loan_cover_price_per_unit']} Tk/kg"),
+                     "start) ÷ output_low", f"= {b['loan_cover_price_per_unit']} Tk/kg" if b["loan_cover_price_per_unit"] else "no crop left to sell"),
         ]
     sources = []
 
@@ -516,6 +557,6 @@ def season_loan_cover(db: Session, profile: BusinessProfile, season: FarmingSeas
     if r is None:
         return None
     ev = evaluate(db, profile, r, as_of)
-    if ev.base_result.get("kind") != "crop_harvest":
+    if not ev.base_result.get("loan_cover_price_per_unit"):
         return None
     return Decimal(ev.base_result["loan_cover_price_per_unit"]), r.id, Decimal(ev.base_result["repayment_due"])

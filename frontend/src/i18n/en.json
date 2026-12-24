@@ -135,7 +135,7 @@
   "advisor.mode.list": "Straight from the government list; the AI wrote no number",
   "advisor.mode.own": "Our own AI read the question; code wrote the answer from your records",
   "advisor.mode.read": "An outside AI only read the question; code wrote the answer from your records",
-  "advisor.mode.help": "Fixed answer from your records",
+  "advisor.mode.help": "Fixed answer, not written by AI",
 
   "summary.empty": "No entries yet. Add your first entry.",
 
@@ -1366,5 +1366,24 @@
   "howto.cost": "Write a farming cost",
   "howto.harvest": "Write the harvest and its sale",
   "howto.ask": "Ask a question",
-  "howto.ask_farm": "Ask a question"
+  "howto.ask_farm": "Ask a question",
+  "err.conflict": "Someone changed this a moment ago. Open it again and check before you retry.",
+  "err.value_not_storable": "One value is too large or has a character we cannot save. Check it and try again.",
+  "entry.err.saved_before_change": "Your first save reached us before you changed the form. Open Entries: void that entry if it is wrong, then write the right one.",
+  "missing.recent_records_missing": "Nothing is recorded for the last two weeks or more. Write those weeks. If the shop was shut, write what you spent then, such as rent",
+  "flag.no_records_last_week": "Nothing is recorded for the last week, so this check uses older weeks. If the shop was shut, the real result is worse",
+  "flag.harvest_recorded": "The harvest is recorded: the check counts the real kilos, and after the first sale only the cash in hand",
+  "flag.harvest_date_passed": "The expected harvest date has passed and no harvest is recorded",
+  "flag.request_below_gap": "You asked for less than the estimated need. The rest must come from somewhere else",
+  "flag.debt_due_after_repayment": "Another debt falls due within 30 days after the last payment, and the money left then does not cover it",
+  "debt.err.same_exists": "This same loan is already in your list. If it is a different loan, give it another name.",
+  "fin.err.same_item": "This same item is already in the list. If you need more, change the quantity.",
+  "debt.edit_title": "Update this loan",
+  "debt.close_ask": "Is it fully repaid? The loan will no longer count in your checks.",
+  "debt.close_yes": "Yes, fully repaid",
+  "season.fix_harvest": "Correct the harvest",
+  "season.no_crop_left": "no crop left to sell",
+  "season.actual_harvest": "Real harvest",
+  "photo.compare": "Compare with the photo. AI can misread a number",
+  "flag.supplier_dues_open": "You still owe suppliers for goods taken on credit, and this check does not count it. Add it under Loans I owe as supplier credit, with its date"
 }

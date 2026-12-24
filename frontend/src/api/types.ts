@@ -256,7 +256,7 @@ export type CropResult = {
   total_planned_costs: string; debts_due_by_due_date: string; household_until_due: string;
   income_low: string; pre_harvest_balance: string; pre_harvest_shortfall: string; available_at_due_date: string;
   repayment_due: string; covered: boolean; surplus_or_shortfall: string;
-  loan_cover_price_per_unit: string; break_even_price_per_unit: string;
+  loan_cover_price_per_unit: string | null; break_even_price_per_unit: string;
 };
 
 export type ScenarioType = "supplier_delay" | "input_price_rise" | "harvest_price_fall" | "yield_shortfall";

@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { useContext, type ReactNode } from "react";
+import { useContext, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -54,15 +54,21 @@ export function PageShell({ title, back, aside, children }: {
   return framed ? shell : <GuestFrame>{shell}</GuestFrame>;
 }
 
-/** Page-level error: translated message + small error code for support (UI spec §8). */
-export function ErrorBanner({ error }: { error: unknown }) {
+/** Page-level error: translated message + small error code for support (UI spec §8). It scrolls itself into view:
+ *  the button that failed is often two screens below. */
+export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t } = useTranslation();
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (error) box.current?.scrollIntoView({ block: "center" }); }, [error]);
   if (!error) return null;
   const e = error instanceof ApiError ? error : null;
   return (
-    <StatusBanner tone="danger" title={t(e?.messageKey ?? "err.generic")}>
-      {e && e.code !== "NETWORK" ? `${t("err.code")}: ${e.code}${e.requestId ? ` · ${e.requestId}` : ""}` : null}
-    </StatusBanner>
+    <div ref={box}>
+      <StatusBanner tone="danger" title={t(e?.messageKey ?? "err.generic")}>
+        {e && e.code !== "NETWORK" ? `${t("err.code")}: ${e.code}${e.requestId ? ` · ${e.requestId}` : ""}` : null}
+        {onRetry ? <button type="button" onClick={onRetry} className="block min-h-12 font-semibold text-bb-primary underline">{t("common.retry")}</button> : null}
+      </StatusBanner>
+    </div>
   );
 }
 

@@ -184,6 +184,12 @@ def _transactions(db: Session, p: BusinessProfile, as_of: date, labels: dict) ->
 
 
 # --------------------------------------------------------------------------- build
+# Free text where a supplier's name can stand. Everything else (codes, answers, the applicant's own name) stays as it is:
+# a supplier called "not_affordable_base_case" or "Karima" must not rewrite the result or the applicant (24 Dec 2026).
+FREE_TEXT = frozenset({"purpose_text", "item_name", "unit", "buffer_justification", "over_request_explanation", "category",
+                       "lender_label", "market_area", "headline", "summary", "crop_name", "variety", "season_label"})
+
+
 def _scrub(value, names: list[tuple[re.Pattern, str]]):
     """Replace any supplier name inside owner-written text with its label."""
     if isinstance(value, str):
@@ -194,6 +200,15 @@ def _scrub(value, names: list[tuple[re.Pattern, str]]):
         return [_scrub(v, names) for v in value]
     if isinstance(value, dict):
         return {k: _scrub(v, names) for k, v in value.items()}
+    return value
+
+
+def _scrub_report(value, names: list[tuple[re.Pattern, str]]):
+    if isinstance(value, list):
+        return [_scrub_report(v, names) for v in value]
+    if isinstance(value, dict):
+        return {k: _scrub(v, names) if k in FREE_TEXT and isinstance(v, str) else _scrub_report(v, names)
+                for k, v in value.items()}
     return value
 
 
@@ -235,5 +250,8 @@ def build(db: Session, profile: BusinessProfile, sections: list[str], r: Financi
     }
     body = {key: builders[key]() for key in SECTIONS if key in sections}  # allowlist, fixed order
     patterns = name_patterns(names)
+    for node in (body.get("supplier_risk") or {}).get("graph", {}).get("nodes", []):
+        if node["kind"] == "news":  # a headline
+            node["label"] = _scrub(node["label"], patterns)
     return {"schema": SCHEMA, "generated_at": utcnow().replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-            "as_of_date": as_of.isoformat(), "is_demo": profile.is_demo, "sections": _scrub(body, patterns)}
+            "as_of_date": as_of.isoformat(), "is_demo": profile.is_demo, "sections": _scrub_report(body, patterns)}
